@@ -40,7 +40,7 @@ h1,h2,h3{font-family:"Noto Serif SC",serif;margin:0}
    linear-gradient(var(--line) 1px,transparent 1px),
    linear-gradient(90deg,var(--line) 1px,transparent 1px);
   background-size:44px 44px;background-position:center top}
-.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--bg) 30%,transparent 78%);opacity:.88}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,var(--bg) 30%,transparent 78%);opacity:.88}
 .hero-in{position:relative;padding:18px 16px 20px}
 .hero-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .brand{font-size:13px;letter-spacing:.22em;color:var(--ink2);font-weight:700}
@@ -108,6 +108,9 @@ h1,h2,h3{font-family:"Noto Serif SC",serif;margin:0}
   display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
   font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative}
 .hcol:focus-visible{outline:2px solid var(--orange);outline-offset:-2px;border-radius:10px}
+/* the whole column (silhouette, ground, name label) is one hit target:
+   inner art never becomes the event target, the button always does */
+.hcol>*{pointer-events:none}
 .hart-wrap{height:var(--bandH);width:100%;display:flex;align-items:flex-end;justify-content:center}
 .hart{width:calc((var(--w) - 18px)*var(--mscale));color:var(--sil);display:flex;align-items:flex-end;
   transform-origin:50% 100%;
@@ -209,8 +212,8 @@ footer a{color:var(--orange);font-weight:700;text-decoration:none;display:inline
       <div class="stat"><b>828 米</b><span>最高一栋</span></div>
     </div>
     <section class="compare" id="compare" aria-label="站在一起比一比">
-      <div class="compare-head"><h2>站在一起比一比</h2><p>左右流动 · 点一栋看简介</p></div>
-      <div class="band-box">
+      <div class="compare-head"><h2>站在一起比一比</h2><p>停上即停 · 点任意一栋看简介</p></div>
+      <div class="band-box" id="bandBox">
         <div class="band" id="band"><div class="band-in" id="bandIn"></div></div>
       </div>
     </section>
@@ -520,7 +523,8 @@ var SIZES={ /* 宽由目标高×自身宽高比得出：低建筑约95–110、�
   goldengate:{w:230,sel:1.26}, boc:{w:145,sel:1.16}, guggenheim:{w:222,sel:1.28},
   burj:{w:113,sel:1.14}, cctv:{w:173,sel:1.2}, wangjing:{w:219,sel:1.26}
 };
-var bandEl=document.getElementById("band"), bandIn=document.getElementById("bandIn");
+var bandEl=document.getElementById("band"), bandIn=document.getElementById("bandIn"),
+    bandBox=document.getElementById("bandBox");
 var reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var COPIES=4;
 (function buildBand(){
@@ -543,6 +547,7 @@ var COPIES=4;
    so the wrap is invisible and there is always a copy on either side to centre. */
 var copyW=0, pos=0, SPEED=34; /* px per second: slow and steady */
 var hovering=false, pointerDown=false, dragging=false, focusing=false, selectedCol=null, userHoldUntil=0;
+var kbHold=false, kbFocus=false; /* keyboard-only focus hold; pointer focus must never move the band */
 var rafId=null, lastT=0, focusTimer=null, resumeTimer=null;
 function measure(){
   var seq=bandIn.querySelector(".seq");
@@ -555,7 +560,7 @@ function normalize(){
   while(pos<copyW)pos+=copyW;
 }
 function canRun(){
-  return !reduceMotion&&!hovering&&!pointerDown&&!dragging&&!focusing&&!selectedCol&&!document.hidden&&Date.now()>userHoldUntil;
+  return !reduceMotion&&!hovering&&!kbHold&&!pointerDown&&!dragging&&!focusing&&!selectedCol&&!document.hidden&&Date.now()>userHoldUntil;
 }
 function tick(t){
   rafId=requestAnimationFrame(tick);
@@ -584,28 +589,47 @@ window.addEventListener("resize",function(){
   },120);
 });
 
-/* pause on hover (mouse) */
-bandEl.addEventListener("pointerenter",function(e){
+/* Pause on hover: the mouse anywhere over the whole band box (silhouettes,
+   name labels, padding) stops the loop at once; leaving resumes it.
+   pointermove also arms the pause, covering the case where the detail
+   sheet closes under a stationary mouse already inside the band. */
+bandBox.addEventListener("pointerenter",function(e){
   if(e.pointerType==="mouse")hovering=true;
 });
-bandEl.addEventListener("pointerleave",function(e){
-  if(e.pointerType==="mouse")hovering=false;
+bandBox.addEventListener("pointermove",function(e){
+  if(e.pointerType==="mouse")hovering=true;
+});
+bandBox.addEventListener("pointerleave",function(e){
+  if(e.pointerType==="mouse"){hovering=false;userHoldUntil=0;}
 });
 
+/* Input modality: only keyboard focus may centre a building. Pointer focus
+   (mousedown/tap gives the button focus before click fires) must not move
+   the band — jumping the pressed building to the centre mid-press moved it
+   out from under the cursor, so mouseup landed on a different building and
+   the click was lost; only the building already at the centre survived. */
+window.addEventListener("keydown",function(e){
+  if(e.key==="Tab"||e.key.indexOf("Arrow")===0)kbFocus=true;
+},true);
+window.addEventListener("pointerdown",function(){kbFocus=false;},true);
+
 /* pointer: pressing pauses the loop at once (the building under the finger
-   stays put, so a tap hits exactly it); a swipe scrolls natively and the
-   loop resumes from wherever it lands; a tap selects. */
+   stays put, so a tap hits exactly it); a touch swipe scrolls natively and
+   the loop resumes from wherever it lands; a tap/click selects. */
 var pStart=null;
 bandEl.addEventListener("pointerdown",function(e){
   if(selectedCol||focusing)return;
   pointerDown=true; dragging=false;
   clearTimeout(resumeTimer);
-  pStart={x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId,
+  pStart={x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId,type:e.pointerType,
+          scroll:bandEl.scrollLeft,
           col:e.target.closest?e.target.closest("[data-focus]"):null};
 });
 bandEl.addEventListener("pointermove",function(e){
   if(!pStart||e.pointerId!==pStart.id)return;
-  if(Math.abs(e.clientX-pStart.x)>8)dragging=true;
+  /* only a touch/pen drag is a swipe; a mouse drag does not scroll the
+     band, so it must never turn a click into a rejected "swipe" */
+  if(pStart.type!=="mouse"&&Math.abs(e.clientX-pStart.x)>8)dragging=true;
 });
 function endPointer(e,cancelled){
   if(!pStart||e.pointerId!==pStart.id)return;
@@ -615,8 +639,11 @@ function endPointer(e,cancelled){
     userHoldUntil=Date.now()+700;
     clearTimeout(resumeTimer);
     resumeTimer=setTimeout(function(){dragging=false;},350);
+  }else if(pStart.col){
+    /* hold still until the click that follows has been handled, so the
+       building cannot drift out from under the release point */
+    userHoldUntil=Date.now()+500;
   }
-  /* a tap is handled by the click below, while still paused */
 }
 bandEl.addEventListener("pointerup",function(e){endPointer(e,false);});
 bandEl.addEventListener("pointercancel",function(e){endPointer(e,true);});
@@ -631,24 +658,37 @@ bandEl.addEventListener("scroll",function(){
     userHoldUntil=Date.now()+900;
   }
 },{passive:true});
+/* One delegated click handler for the whole band: every column counts —
+   left, centre, right, half-clipped at the edge, any loop copy, silhouette
+   or name label. Fallbacks re-hit-test the release point and the pressed
+   column, so a click can never fall through because of a shifted target. */
 bandEl.addEventListener("click",function(e){
+  if(selectedCol||focusing)return;
   var c=e.target.closest?e.target.closest("[data-focus]"):null;
-  if(!c||selectedCol||focusing)return;
-  if(pStart&&e.detail>0){
-    var dx=e.clientX-pStart.x, dy=e.clientY-pStart.y;
-    if(Math.abs(dx)>8||Math.abs(dy)>10||Date.now()-pStart.t>=700)return; /* it was a swipe */
+  if(!c&&e.clientX){
+    var hit=document.elementFromPoint(e.clientX,e.clientY);
+    if(hit&&hit.closest)c=hit.closest("[data-focus]");
+  }
+  if(!c&&pStart)c=pStart.col;
+  if(!c)return;
+  if(pStart&&e.detail>0&&pStart.type!=="mouse"){
+    /* reject only a real touch swipe: the band actually scrolled under
+       the finger. No time limit, no small-displacement rejection. */
+    if(dragging||Math.abs(bandEl.scrollLeft-pStart.scroll)>16)return;
   }
   pStart=null;
   focusBuilding(c.dataset.focus,c);
 });
 bandEl.addEventListener("focusin",function(e){
-  /* keyboard focus: pause and bring the focused building into view, without opening */
+  /* keyboard focus only: pause and bring the focused building into view,
+     without opening. Pointer focus does nothing here (see modality note). */
+  if(!kbFocus)return;
   var c=e.target.closest?e.target.closest("[data-focus]"):null;
   if(!c||selectedCol||focusing)return;
-  hovering=true;
+  kbHold=true;
   centreOn(c,false);
 });
-bandEl.addEventListener("focusout",function(){hovering=false;});
+bandEl.addEventListener("focusout",function(){kbHold=false;});
 
 /* animate pos so col sits at the centre of the band */
 function centreTarget(col){
@@ -657,7 +697,7 @@ function centreTarget(col){
   return centre-bandEl.clientWidth/2;
 }
 function centreOn(col,animate,done){
-  var target=centreTarget(col);
+  var target=Math.max(0,Math.min(bandEl.scrollWidth-bandEl.clientWidth,centreTarget(col)));
   if(reduceMotion||!animate){
     pos=target; render();
     if(done)done();
@@ -691,7 +731,20 @@ function focusBuilding(id,col){
   if(!copyW)initMarquee();
   clearTimeout(resumeTimer);
   dragging=false; pointerDown=false; pStart=null;
+  /* if the band was teleported (fast wheel, browser scroll-into-view) the
+     tracked position can lag the real scroll: resync invisibly first */
+  if(!focusing&&Math.abs(bandEl.scrollLeft-pos)>3){
+    pos=bandEl.scrollLeft; normalize(); render();
+  }
   col=col||nearestCol(id);
+  if(col){
+    var t=centreTarget(col);
+    /* a copy at the very start/end of the track cannot be centred, and a
+       far-away copy would mean a long sweep: use the equivalent nearest
+       copy of the same building instead (identical picture) */
+    if(t<0||t>bandEl.scrollWidth-bandEl.clientWidth||Math.abs(t-pos)>copyW/2)
+      col=nearestCol(id);
+  }
   selectedCol=col;
   bandIn.querySelectorAll(".hcol").forEach(function(c){
     var on=c===col; c.classList.toggle("selected",on); c.setAttribute("aria-pressed",on);});
@@ -703,7 +756,7 @@ function focusBuilding(id,col){
   focusTimer=setTimeout(function(){openDetail(id);},reduceMotion?0:560);
 }
 function releaseSelection(){
-  selectedCol=null; hovering=false; pointerDown=false; dragging=false; userHoldUntil=0;
+  selectedCol=null; hovering=false; kbHold=false; pointerDown=false; dragging=false; userHoldUntil=0;
   bandEl.classList.remove("has-sel");
   bandIn.querySelectorAll(".hcol.selected").forEach(function(c){
     c.classList.remove("selected"); c.setAttribute("aria-pressed","false");});
