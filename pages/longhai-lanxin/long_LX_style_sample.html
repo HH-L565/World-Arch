@@ -36,7 +36,8 @@
   }
   .branch-sign{
     position:absolute;transform:translateX(-50%);z-index:3;pointer-events:none;
-    writing-mode:vertical-rl;font-size:12px;letter-spacing:4px;color:#8e241c;
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+    font-size:12px;line-height:1;color:#8e241c;
     padding:8px 4px;border:1px solid rgba(142,36,28,.45);border-radius:2px;
     background:rgba(247,241,228,.82);
     text-shadow:0 0 8px rgba(239,231,212,.95);
@@ -46,7 +47,8 @@
     background:#efe7d4;
   }
   .prov .pname{
-    writing-mode:vertical-rl;font-size:30px;letter-spacing:10px;
+    display:flex;flex-direction:column;align-items:center;gap:10px;
+    font-size:30px;line-height:1;
     color:#2b3038;
     text-shadow:0 0 16px rgba(239,231,212,.98),0 0 34px rgba(239,231,212,.9);
     transition:.35s cubic-bezier(.2,.7,.3,1);
@@ -56,9 +58,9 @@
     box-shadow:0 0 0 4px rgba(180,52,42,.14),0 0 12px rgba(180,52,42,.5);
     opacity:.9;transition:.35s;
   }
-  .prov:hover .pname{color:var(--seal);letter-spacing:14px;}
+  .prov:hover .pname{color:var(--seal);gap:14px;}
   .prov:hover .pdot{transform:scale(1.5);}
-  .prov.active .pname{color:var(--seal);letter-spacing:14px;}
+  .prov.active .pname{color:var(--seal);gap:14px;}
   .prov.active .pdot{transform:scale(1.6);background:#8e241c;}
 
   .city{
@@ -72,14 +74,15 @@
     transition:.3s;
   }
   .city .cname{
-    writing-mode:vertical-rl;font-size:12.5px;letter-spacing:2px;
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+    font-size:12.5px;line-height:1;
     color:#3d424a;
     text-shadow:0 0 8px rgba(239,231,212,1),0 0 3px rgba(239,231,212,1);
     transition:.3s;
   }
-  .city:hover .cname{color:var(--seal);letter-spacing:4px;}
+  .city:hover .cname{color:var(--seal);gap:4px;}
   .city:hover .cdot{transform:scale(1.5);}
-  .city.active .cname{color:var(--seal);letter-spacing:4px;}
+  .city.active .cname{color:var(--seal);gap:4px;}
   .city.active .cdot{transform:scale(1.7);background:#8e241c;}
 
   /* 夜色中的题签灯：缓慢呼吸 */
@@ -205,7 +208,7 @@
     }
     #panel.open{transform:translateX(50%) translateY(0);}
     .p-body{line-height:1.85;letter-spacing:0.8px;}
-    .prov .pname{font-size:22px;letter-spacing:7px;}
+    .prov .pname{font-size:22px;gap:7px;}
     #controls{
       left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));
       bottom:calc(8px + env(safe-area-inset-bottom));transform:none;
@@ -6441,7 +6444,7 @@ function buildNodes(){
     el.className = 'prov';
     el.style.left = Math.round(p.x * k) + 'px';
     el.style.top = p.top;
-    el.innerHTML = '<div class="pname">' + p.name + '</div><div class="pdot"></div>';
+    el.innerHTML = '<div class="pname">' + [...p.name].map(ch => '<span>' + ch + '</span>').join('') + '</div><div class="pdot"></div>';
     el.addEventListener('click', () => openPanel(p.title || p.name, p.era, p.body));
     trackEl.appendChild(el);
     provEls.push(el);
@@ -6452,7 +6455,7 @@ function buildNodes(){
     el.className = 'city';
     el.style.left = Math.round(c.x * k) + 'px';
     el.style.top = '76%';
-    el.innerHTML = '<div class="cname">' + c.name + '</div><div class="cdot"></div>';
+    el.innerHTML = '<div class="cname">' + [...c.name].map(ch => '<span>' + ch + '</span>').join('') + '</div><div class="cdot"></div>';
     el.addEventListener('click', () => {
       openPanel(c.title || c.name, c.era, c.body);
       travelToCity(c);
@@ -6465,7 +6468,7 @@ function buildNodes(){
     const el = document.createElement('div');
     el.className = 'branch-sign';
     el.dataset.x = x;
-    el.textContent = text;
+    el.innerHTML = [...text].map(ch => '<span>' + ch + '</span>').join('');
     trackEl.appendChild(el);
     branchSignEls.push(el);
   }
