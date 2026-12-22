@@ -115,7 +115,13 @@ h1,h2,h3{font-family:"Noto Serif SC",serif;margin:0}
 .compare-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .compare-head h2{font-size:clamp(22px,5vw,30px);font-weight:900}
 .compare-head p{margin:0;color:var(--ink2);font-size:14px}
-.band-box{--bandH:134px;--mscale:1;margin-top:4px}
+/* full-bleed: the band spans the whole viewport width, not the 1180px
+   text column, so on wide screens the silhouettes reach both edges.
+   --mgap is the extra space between buildings, set from JS to stretch
+   one full round of 12 across the viewport; the artwork itself never
+   changes size or proportion, only the spacing grows. */
+.band-box{--bandH:134px;--mscale:1;--mgap:0px;margin-top:4px;
+  width:100vw;margin-left:calc(50% - 50vw)}
 @media(max-width:560px){.band-box{--bandH:112px;--mscale:.82}}
 .band{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;
   overscroll-behavior-x:contain;-webkit-tap-highlight-color:transparent;
@@ -125,7 +131,11 @@ h1,h2,h3{font-family:"Noto Serif SC",serif;margin:0}
 .band.has-sel,.band.has-sel .hcol{cursor:default}
 .band-in{display:flex;align-items:flex-end;width:max-content}
 .seq{display:flex;align-items:flex-end;flex:none}
-.hcol{flex:none;width:calc(var(--w)*var(--mscale));border:0;background:none;padding:0;color:var(--ink);
+/* column width = the building's own width plus its share of spacing;
+   .hart below keeps its fixed width, so silhouettes are never stretched.
+   The ground line spans the whole column, staying continuous across
+   the spacing and from edge to edge. */
+.hcol{flex:none;width:calc(var(--w)*var(--mscale) + var(--mgap));border:0;background:none;padding:0;color:var(--ink);
   display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
   font:inherit;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;
   -webkit-tap-highlight-color:transparent;position:relative}
@@ -645,21 +655,72 @@ function tick(t){
     render();
   }
 }
-function initMarquee(){
+/* Spacing that fills the viewport: each column carries an equal share
+   (--mgap) on top of the building's own width. When the viewport is
+   wider than one natural round of 12, the share grows so the round
+   spans at least edge to edge; on narrower screens it is 0 and the
+   built-in padding between silhouettes is the (scrollable) spacing.
+   Silhouette size, aspect and height order never change. */
+var gapPx=0, prevBases=null;
+function baseWidths(){
+  var ms=parseFloat(getComputedStyle(bandBox).getPropertyValue("--mscale"))||1;
+  return BUILDINGS.map(function(b){return ((SIZES[b.id]||{w:150}).w)*ms;});
+}
+function computeGap(bases){
+  var vw=bandEl.clientWidth;
+  if(!vw)return gapPx;
+  var natural=bases.reduce(function(s,w){return s+w;},0);
+  return Math.max(0,Math.ceil((vw-natural)/BUILDINGS.length));
+}
+/* (Re)lay out the band at the current viewport width. On resize the
+   building at the left edge stays exactly where it was: the scroll
+   position is anchored to a building segment (index + fraction), not
+   to raw pixels, so widening/narrowing only breathes the spacing. */
+function layoutMarquee(){
+  var bases=baseWidths(), oldCopy=copyW, anchor=null;
+  if(oldCopy&&prevBases&&!selectedCol){
+    var off=((pos%oldCopy)+oldCopy)%oldCopy, acc=0;
+    for(var i=0;i<prevBases.length;i++){
+      var seg=prevBases[i]+gapPx;
+      if(off<acc+seg||i===prevBases.length-1){
+        anchor={i:i,f:seg?Math.min(1,Math.max(0,(off-acc)/seg)):0};
+        break;
+      }
+      acc+=seg;
+    }
+  }
+  gapPx=computeGap(bases);
+  bandBox.style.setProperty("--mgap",gapPx+"px");
   copyW=measure();
-  pos=copyW; /* start on the second copy */
+  prevBases=bases;
+  if(!copyW)return;
+  if(selectedCol){
+    if(!focusing)
+      pos=Math.max(0,Math.min(bandEl.scrollWidth-bandEl.clientWidth,centreTarget(selectedCol)));
+  }else if(anchor){
+    var acc2=0;
+    for(var j=0;j<anchor.i;j++)acc2+=bases[j]+gapPx;
+    pos=copyW+acc2+anchor.f*(bases[anchor.i]+gapPx);
+  }else{
+    pos=copyW; /* first layout: start on the second copy */
+  }
   render();
+}
+function initMarquee(){
+  layoutMarquee();
   if(rafId===null)rafId=requestAnimationFrame(tick);
 }
 requestAnimationFrame(initMarquee);
-var resizeTimer=null;
+/* resize: recompute spacing right away (rAF-throttled) so the band
+   stretches with the window instead of jumping after a debounce */
+var resizeQueued=false;
 window.addEventListener("resize",function(){
-  clearTimeout(resizeTimer);
-  resizeTimer=setTimeout(function(){
-    var old=copyW, phase=old?(((pos-old)%old)+old)%old/old:0;
-    copyW=measure();
-    if(copyW&&!selectedCol&&!focusing){pos=copyW+phase*copyW;render();}
-  },120);
+  if(resizeQueued)return;
+  resizeQueued=true;
+  requestAnimationFrame(function(){
+    resizeQueued=false;
+    if(copyW)layoutMarquee();
+  });
 });
 
 /* Pause on hover: the mouse anywhere over the whole band box (silhouettes,
@@ -819,7 +880,10 @@ function centreOn(col,animate,done){
     if(start===null)start=t;
     var k=Math.min(1,(t-start)/dur);
     var ease=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
-    pos=from+(target-from)*ease;
+    /* recompute the target each frame: if a resize re-spaces the band
+       mid-flight, the building still lands exactly at the centre */
+    var cur=Math.max(0,Math.min(bandEl.scrollWidth-bandEl.clientWidth,centreTarget(col)));
+    pos=from+(cur-from)*ease;
     render();
     if(k<1){requestAnimationFrame(step);}
     else{focusing=false;if(done)done();}
