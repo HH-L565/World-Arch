@@ -275,7 +275,7 @@ var BUILDINGS = [
   tags:["古代","石构","遗迹"], cats:["world","ancient","ruin"], lat:29.98, lon:31.13, dx:30, dy:-6,
   intro:"吉萨高原上，胡夫、哈夫拉、孟卡拉三座金字塔与狮身人面像相守约 4500 年。胡夫金字塔原高 146.6 米，由约 230 万块巨石砌成，曾是世界最高的人造建筑长达三千多年。",
   dismantle:["逐层拆开塔身，看内部墓室与通道怎样藏在石堆里","复原斜坡与杠杆的搬运路线，验证巨石的上升方式","对照狮身人面像的比例，找它与哈夫拉金字塔的轴线关系"]},
- {id:"colosseum", name:"罗马斗兽场", en:"Colosseum",
+ {id:"colosseum", name:"古罗马斗兽场", en:"Colosseum", url:"pages/roman-colosseum/",
   place:"意大利 · 罗马", year:80, yearLabel:"公元 80 年",
   key:"高约 48 米 · 长轴 188 米", height:48, heightLabel:"约 48 米",
   hook:"五万观众，怎样几分钟内全部进场？",
@@ -331,14 +331,14 @@ var BUILDINGS = [
   tags:["现代","钛板","博物馆"], cats:["world","modern"], lat:43.27, lon:-2.93, dx:-18, dy:16,
   intro:"弗兰克·盖里设计，1997 年开馆。约 3.3 万片钛板覆在自由曲面上，中庭高约 50 米如一朵金属花。它的建成靠航空软件 CATIA 把曲面算成可施工的构件。",
   dismantle:["剥开钛板层，看曲面下的钢骨架","把自由曲面切成可加工的板块","沿中庭向上，理解展厅的放射布局"]},
- {id:"burj", name:"迪拜哈利法塔", en:"Burj Khalifa",
+ {id:"burj", name:"迪拜哈利法塔", en:"Burj Khalifa", url:"pages/burj-khalifa/",
   place:"阿联酋 · 迪拜", year:2010, yearLabel:"2010 年建成",
   key:"高 828 米", height:828, heightLabel:"828 米",
   hook:"世界最高楼，为什么越往上越细？",
   tags:["现代","高层","世界最高"], cats:["world","modern","highrise"], lat:25.20, lon:55.27, dx:-14, dy:22,
   intro:"2010 年建成的世界最高建筑，高 828 米、163 层。平面呈三瓣花形，塔身逐级退台收分，既减小风荷载，也让结构像一根扎根极深的针。",
   dismantle:["逐级拆下退台，看平面怎样旋转收分","追踪核心筒与翼墙的抗侧力路径","模拟沙漠强风下的塔身摆动"]},
- {id:"cctv", name:"央视大楼", en:"CCTV Headquarters",
+ {id:"cctv", name:"北京中央电视台大厦", en:"CCTV Headquarters, Beijing", url:"pages/beijing-cctv-headquarters/",
   place:"中国 · 北京", year:2012, yearLabel:"2012 年建成",
   key:"高 234 米 · 悬挑 75 米", height:234, heightLabel:"234 米",
   hook:"悬挑部分，为什么不会掉下来？",
@@ -825,7 +825,8 @@ function openDetail(id){
   sheet.innerHTML='<div class="sheet-art">'+sil(b.id)+
     '<button class="close" id="closeBtn" aria-label="关闭">✕</button></div>'+
     '<h2 id="mName">'+esc(b.name)+'</h2><div class="en">'+esc(b.en)+'</div>'+
-    '<span class="badge">拆解页整理中 · 先看简介</span>'+
+    (b.url?'<span class="badge">拆解页已上线</span>'
+          :'<span class="badge">拆解页整理中 · 先看简介</span>')+
     '<p class="intro">'+esc(b.intro)+'</p>'+
     '<div class="kv"><div><span>所在地</span><b>'+esc(b.place)+'</b></div>'+
     '<div><span>建成年代</span><b>'+esc(b.yearLabel)+'</b></div>'+
@@ -833,7 +834,8 @@ function openDetail(id){
     '<div><span>分类标签</span><b>'+esc(b.tags.join(" · "))+'</b></div></div>'+
     '<h3 class="sub">这栋能拆什么？</h3><ul>'+
     b.dismantle.map(function(d){return "<li>"+esc(d)+"</li>";}).join("")+'</ul>'+
-    '<p class="intro" style="color:var(--ink2);font-size:14px">完整拆解页（爆炸拆解、建造播放、夜景与教学任务）正在整理，完成后这里将直达该建筑的拆解页。</p>'+
+    (b.url?'<p class="intro" style="color:var(--ink2);font-size:14px">完整拆解页已经上线，爆炸拆解、建造播放、夜景与教学任务都在里面——点下方「进入拆解」开始探索。</p>'
+          :'<p class="intro" style="color:var(--ink2);font-size:14px">完整拆解页（爆炸拆解、建造播放、夜景与教学任务）正在整理，完成后这里将直达该建筑的拆解页。</p>')+
     '<div class="sheet-actions"><button type="button" class="btn-back" id="backBtn">← 返回</button>'+
     (b.url?'<a class="btn-enter" href="'+esc(b.url)+'">进入拆解 →</a>'
           :'<button type="button" class="btn-enter" disabled aria-disabled="true" title="拆解页整理中">进入拆解 · 整理中</button>')+
