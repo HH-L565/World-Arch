@@ -41,7 +41,7 @@ h1,h2,h3{font-family:"Noto Serif SC",serif;margin:0}
    linear-gradient(90deg,var(--line) 1px,transparent 1px);
   background-size:44px 44px;background-position:center top}
 .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--bg) 30%,transparent 78%);opacity:.88}
-.hero-in{position:relative;padding:18px 0 20px}
+.hero-in{position:relative;padding:18px 16px 20px}
 .hero-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .brand{font-size:13px;letter-spacing:.22em;color:var(--ink2);font-weight:700}
 .brand b{color:var(--orange)}
@@ -90,40 +90,44 @@ h1,h2,h3{font-family:"Noto Serif SC",serif;margin:0}
 .tl-card p{margin:0;font-size:13.5px;color:var(--ink2);line-height:1.5}
 @media(max-width:480px){.tl-card .art{display:none}}
 
-/* ---------- compare band (top entry) ---------- */
+/* ---------- silhouette marquee (top entry) ---------- */
 .compare{padding:18px 0 0}
 .compare-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .compare-head h2{font-size:clamp(22px,5vw,30px);font-weight:900}
 .compare-head p{margin:0;color:var(--ink2);font-size:14px}
-.band-box{--bandH:250px;margin-top:12px;
+.band-box{--bandH:190px;--mscale:1;margin-top:12px;
   background:linear-gradient(180deg,var(--card-sky),var(--panel) 78%);
-  border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:8px 0 4px;overflow:hidden}
-@media(max-width:560px){.band-box{--bandH:205px}}
-.band{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin;
-  padding-top:32px;overscroll-behavior-x:contain}
-.band-in{display:flex;align-items:flex-end;gap:0;width:max-content;min-width:100%;
-  padding:0 calc(50% - 47px)}
-.hcol{flex:none;width:94px;border:0;background:none;padding:0;color:var(--ink);
+  border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:10px 0 2px;overflow:hidden}
+@media(max-width:560px){.band-box{--bandH:150px;--mscale:.82}}
+.band{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:contain;-webkit-tap-highlight-color:transparent}
+.band::-webkit-scrollbar{display:none}
+.band-in{display:flex;align-items:flex-end;width:max-content}
+.seq{display:flex;align-items:flex-end;flex:none}
+.hcol{flex:none;width:calc(var(--w)*var(--mscale));border:0;background:none;padding:0;color:var(--ink);
   display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
   font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative}
 .hcol:focus-visible{outline:2px solid var(--orange);outline-offset:-2px;border-radius:10px}
 .hart-wrap{height:var(--bandH);width:100%;display:flex;align-items:flex-end;justify-content:center}
-.hart{width:84px;height:calc(var(--bandH)*var(--r));color:var(--sil);
-  display:flex;align-items:flex-end;transition:height .55s ease,width .55s ease,opacity .45s ease,color .45s ease,filter .45s ease}
-.hart svg{width:100%;height:100%}
+.hart{width:calc((var(--w) - 18px)*var(--mscale));color:var(--sil);display:flex;align-items:flex-end;
+  transform-origin:50% 100%;
+  transition:transform .55s ease,opacity .45s ease,color .45s ease}
+.hart svg{display:block;width:100%;height:auto}
 .hground{width:100%;height:4px;background:var(--ground)}
-.hname{min-height:46px;width:100%;display:flex;align-items:flex-start;justify-content:center;
+.hname{min-height:44px;width:100%;display:flex;align-items:flex-start;justify-content:center;
   text-align:center;font-size:13px;line-height:1.3;color:var(--ink2);padding:8px 3px 6px;
   transition:opacity .45s ease,color .3s ease}
-.band.has-sel .hcol:not(.selected) .hart{opacity:.26}
-.band.has-sel .hcol:not(.selected) .hname{opacity:.45}
+.band.has-sel .hcol:not(.selected) .hart{opacity:.24}
+.band.has-sel .hcol:not(.selected) .hname{opacity:.4}
 .hcol.selected{z-index:2}
-.hcol.selected .hart{width:114px;color:var(--orange);
-  height:min(calc(var(--bandH)*var(--r)*1.55 + 20px),calc(var(--bandH) + 32px));
-  filter:drop-shadow(0 6px 14px rgba(228,87,29,.35))}
+.hcol.selected .hart{color:var(--orange);transform:scale(var(--sel,1.25))}
 .hcol.selected .hname{color:var(--orange);font-weight:700}
-.band-hint{font-size:13px;color:var(--ink2);text-align:center;padding:2px 14px 8px;margin:0;line-height:1.6}
 @media (prefers-reduced-motion:reduce){.hart,.hname{transition:none}}
+
+/* section heads */
+.sec-head{margin:34px 0 4px}
+.sec-head h2{font-size:clamp(22px,5vw,29px);font-weight:900}
+.sec-head p{margin:6px 0 0;color:var(--ink2);font-size:14.5px;line-height:1.6}
 
 /* ---------- quick nav ---------- */
 .quick-nav{position:sticky;top:0;z-index:30;background:var(--bg);display:flex;gap:8px;
@@ -205,10 +209,9 @@ footer a{color:var(--orange);font-weight:700;text-decoration:none;display:inline
       <div class="stat"><b>828 米</b><span>最高一栋</span></div>
     </div>
     <section class="compare" id="compare" aria-label="站在一起比一比">
-      <div class="compare-head"><h2>站在一起比一比</h2><p>同一比例尺 · 左右滑动，点一栋看简介</p></div>
+      <div class="compare-head"><h2>站在一起比一比</h2><p>左右流动 · 点一栋看简介</p></div>
       <div class="band-box">
         <div class="band" id="band"><div class="band-in" id="bandIn"></div></div>
-        <p class="band-hint">金门大桥以塔高入列，故宫以太和殿计，古根海姆以中庭计；其余按建筑最高点同比例绘制。</p>
       </div>
     </section>
   </div>
@@ -220,7 +223,7 @@ footer a{color:var(--orange);font-weight:700;text-decoration:none;display:inline
   </nav>
 
   <section id="view-map" aria-label="世界地图">
-    <div class="sec-head"><h2>它们都在哪里？</h2><p>图钉按真实经纬度落位，点一枚，回到顶部比一比带看它。</p></div>
+    <div class="sec-head"><h2>它们都在哪里？</h2><p>图钉按真实经纬度落位，点一枚，回到顶部剪影带看它。</p></div>
     <div class="map-box">
       <div class="map-stage" id="mapStage"></div>
       <p class="map-note">北京有 4 栋、巴黎有 2 栋，图钉已错开并以小圆点标出真实位置，互不遮挡。</p>
@@ -229,7 +232,7 @@ footer a{color:var(--orange);font-weight:700;text-decoration:none;display:inline
   </section>
 
   <section id="view-timeline" aria-label="时间轴">
-    <div class="sec-head"><h2>从金字塔到望京 SOHO</h2><p>约 4500 年里，建筑技术一步步长大。点任意一栋，回到顶部比一比带看它。</p></div>
+    <div class="sec-head"><h2>从金字塔到望京 SOHO</h2><p>约 4500 年里，建筑技术一步步长大。点任意一栋，回到顶部剪影带看它。</p></div>
     <div class="tl" id="tl"></div>
   </section>
 
@@ -248,7 +251,7 @@ footer a{color:var(--orange);font-weight:700;text-decoration:none;display:inline
   </section>
 
   <footer>
-    <p>建筑数据取自官方与权威来源（各建筑官网、设计机构与世界遗产名录等），配景坐标参考 OpenStreetMap；剪影为代码绘制的示意轮廓，比一比带中按同一比例尺绘制。</p>
+    <p>建筑数据取自官方与权威来源（各建筑官网、设计机构与世界遗产名录等），配景坐标参考 OpenStreetMap；剪影为代码绘制的示意轮廓。</p>
     <p>源码与后续建筑页在 GitHub 仓库 <a href="https://github.com/HH-L565/World-Arch" target="_blank" rel="noopener">HH-L565/World-Arch ↗</a></p>
   </footer>
 </div>
@@ -266,42 +269,42 @@ var BUILDINGS = [
   place:"埃及 · 吉萨", year:-2560, yearLabel:"约公元前 2560 年",
   key:"胡夫金字塔原高 146.6 米", height:146.6, heightLabel:"146.6 米（原高）",
   hook:"没有起重机，巨石怎样一层层升上天空？",
-  tags:["古代","石构","遗迹"], cats:["world","ancient","ruin"], lat:29.98, lon:31.13, dx:0, dy:0,
+  tags:["古代","石构","遗迹"], cats:["world","ancient","ruin"], lat:29.98, lon:31.13, dx:30, dy:-6,
   intro:"吉萨高原上，胡夫、哈夫拉、孟卡拉三座金字塔与狮身人面像相守约 4500 年。胡夫金字塔原高 146.6 米，由约 230 万块巨石砌成，曾是世界最高的人造建筑长达三千多年。",
   dismantle:["逐层拆开塔身，看内部墓室与通道怎样藏在石堆里","复原斜坡与杠杆的搬运路线，验证巨石的上升方式","对照狮身人面像的比例，找它与哈夫拉金字塔的轴线关系"]},
  {id:"colosseum", name:"罗马斗兽场", en:"Colosseum",
   place:"意大利 · 罗马", year:80, yearLabel:"公元 80 年",
   key:"高约 48 米 · 长轴 188 米", height:48, heightLabel:"约 48 米",
   hook:"五万观众，怎样几分钟内全部进场？",
-  tags:["古代","拱券","遗迹"], cats:["world","ancient","ruin"], lat:41.89, lon:12.49, dx:0, dy:0,
+  tags:["古代","拱券","遗迹"], cats:["world","ancient","ruin"], lat:41.89, lon:12.49, dx:-6, dy:14,
   intro:"公元 80 年落成的椭圆形竞技场，长轴 188 米、外墙高约 48 米，可容纳五万上下观众。80 个拱形入口把人流分层疏导，地下层则藏着升降野兽的机关。",
   dismantle:["拆开四层拱廊，看拱券怎样把重量层层传到地面","沿入口通道模拟观众分流，验证疏散效率","掀开竞技场地板，露出地下兽栏与升降井"]},
  {id:"notredame", name:"巴黎圣母院", en:"Notre-Dame de Paris",
   place:"法国 · 巴黎", year:1345, yearLabel:"1163—1345 年建成",
   key:"双塔高 69 米", height:69, heightLabel:"69 米（塔楼）",
   hook:"飞扶壁怎样撑起高高的石墙？",
-  tags:["古代","哥特式","石构"], cats:["world","ancient"], lat:48.85, lon:2.35, dx:16, dy:8,
+  tags:["古代","哥特式","石构"], cats:["world","ancient"], lat:48.85, lon:2.35, dx:24, dy:-14,
   intro:"始建于 1163 年的哥特式大教堂，西立面双塔高 69 米。肋架拱顶把推力交给墙外的飞扶壁，墙体因此能开大窗，玫瑰花窗的光才得以洒进中殿。",
   dismantle:["抽走一根飞扶壁，看拱顶推力失去去向会怎样","拆解肋架拱顶，追踪力的传递路径","逐层点亮玫瑰花窗，理解哥特式的光"]},
  {id:"forbidden", name:"故宫博物院", en:"The Forbidden City",
   place:"中国 · 北京", year:1420, yearLabel:"1420 年建成",
   key:"宫城 961 × 753 米", height:35, heightLabel:"约 35 米（太和殿）",
   hook:"一条中轴线，怎样安排整座皇宫的秩序？",
-  tags:["中国建筑","古代","木结构","宫殿群"], cats:["china","ancient"], lat:39.92, lon:116.40, dx:-18, dy:-6,
+  tags:["中国建筑","古代","木结构","宫殿群"], cats:["china","ancient"], lat:39.92, lon:116.40, dx:-20, dy:-22,
   intro:"明永乐十八年（1420 年）建成的紫禁城，宫城南北长 961 米、东西宽 753 米。三大殿沿中轴线层层抬高，太和殿高约 35 米，是整座宫城的礼制顶点。",
   dismantle:["沿中轴线逐进院落拆开，看礼制怎样变成空间顺序","掀开太和殿屋顶，数清斗拱与梁架的层级","把宫墙、护城河与角楼分层展开"]},
  {id:"tiantan", name:"天坛祈年殿", en:"Hall of Prayer for Good Harvests",
   place:"中国 · 北京", year:1420, yearLabel:"始建于 1420 年",
   key:"高 38 米", height:38, heightLabel:"38 米",
   hook:"28 根木柱里，藏着怎样的一部历法？",
-  tags:["中国建筑","古代","木结构"], cats:["china","ancient"], lat:39.88, lon:116.41, dx:-14, dy:16,
+  tags:["中国建筑","古代","木结构"], cats:["china","ancient"], lat:39.88, lon:116.41, dx:-24, dy:20,
   intro:"祈年殿始建于 1420 年，现存建筑为 1889 年雷火后按原样重建，高 38 米、三重蓝瓦檐层层收进。殿内 28 根楠木大柱分别对应四季、十二月、十二时辰与二十八星宿。",
   dismantle:["逐根点亮 28 根柱子，读出柱阵里的历法","拆开三重檐，看圆攒尖顶怎样收束","对照坛墙与丹陛桥，理解天圆地方"]},
  {id:"eiffel", name:"埃菲尔铁塔", en:"Eiffel Tower",
   place:"法国 · 巴黎", year:1889, yearLabel:"1889 年建成",
   key:"高 330 米（含天线）", height:330, heightLabel:"330 米",
   hook:"铁塔的腿，为什么越往上越弯？",
-  tags:["现代","铁构","高塔"], cats:["world","modern"], lat:48.86, lon:2.29, dx:-16, dy:-8,
+  tags:["现代","铁构","高塔"], cats:["world","modern"], lat:48.86, lon:2.29, dx:-26, dy:-16,
   intro:"为 1889 年巴黎世博会而建，含天线高 330 米，由约 18038 个铁件铆接而成。四条塔腿的曲线并非装饰，而是风荷载弯矩图的形状——材料只用在受力的地方。",
   dismantle:["拆开四条塔腿，追踪风力怎样传到基础","逐段拼装塔身，重放 1887—1889 年的建造","切换昼夜，看塔身灯光与信标"]},
  {id:"goldengate", name:"美国金门大桥", en:"Golden Gate Bridge",
@@ -315,35 +318,35 @@ var BUILDINGS = [
   place:"中国 · 香港", year:1990, yearLabel:"1990 年建成",
   key:"高 367 米（含桅杆）", height:367, heightLabel:"367 米",
   hook:"竹节一样的塔身，怎样扛住台风？",
-  tags:["中国建筑","现代","高层"], cats:["china","modern","highrise"], lat:22.28, lon:114.16, dx:0, dy:0,
+  tags:["中国建筑","现代","高层"], cats:["china","modern","highrise"], lat:22.28, lon:114.16, dx:6, dy:22,
   intro:"贝聿铭设计，1990 年建成，含桅杆高 367 米。塔身像竹子节节生长：四个三角柱体逐级收分，斜撑把风力引向四角，结构本身就是立面图案。",
   dismantle:["逐节拆开四个三角柱体，看收分顺序","追踪斜撑里的力怎样汇到基础","对比台风来临时的塔顶摆幅"]},
  {id:"guggenheim", name:"毕尔巴鄂古根海姆美术馆", en:"Guggenheim Museum Bilbao",
   place:"西班牙 · 毕尔巴鄂", year:1997, yearLabel:"1997 年开馆",
   key:"中庭高约 50 米", height:50, heightLabel:"",
   hook:"钛板曲面，怎样一片片被造出来？",
-  tags:["现代","钛板","博物馆"], cats:["world","modern"], lat:43.27, lon:-2.93, dx:0, dy:0,
+  tags:["现代","钛板","博物馆"], cats:["world","modern"], lat:43.27, lon:-2.93, dx:-18, dy:16,
   intro:"弗兰克·盖里设计，1997 年开馆。约 3.3 万片钛板覆在自由曲面上，中庭高约 50 米如一朵金属花。它的建成靠航空软件 CATIA 把曲面算成可施工的构件。",
   dismantle:["剥开钛板层，看曲面下的钢骨架","把自由曲面切成可加工的板块","沿中庭向上，理解展厅的放射布局"]},
  {id:"burj", name:"迪拜哈利法塔", en:"Burj Khalifa",
   place:"阿联酋 · 迪拜", year:2010, yearLabel:"2010 年建成",
   key:"高 828 米", height:828, heightLabel:"828 米",
   hook:"世界最高楼，为什么越往上越细？",
-  tags:["现代","高层","世界最高"], cats:["world","modern","highrise"], lat:25.20, lon:55.27, dx:0, dy:0,
+  tags:["现代","高层","世界最高"], cats:["world","modern","highrise"], lat:25.20, lon:55.27, dx:-14, dy:22,
   intro:"2010 年建成的世界最高建筑，高 828 米、163 层。平面呈三瓣花形，塔身逐级退台收分，既减小风荷载，也让结构像一根扎根极深的针。",
   dismantle:["逐级拆下退台，看平面怎样旋转收分","追踪核心筒与翼墙的抗侧力路径","模拟沙漠强风下的塔身摆动"]},
  {id:"cctv", name:"央视大楼", en:"CCTV Headquarters",
   place:"中国 · 北京", year:2012, yearLabel:"2012 年建成",
   key:"高 234 米 · 悬挑 75 米", height:234, heightLabel:"234 米",
   hook:"悬挑部分，为什么不会掉下来？",
-  tags:["中国建筑","现代","高层"], cats:["china","modern","highrise"], lat:39.91, lon:116.46, dx:18, dy:10,
+  tags:["中国建筑","现代","高层"], cats:["china","modern","highrise"], lat:39.91, lon:116.46, dx:26, dy:14,
   intro:"库哈斯设计，2012 年建成，高 234 米。两座倾斜塔楼在顶部以 L 形悬挑相连，悬挑长 75 米；立面斜网格在受力大的地方加密，图案即结构。",
   dismantle:["在悬挑合龙前停住，看两塔怎样各自站立","点亮斜网格，读出受力大小的疏密","沿环形流线走完制播流程"]},
  {id:"wangjing", name:"北京望京 SOHO", en:"Wangjing SOHO",
   place:"中国 · 北京", year:2014, yearLabel:"2014 年建成",
   key:"最高塔 200 米", height:200, heightLabel:"200 米",
   hook:"三座鹅卵石塔楼，怎样稳稳站住？",
-  tags:["中国建筑","现代","高层","曲线"], cats:["china","modern","highrise"], lat:40.00, lon:116.47, dx:16, dy:-14,
+  tags:["中国建筑","现代","高层","曲线"], cats:["china","modern","highrise"], lat:40.00, lon:116.47, dx:22, dy:-18,
   intro:"扎哈·哈迪德设计，2014 年建成，三座曲线塔楼高 118、127、200 米，如三座山峰或鹅卵石。流线型幕墙把风绕开，塔楼之间围出下沉庭院与空中连廊。",
   dismantle:["剥开幕墙，看曲线下的结构柱网","对比三塔高度与朝向的取景逻辑","模拟风绕过曲面时的流线"]},
 ];
@@ -353,101 +356,361 @@ var FILTERS = [
  {id:"ruin",label:"桥梁与遗迹"}
 ];
 
-/* ============ 代码剪影：每栋按真实轮廓绘制 ============ */
-function sil(id,stretch){
-  var s = {
-  pyramid:'<path d="M8 132 L78 34 L148 132 Z"/><path d="M118 132 L162 74 L196 132 Z" opacity=".55"/>'+
-    '<path d="M128 132 v-14 q0-6 8-6 h26 q10 0 12 8 l2 12 Z"/><circle cx="136" cy="104" r="8"/><path d="M130 96 q6-6 12 0 l-2 8 h-8 Z"/>',
-  colosseum:'<path d="M14 132 V52 q0-14 18-14 h136 q18 0 18 14 v80 Z"/>'+
-    [0,1,2].map(function(r){var y=56+r*26,out="";for(var i=0;i<9;i++){var x=28+i*17;
-      if(r===0&&i>6)continue; out+='<path d="M'+x+' '+(y+16)+' v-10 a5.5 5.5 0 0 1 11 0 v10 Z" fill="var(--card-sky)"/>';}return out;}).join("")+
-    '<rect x="14" y="44" width="172" height="5" fill="var(--card-sky)" opacity=".7"/>',
-  notredame:'<rect x="34" y="26" width="40" height="106"/><rect x="126" y="26" width="40" height="106"/>'+
-    '<rect x="74" y="62" width="52" height="70"/><path d="M96 62 L100 30 L104 62 Z"/>'+
-    '<circle cx="100" cy="88" r="13" fill="var(--card-sky)"/><circle cx="100" cy="88" r="6"/>'+
-    '<path d="M88 132 v-18 a12 12 0 0 1 24 0 v18 Z" fill="var(--card-sky)"/>'+
-    '<rect x="46" y="40" width="16" height="34" rx="8" fill="var(--card-sky)"/><rect x="138" y="40" width="16" height="34" rx="8" fill="var(--card-sky)"/>',
-  forbidden:'<rect x="10" y="104" width="180" height="28"/><rect x="16" y="78" width="26" height="26"/><rect x="158" y="78" width="26" height="26"/>'+
-    '<path d="M12 80 L29 62 L46 80 Z"/><path d="M154 80 L171 62 L188 80 Z"/>'+
-    '<rect x="62" y="86" width="76" height="20"/><path d="M52 88 L100 58 L148 88 Z"/><path d="M66 66 L100 42 L134 66 Z"/>'+
-    '<rect x="94" y="34" width="12" height="9"/><path d="M88 132 v-16 a12 12 0 0 1 24 0 v16 Z" fill="var(--card-sky)"/>',
-  tiantan:'<ellipse cx="100" cy="128" rx="86" ry="7"/><rect x="52" y="98" width="96" height="26"/>'+
-    '<path d="M38 100 Q100 74 162 100 L150 104 Q100 86 50 104 Z"/>'+
-    '<path d="M54 82 Q100 58 146 82 L136 86 Q100 68 64 86 Z"/>'+
-    '<path d="M70 64 Q100 34 130 64 L122 68 Q100 48 78 68 Z"/><circle cx="100" cy="30" r="5"/>'+
-    [64,84,100,116,136].map(function(x){return '<rect x="'+(x-3)+'" y="104" width="6" height="20" fill="var(--card-sky)"/>';}).join(""),
-  eiffel:'<path d="M100 8 L106 44 Q112 84 140 132 L118 132 Q106 96 100 92 Q94 96 82 132 L60 132 Q88 84 94 44 Z"/>'+
-    '<rect x="76" y="76" width="48" height="6"/><rect x="88" y="44" width="24" height="5"/>'+
-    '<path d="M82 132 Q100 104 118 132 L108 132 Q100 118 92 132 Z" fill="var(--card-sky)"/>'+
-    '<path d="M92 76 L108 50 M108 76 L92 50 M84 104 L116 82 M116 104 L84 82" stroke="var(--card-sky)" stroke-width="3" fill="none"/>',
-  goldengate:'<rect x="42" y="34" width="9" height="98"/><rect x="149" y="34" width="9" height="98"/>'+
-    '<rect x="6" y="104" width="188" height="7"/>'+
-    '<path d="M6 62 Q24 44 46 36 Q100 96 154 36 Q176 44 194 62" stroke="currentColor" stroke-width="4" fill="none"/>'+
-    [62,80,100,120,138].map(function(x){var y=36+Math.round(52*Math.sin((x-46)/108*Math.PI));return '<rect x="'+(x-1)+'" y="'+y+'" width="2.5" height="'+(104-y)+'"/>';}).join("")+
-    '<rect x="42" y="58" width="9" height="5" fill="var(--card-sky)"/><rect x="149" y="58" width="9" height="5" fill="var(--card-sky)"/>'+
-    '<rect x="42" y="82" width="9" height="5" fill="var(--card-sky)"/><rect x="149" y="82" width="9" height="5" fill="var(--card-sky)"/>',
-  boc:'<path d="M64 132 L84 34 L104 132 Z"/><path d="M104 132 L104 58 L140 132 Z" opacity=".75"/>'+
-    '<path d="M84 34 L104 58 L104 132 L64 132 Z" opacity=".45"/><rect x="92" y="10" width="4" height="30"/>'+
-    '<path d="M70 104 L100 76 M76 76 L102 52 M104 104 L128 80" stroke="var(--card-sky)" stroke-width="3" fill="none"/>',
-  guggenheim:'<path d="M14 132 Q6 92 44 84 Q30 52 70 44 Q78 16 116 24 Q160 12 172 52 Q196 70 186 104 Q196 122 188 132 Z"/>'+
-    '<path d="M44 132 Q40 96 76 88 Q66 58 104 52 M104 132 Q104 92 140 84 Q132 50 164 46" stroke="var(--card-sky)" stroke-width="4" fill="none"/>',
-  burj:'<path d="M92 132 L96 70 L99 34 L100 6 L101 34 L104 70 L108 132 Z"/>'+
-    '<path d="M78 132 L90 96 L96 96 L94 132 Z" opacity=".7"/><path d="M122 132 L110 96 L104 96 L106 132 Z" opacity=".7"/>'+
-    '<path d="M64 132 L80 112 L90 112 L86 132 Z" opacity=".45"/><path d="M136 132 L120 112 L110 112 L114 132 Z" opacity=".45"/>',
-  cctv:'<path d="M52 132 L72 30 L96 30 L88 132 Z"/><path d="M112 132 L104 30 L128 30 L148 132 Z"/>'+
-    '<path d="M72 30 L128 30 L126 52 L74 52 Z"/><path d="M88 108 L112 108 L114 132 L86 132 Z" opacity=".0"/>'+
-    '<path d="M60 100 L92 66 M64 66 L94 40 M140 100 L108 66 M136 66 L106 40 M78 44 L122 44" stroke="var(--card-sky)" stroke-width="3" fill="none"/>',
-  wangjing:'<path d="M22 132 Q14 70 44 44 Q72 30 78 74 Q82 108 74 132 Z"/>'+
-    '<path d="M82 132 Q78 56 106 26 Q136 14 140 66 Q142 104 134 132 Z"/>'+
-    '<path d="M138 132 Q138 84 160 66 Q184 60 186 96 Q186 120 180 132 Z" opacity=".7"/>'+
-    '<path d="M40 120 Q36 76 56 54 M100 118 Q98 62 116 38" stroke="var(--card-sky)" stroke-width="3.5" fill="none"/>'
+/* ============ 代码剪影：单色/双色，每栋按自身宽高比完整绘制，绝不纵向压缩 ============ */
+function sil(id){
+  var SKY="var(--card-sky)";
+  function arch(x,y,w,h){return '<path d="M'+x+' '+(y+h)+' v-'+(h-w/2)+' a'+(w/2)+' '+(w/2)+' 0 0 1 '+w+' 0 v'+(h-w/2)+' Z" fill="'+SKY+'"/>';}
+  function ln(x1,y1,x2,y2,w,op){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+SKY+'" stroke-width="'+(w||3)+'"'+(op?' opacity="'+op+'"':'')+'/>';}
+  var S = {
+  pyramid:{vb:"0 0 210 112",body:
+    '<path d="M112 108 L156 40 L198 108 Z" opacity=".5"/>'+
+    '<path d="M4 108 L76 12 L148 108 Z"/><path d="M76 12 L148 108 L76 108 Z" opacity=".28" fill="#000"/>'+
+    '<path d="M76 12 L86 27 L66 27 Z" fill="'+SKY+'" opacity=".55"/>'+
+    /* sphinx in profile, paws forward, nemes headdress */
+    '<path d="M126 108 v-12 q0-8 11-9 h40 q13 1 15 10 l2 11 Z"/>'+
+    '<rect x="102" y="100" width="38" height="8" rx="4"/>'+
+    '<path d="M120 92 L127 62 q13-10 26 0 l7 30 h-12 l-3-16 h-14 l-3 16 Z"/>'+
+    '<ellipse cx="140" cy="71" rx="8" ry="10.5" fill="'+SKY+'" opacity=".35"/>'+
+    '<path d="M128 66 L134 90 M152 66 L146 90" stroke="'+SKY+'" stroke-width="2.4" fill="none" opacity=".7"/>'},
+  colosseum:{vb:"0 0 210 104",body:(function(){
+    var out='<path d="M8 100 V34 Q8 14 46 10 L128 7 L137 18 L152 16 L158 30 L171 32 L182 46 L196 52 V100 Z"/>';
+    out+='<path d="M128 7 L137 18 L152 16 L158 30 L171 32 L182 46 L196 52 V100 L164 100 Q172 44 128 7 Z" fill="#000" opacity=".22"/>';
+    [36,62,88].forEach(function(y){out+='<rect x="8" y="'+y+'" width="188" height="3.5" fill="'+SKY+'" opacity=".65"/>';});
+    var rows=[{y:15,h:18,n:8,x:22,dx:16},{y:42,h:18,n:10,x:20,dx:17},{y:68,h:20,n:10,x:20,dx:17}];
+    rows.forEach(function(r,ri){for(var i=0;i<r.n;i++){
+      if(ri===0&&i>6)continue; if(ri===1&&i>8)continue;
+      out+=arch(r.x+i*r.dx,r.y,10,r.h);}});
+    return out;})()},
+  notredame:{vb:"0 0 180 142",body:(function(){
+    var out='<path d="M86 58 L90 6 L94 58 Z"/>';
+    out+='<rect x="66" y="54" width="48" height="84"/>';
+    out+='<rect x="18" y="24" width="46" height="114"/><rect x="116" y="24" width="46" height="114"/>';
+    out+='<path d="M116 24 h46 v114 h-46 Z" fill="#000" opacity=".2"/>';
+    out+='<rect x="15" y="19" width="52" height="6"/><rect x="113" y="19" width="52" height="6"/>';
+    [29,44,127,142].forEach(function(x){out+=arch(x,36,11,38);});
+    for(var i=0;i<5;i++)out+=arch(71+i*8.4,60,5.5,11);
+    out+='<circle cx="90" cy="90" r="15" fill="'+SKY+'"/><circle cx="90" cy="90" r="11" opacity=".9"/>';
+    for(var a=0;a<8;a++){var t=a*Math.PI/4;
+      out+=ln(90,90,(90+10.5*Math.cos(t)).toFixed(1),(90+10.5*Math.sin(t)).toFixed(1),2.2);}
+    out+='<circle cx="90" cy="90" r="3.6" fill="'+SKY+'"/>';
+    [28,76,124].forEach(function(x){
+      out+='<path d="M'+(x-3)+' 112 L'+(x+11)+' 99 L'+(x+25)+' 112 Z" opacity=".85"/>';
+      out+='<path d="M'+x+' 138 v-19 q11-13 22 0 v19 Z" fill="'+SKY+'"/>';});
+    return out;})()},
+  forbidden:{vb:"0 0 224 112",body:(function(){
+    var out='';
+    [4,186].forEach(function(x){
+      out+='<rect x="'+x+'" y="76" width="34" height="32"/>';
+      out+='<path d="M'+(x-5)+' 78 Q'+(x+17)+' 62 '+(x+39)+' 78 L'+(x+31)+' 82 Q'+(x+17)+' 71 '+(x+3)+' 82 Z"/>';
+      out+='<path d="M'+(x+1)+' 64 Q'+(x+17)+' 50 '+(x+33)+' 64 L'+(x+27)+' 67 Q'+(x+17)+' 57 '+(x+7)+' 67 Z"/>';
+      out+=arch(x+11,86,12,16);});
+    out+='<rect x="0" y="94" width="224" height="14"/><rect x="0" y="89" width="224" height="5.5" opacity=".7"/>';
+    [40,146].forEach(function(x){
+      out+='<rect x="'+x+'" y="78" width="38" height="14"/>';
+      out+='<path d="M'+(x-6)+' 80 Q'+(x+19)+' 65 '+(x+44)+' 80 L'+(x+37)+' 83 Q'+(x+19)+' 72 '+(x+1)+' 83 Z"/>';});
+    out+='<rect x="66" y="84" width="92" height="5" opacity=".55"/><rect x="60" y="89" width="104" height="5" opacity=".4"/>';
+    out+='<rect x="72" y="60" width="80" height="25"/>';
+    [80,95,122,137].forEach(function(x){out+='<rect x="'+x+'" y="66" width="8" height="14" fill="'+SKY+'"/>';});
+    out+='<rect x="106" y="64" width="12" height="21" fill="'+SKY+'"/>';
+    out+='<path d="M56 62 Q112 42 168 62 L158 68 Q112 52 66 68 Z"/>';
+    out+='<rect x="86" y="42" width="52" height="9"/>';
+    out+='<path d="M72 44 L94 20 L130 20 L152 44 Q112 32 72 44 Z"/>';
+    out+='<path d="M112 20 L130 20 L152 44 Q132 36 112 34 Z" fill="#000" opacity=".22"/>';
+    out+='<rect x="92" y="15" width="40" height="6" rx="2"/><circle cx="90" cy="18" r="3.4"/><circle cx="134" cy="18" r="3.4"/>';
+    return out;})()},
+  tiantan:{vb:"0 0 184 134",body:(function(){
+    var out='<ellipse cx="92" cy="126" rx="84" ry="7" opacity=".45"/><ellipse cx="92" cy="118" rx="68" ry="6.5" opacity=".65"/><ellipse cx="92" cy="110" rx="53" ry="6" opacity=".85"/>';
+    out+='<path d="M55 110 V86 Q55 78 92 78 Q129 78 129 86 V110 Q92 117 55 110 Z"/>';
+    [64,78,102,116].forEach(function(x){out+='<rect x="'+x+'" y="88" width="7" height="16" fill="'+SKY+'"/>';});
+    out+='<rect x="87" y="88" width="10" height="19" fill="'+SKY+'"/>';
+    out+='<path d="M34 86 Q92 55 150 86 Q92 71 34 86 Z"/>';
+    out+='<path d="M68 66 Q92 59 116 66 L116 72 Q92 65 68 72 Z" opacity=".8"/>';
+    out+='<path d="M48 68 Q92 40 136 68 Q92 54 48 68 Z"/>';
+    out+='<path d="M76 50 Q92 44 108 50 L108 55 Q92 49 76 55 Z" opacity=".8"/>';
+    out+='<path d="M62 52 Q92 22 122 52 Q92 39 62 52 Z"/>';
+    out+='<path d="M92 25 Q108 36 122 52 Q107 43 92 41 Z" fill="#000" opacity=".22"/>';
+    [70,82,102,114].forEach(function(x){out+=ln(92,30,x,48,1.8,.75);});
+    out+='<rect x="90" y="16" width="4" height="9"/><circle cx="92" cy="11" r="6"/>';
+    return out;})()},
+  eiffel:{vb:"0 0 142 162",body:
+    '<path fill-rule="evenodd" d="M71 14 L77 46 Q84 92 118 158 L93 158 Q81 122 71 117 Q61 122 49 158 L24 158 Q58 92 65 46 Z M49 158 Q71 128 93 158 Z"/>'+
+    '<rect x="46" y="90" width="50" height="7"/><rect x="58" y="46" width="26" height="6"/>'+
+    '<rect x="64" y="29" width="14" height="17"/><rect x="69.5" y="4" width="3" height="26"/>'+
+    ln(62,90,80,53,3)+ln(80,90,62,53,3)+
+    ln(66,46,76,30,2.4)+ln(76,46,66,30,2.4)+
+    ln(44,124,68,98,3)+ln(98,124,74,98,3)+
+    ln(34,152,56,130,3)+ln(108,152,86,130,3)},
+  goldengate:{vb:"0 0 224 116",body:(function(){
+    var out='';
+    for(var i=0;i<=10;i++){var t=i/10,x=52+120*t,
+      y=(1-t)*(1-t)*26+2*t*(1-t)*92+t*t*26;
+      out+='<line x1="'+x.toFixed(1)+'" y1="'+y.toFixed(1)+'" x2="'+x.toFixed(1)+'" y2="96" stroke="currentColor" stroke-width="2"/>';}
+    out+='<path d="M2 74 Q27 44 52 26 Q112 92 172 26 Q197 44 222 74" stroke="currentColor" stroke-width="4.5" fill="none"/>';
+    [45,165].forEach(function(x){
+      out+='<rect x="'+x+'" y="22" width="14" height="90"/>';
+      [44,64,84].forEach(function(y){out+='<rect x="'+x+'" y="'+y+'" width="14" height="5.5" fill="'+SKY+'"/>';});});
+    out+='<rect x="2" y="94" width="220" height="7"/>';
+    out+='<rect x="2" y="106" width="220" height="3" opacity=".4"/>';
+    return out;})()},
+  boc:{vb:"0 0 142 162",body:
+    '<path d="M28 158 L60 40 L82 62 L82 158 Z"/>'+
+    '<path d="M82 158 L82 62 L106 86 L122 158 Z" opacity=".62"/>'+
+    '<path d="M28 158 L60 40 L68 50 L46 158 Z" fill="'+SKY+'" opacity=".4"/>'+
+    ln(36,128,114,128,3.4)+ln(46,98,104,98,3.4)+ln(56,68,94,68,3.4)+
+    ln(36,128,82,98,3.6)+ln(114,128,82,98,3.6)+
+    ln(46,98,82,68,3.6)+ln(104,98,82,68,3.6)+
+    ln(56,68,82,46,3.2)+ln(94,68,82,46,3.2)+
+    '<rect x="64" y="8" width="4" height="38"/><rect x="94" y="22" width="4" height="52"/>'},
+  guggenheim:{vb:"0 0 206 116",body:
+    '<path d="M86 112 L90 38 Q103 22 116 38 L120 112 Z" opacity=".55"/>'+
+    '<path d="M10 112 Q-2 74 34 58 Q20 26 62 18 Q94 13 98 50 Q100 88 84 112 Z"/>'+
+    '<path d="M118 112 Q112 64 148 48 Q138 14 176 12 Q206 16 200 54 Q208 88 196 112 Z" opacity=".78"/>'+
+    '<path d="M42 112 Q52 80 100 76 Q150 73 168 94 Q176 104 170 112 Z" opacity=".45"/>'+
+    '<path d="M34 104 Q28 68 58 52 Q48 30 76 24" stroke="'+SKY+'" stroke-width="3.4" fill="none"/>'+
+    '<path d="M144 104 Q140 64 166 46 Q158 24 184 22" stroke="'+SKY+'" stroke-width="3.4" fill="none"/>'+
+    '<path d="M66 106 Q90 86 130 85 Q154 85 162 98" stroke="'+SKY+'" stroke-width="3.4" fill="none"/>'+
+    ln(97,36,97,110,2.4,.8)+ln(103,32,103,110,2.4,.8)+ln(109,36,109,110,2.4,.8)},
+  burj:{vb:"0 0 104 176",body:
+    '<path d="M14 172 L34 140 L46 140 L42 172 Z" opacity=".45"/><path d="M90 172 L70 140 L58 140 L62 172 Z" opacity=".45"/>'+
+    '<path d="M30 172 L44 128 L52 128 L50 172 Z" opacity=".7"/><path d="M74 172 L60 128 L52 128 L54 172 Z" opacity=".7"/>'+
+    '<path d="M42 172 L44 128 L47 128 L48 96 L50 96 L50.8 62 L51.4 62 L52 4 L52.6 62 L53.2 62 L54 96 L56 96 L57 128 L60 128 L62 172 Z"/>'+
+    '<path d="M52 4 L52.6 62 L53.2 62 L54 96 L56 96 L57 128 L60 128 L62 172 L52 172 Z" fill="#000" opacity=".2"/>'+
+    ln(44,128,60,128,2.2)+ln(48,96,56,96,2.2)+ln(50.8,62,53.2,62,2.2)},
+  cctv:{vb:"0 0 164 148",body:(function(){
+    var out='<path d="M28 144 L52 38 L80 38 L70 144 Z"/>';
+    out+='<path d="M94 144 L84 38 L112 38 L136 144 Z" opacity=".78"/>';
+    out+='<path d="M52 42 L112 30 L110 62 L54 62 Z"/>';
+    out+='<path d="M82 36 L112 30 L110 62 L82 62 Z" fill="#000" opacity=".2"/>';
+    function tower(xb0,xb1,xt0,xt1){
+      var g="";
+      [136,116,98,82,68].forEach(function(y){
+        var t=(144-y)/106, xl=xb0+(xt0-xb0)*t, xr=xb1+(xt1-xb1)*t,
+            t2=(144-(y-17))/106, xl2=xb0+(xt0-xb0)*t2, xr2=xb1+(xt1-xb1)*t2;
+        g+=ln(xl.toFixed(1),y,xr2.toFixed(1),y-17,2.4,.9);
+        g+=ln(xr.toFixed(1),y,xl2.toFixed(1),y-17,2.4,.9);});
+      return g;}
+    out+=tower(28,70,52,80)+tower(94,136,84,112);
+    out+=ln(56,62,82,38,2.6)+ln(108,62,82,38,2.6)+ln(56,62,108,62,2.6);
+    return out;})()},
+  wangjing:{vb:"0 0 206 128",body:(function(){
+    var out='<path d="M16 124 Q8 70 38 42 Q66 26 74 66 Q78 100 70 124 Z" opacity=".72"/>';
+    out+='<path d="M76 124 Q72 50 104 18 Q136 6 142 56 Q144 96 136 124 Z"/>';
+    out+='<path d="M136 124 Q136 78 160 58 Q188 50 193 86 Q194 110 187 124 Z" opacity=".55"/>';
+    [[22,66,58],[19,69,78],[19,70,98],[22,68,114]].forEach(function(r){
+      out+='<path d="M'+r[0]+' '+r[2]+' Q44 '+(r[2]-7)+' '+r[1]+' '+r[2]+'" stroke="'+SKY+'" stroke-width="2.8" fill="none"/>';});
+    [[82,136,42],[79,140,64],[78,140,88],[79,138,110]].forEach(function(r){
+      out+='<path d="M'+r[0]+' '+r[2]+' Q109 '+(r[2]-8)+' '+r[1]+' '+r[2]+'" stroke="'+SKY+'" stroke-width="2.8" fill="none"/>';});
+    [[143,188,82],[140,191,102],[140,189,118]].forEach(function(r){
+      out+='<path d="M'+r[0]+' '+r[2]+' Q165 '+(r[2]-6)+' '+r[1]+' '+r[2]+'" stroke="'+SKY+'" stroke-width="2.8" fill="none"/>';});
+    return out;})()}
   };
-  return '<svg viewBox="0 0 200 140" '+(stretch?'preserveAspectRatio="none" style="width:100%" ':'')+'role="img" aria-hidden="true" fill="currentColor">'+(s[id]||"")+'</svg>';
+  var d=S[id]; if(!d)return "";
+  return '<svg viewBox="'+d.vb+'" preserveAspectRatio="xMidYMax meet" role="img" aria-hidden="true" fill="currentColor">'+d.body+'</svg>';
 }
+
 function byId(id){return BUILDINGS.filter(function(b){return b.id===id;})[0];}
 function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
 
-/* ============ compare band: all 12, one scale, no height labels ============ */
+/* ============ silhouette marquee: seamless infinite loop, tap to centre ============ */
 BUILDINGS.forEach(function(b){ if(!("url" in b)) b.url=""; }); /* url 预留：接上拆解页链接后「进入拆解」自动可点 */
+/* 每栋的展示宽与点选放大倍数：按自身宽高比舒展绘制，高塔更高、低建筑完整可读 */
+var SIZES={ /* 宽由目标高×自身宽高比得出：低建筑约95–110、高塔145–160，适度差异 */
+  pyramid:{w:215,sel:1.3}, colosseum:{w:210,sel:1.3}, notredame:{w:183,sel:1.22},
+  forbidden:{w:218,sel:1.3}, tiantan:{w:183,sel:1.24}, eiffel:{w:145,sel:1.16},
+  goldengate:{w:230,sel:1.26}, boc:{w:145,sel:1.16}, guggenheim:{w:222,sel:1.28},
+  burj:{w:113,sel:1.14}, cctv:{w:173,sel:1.2}, wangjing:{w:219,sel:1.26}
+};
 var bandEl=document.getElementById("band"), bandIn=document.getElementById("bandIn");
 var reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var COPIES=4;
 (function buildBand(){
-  var list=BUILDINGS.slice().sort(function(a,b){return a.height-b.height;});
-  bandIn.innerHTML=list.map(function(b){
-    return '<button type="button" class="hcol" data-focus="'+b.id+'" aria-pressed="false" aria-label="'+esc(b.name)+'，点开简介">'+
-      '<span class="hart-wrap"><span class="hart" style="--r:'+(b.height/828).toFixed(4)+'">'+sil(b.id,true)+'</span></span>'+
+  var seq=BUILDINGS.map(function(b){
+    var z=SIZES[b.id]||{w:150,sel:1.25};
+    return '<button type="button" class="hcol" style="--w:'+z.w+'px;--sel:'+z.sel+'" data-focus="'+b.id+'" aria-pressed="false" aria-label="'+esc(b.name)+'，点开简介">'+
+      '<span class="hart-wrap"><span class="hart">'+sil(b.id)+'</span></span>'+
       '<span class="hground" aria-hidden="true"></span>'+
       '<span class="hname">'+esc(b.name)+'</span></button>';
   }).join("");
-  requestAnimationFrame(function(){
-    if(bandEl.clientWidth<700){
-      var c=bandIn.querySelector('[data-focus="cctv"]');
-      bandEl.scrollLeft=c.offsetLeft+c.offsetWidth/2-bandEl.clientWidth/2;
-    }else{
-      bandEl.scrollLeft=Math.max(0,bandEl.clientWidth/2-59);
-    }
-  });
+  var html="";
+  for(var i=0;i<COPIES;i++){
+    html+='<div class="seq"'+(i>0?' aria-hidden="true"':'')+'>'+seq+'</div>';
+  }
+  bandIn.innerHTML=html;
+  bandIn.querySelectorAll('.seq[aria-hidden="true"] .hcol').forEach(function(c){c.tabIndex=-1;});
 })();
-var focusTimer=null;
-function focusBuilding(id){
+
+/* marquee state: pos = px scrolled; kept inside [copyW, 2*copyW) while running,
+   so the wrap is invisible and there is always a copy on either side to centre. */
+var copyW=0, pos=0, SPEED=34; /* px per second: slow and steady */
+var hovering=false, pointerDown=false, dragging=false, focusing=false, selectedCol=null, userHoldUntil=0;
+var rafId=null, lastT=0, focusTimer=null, resumeTimer=null;
+function measure(){
+  var seq=bandIn.querySelector(".seq");
+  return seq?seq.offsetWidth:0;
+}
+function render(){ if(Math.abs(bandEl.scrollLeft-pos)>0.5)bandEl.scrollLeft=pos; }
+function normalize(){
+  if(!copyW)return;
+  while(pos>=2*copyW)pos-=copyW;
+  while(pos<copyW)pos+=copyW;
+}
+function canRun(){
+  return !reduceMotion&&!hovering&&!pointerDown&&!dragging&&!focusing&&!selectedCol&&!document.hidden&&Date.now()>userHoldUntil;
+}
+function tick(t){
+  rafId=requestAnimationFrame(tick);
+  var dt=lastT?Math.min(64,t-lastT)/1000:0;
+  lastT=t;
+  if(canRun()&&copyW){
+    pos+=SPEED*dt;
+    normalize();
+    render();
+  }
+}
+function initMarquee(){
+  copyW=measure();
+  pos=copyW; /* start on the second copy */
+  render();
+  if(rafId===null)rafId=requestAnimationFrame(tick);
+}
+requestAnimationFrame(initMarquee);
+var resizeTimer=null;
+window.addEventListener("resize",function(){
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(function(){
+    var old=copyW, phase=old?(((pos-old)%old)+old)%old/old:0;
+    copyW=measure();
+    if(copyW&&!selectedCol&&!focusing){pos=copyW+phase*copyW;render();}
+  },120);
+});
+
+/* pause on hover (mouse) */
+bandEl.addEventListener("pointerenter",function(e){
+  if(e.pointerType==="mouse")hovering=true;
+});
+bandEl.addEventListener("pointerleave",function(e){
+  if(e.pointerType==="mouse")hovering=false;
+});
+
+/* pointer: pressing pauses the loop at once (the building under the finger
+   stays put, so a tap hits exactly it); a swipe scrolls natively and the
+   loop resumes from wherever it lands; a tap selects. */
+var pStart=null;
+bandEl.addEventListener("pointerdown",function(e){
+  if(selectedCol||focusing)return;
+  pointerDown=true; dragging=false;
+  clearTimeout(resumeTimer);
+  pStart={x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId,
+          col:e.target.closest?e.target.closest("[data-focus]"):null};
+});
+bandEl.addEventListener("pointermove",function(e){
+  if(!pStart||e.pointerId!==pStart.id)return;
+  if(Math.abs(e.clientX-pStart.x)>8)dragging=true;
+});
+function endPointer(e,cancelled){
+  if(!pStart||e.pointerId!==pStart.id)return;
+  pointerDown=false;
+  if(cancelled||dragging){
+    /* swipe released: resume shortly after the scroll settles */
+    userHoldUntil=Date.now()+700;
+    clearTimeout(resumeTimer);
+    resumeTimer=setTimeout(function(){dragging=false;},350);
+  }
+  /* a tap is handled by the click below, while still paused */
+}
+bandEl.addEventListener("pointerup",function(e){endPointer(e,false);});
+bandEl.addEventListener("pointercancel",function(e){endPointer(e,true);});
+bandEl.addEventListener("scroll",function(){
+  if(focusing||selectedCol||!copyW)return;
+  if(Math.abs(bandEl.scrollLeft-pos)>3){
+    /* the user scrolled (swipe / wheel / momentum): adopt and wrap invisibly */
+    pos=bandEl.scrollLeft;
+    var before=pos;
+    normalize();
+    if(pos!==before)render();
+    userHoldUntil=Date.now()+900;
+  }
+},{passive:true});
+bandEl.addEventListener("click",function(e){
+  var c=e.target.closest?e.target.closest("[data-focus]"):null;
+  if(!c||selectedCol||focusing)return;
+  if(pStart&&e.detail>0){
+    var dx=e.clientX-pStart.x, dy=e.clientY-pStart.y;
+    if(Math.abs(dx)>8||Math.abs(dy)>10||Date.now()-pStart.t>=700)return; /* it was a swipe */
+  }
+  pStart=null;
+  focusBuilding(c.dataset.focus,c);
+});
+bandEl.addEventListener("focusin",function(e){
+  /* keyboard focus: pause and bring the focused building into view, without opening */
+  var c=e.target.closest?e.target.closest("[data-focus]"):null;
+  if(!c||selectedCol||focusing)return;
+  hovering=true;
+  centreOn(c,false);
+});
+bandEl.addEventListener("focusout",function(){hovering=false;});
+
+/* animate pos so col sits at the centre of the band */
+function centreTarget(col){
+  var r=col.getBoundingClientRect(), br=bandEl.getBoundingClientRect();
+  var centre=bandEl.scrollLeft+(r.left+r.width/2)-br.left; /* px from track start */
+  return centre-bandEl.clientWidth/2;
+}
+function centreOn(col,animate,done){
+  var target=centreTarget(col);
+  if(reduceMotion||!animate){
+    pos=target; render();
+    if(done)done();
+    return;
+  }
+  focusing=true;
+  var from=pos, start=null, dist=Math.abs(target-from);
+  var dur=Math.max(380,Math.min(900,dist*1.1));
+  function step(t){
+    if(start===null)start=t;
+    var k=Math.min(1,(t-start)/dur);
+    var ease=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+    pos=from+(target-from)*ease;
+    render();
+    if(k<1){requestAnimationFrame(step);}
+    else{focusing=false;if(done)done();}
+  }
+  requestAnimationFrame(step);
+}
+function nearestCol(id){
+  var cols=bandIn.querySelectorAll('[data-focus="'+id+'"]');
+  var best=null,bestDist=Infinity;
+  cols.forEach(function(c){
+    var d=Math.abs(centreTarget(c)-pos);
+    if(d<bestDist){bestDist=d;best=c;}
+  });
+  return best;
+}
+function focusBuilding(id,col){
   var b=byId(id); if(!b)return;
-  var col=bandIn.querySelector('[data-focus="'+id+'"]');
+  if(!copyW)initMarquee();
+  clearTimeout(resumeTimer);
+  dragging=false; pointerDown=false; pStart=null;
+  col=col||nearestCol(id);
+  selectedCol=col;
   bandIn.querySelectorAll(".hcol").forEach(function(c){
     var on=c===col; c.classList.toggle("selected",on); c.setAttribute("aria-pressed",on);});
   bandEl.classList.add("has-sel");
-  var behavior=reduceMotion?"auto":"smooth";
   var top=document.getElementById("compare").getBoundingClientRect().top+window.scrollY-10;
-  window.scrollTo({top:Math.max(0,top),behavior:behavior});
-  if(col){
-    var target=col.offsetLeft+col.offsetWidth/2-bandEl.clientWidth/2;
-    bandEl.scrollTo({left:target,behavior:behavior});
-  }
+  window.scrollTo({top:Math.max(0,top),behavior:reduceMotion?"auto":"smooth"});
+  centreOn(col,true);
   clearTimeout(focusTimer);
-  focusTimer=setTimeout(function(){openDetail(id);},reduceMotion?0:480);
+  focusTimer=setTimeout(function(){openDetail(id);},reduceMotion?0:560);
 }
-bandIn.addEventListener("click",function(e){
-  var c=e.target.closest("[data-focus]"); if(c)focusBuilding(c.dataset.focus);
-});
+function releaseSelection(){
+  selectedCol=null; hovering=false; pointerDown=false; dragging=false; userHoldUntil=0;
+  bandEl.classList.remove("has-sel");
+  bandIn.querySelectorAll(".hcol.selected").forEach(function(c){
+    c.classList.remove("selected"); c.setAttribute("aria-pressed","false");});
+  normalize(); /* same picture, back inside the loop range */
+  render();
+  /* the marquee resumes from here on its own (tick checks the flags) */
+}
 
 /* ============ map ============ */
 var LAND=[
@@ -491,7 +754,7 @@ function selectPin(id){
   document.getElementById("mapPop").innerHTML=
     '<div class="art">'+sil(b.id)+'</div><div style="flex:1;min-width:180px"><h3>'+esc(b.name)+'</h3>'+
     '<p>'+esc(b.place)+' · '+esc(b.yearLabel)+' · '+esc(b.key)+'<br>'+esc(b.hook)+'</p></div>'+
-    '<button data-open="'+b.id+'">回比一比看简介 ↑</button>';
+    '<button data-open="'+b.id+'">回顶部看简介 ↑</button>';
 }
 
 /* ============ timeline ============ */
@@ -530,10 +793,8 @@ function openDetail(id){
 }
 function closeDetail(){
   modal.classList.remove("open"); document.body.style.overflow="";
-  bandEl.classList.remove("has-sel");
-  bandIn.querySelectorAll(".hcol.selected").forEach(function(c){
-    c.classList.remove("selected"); c.setAttribute("aria-pressed","false");});
-  if(lastFocus&&lastFocus.focus)lastFocus.focus();
+  releaseSelection(); /* building restores, marquee resumes from here */
+  if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});
 }
 document.addEventListener("click",function(e){
   var o=e.target.closest("[data-open]"); if(o)focusBuilding(o.dataset.open);
