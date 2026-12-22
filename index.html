@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>World-Arch · 世界建筑拆解馆</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f1ea; --panel:#fdfbf6; --ink:#22303e; --ink2:#5a6a78; --line:#d8d2c4;
+  --blue:#2c4a63; --orange:#e4571d; --orange-ink:#fff;
+  --sil:#2c4a63; --sil-soft:#b9c9d4; --card-sky:#e8eef0; --ground:#22303e;
+  --chip:#ece7da; --shadow:0 10px 30px rgba(34,48,62,.10);
+  --map-land:#cfd9cf; --map-sea:#e3ebee;
+}
+html[data-theme="night"]{
+  --bg:#10161d; --panel:#18212b; --ink:#e8e2d4; --ink2:#9fb0bd; --line:#2c3a47;
+  --blue:#8fb4cc; --orange:#f06a2a;
+  --sil:#0b0f14; --sil-soft:#3d556b; --card-sky:#1d2a38; --ground:#05080b;
+  --chip:#22303e; --shadow:0 10px 30px rgba(0,0,0,.45);
+  --map-land:#2a3d33; --map-sea:#16222e;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  transition:background .4s,color .4s}
+button{font:inherit;cursor:pointer;min-height:44px}
+h1,h2,h3{font-family:"Noto Serif SC",serif;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);
+  background:
+   linear-gradient(var(--line) 1px,transparent 1px),
+   linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:44px 44px;background-position:center top}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--bg) 30%,transparent 78%);opacity:.88}
+.hero-in{position:relative;padding:26px 0 0}
+.hero-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-size:13px;letter-spacing:.22em;color:var(--ink2);font-weight:700}
+.brand b{color:var(--orange)}
+.theme-btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);
+  border-radius:999px;padding:0 18px;font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.hero h1{font-size:clamp(34px,7.5vw,64px);font-weight:900;line-height:1.12;margin-top:18px}
+.hero h1 .en{display:block;font-size:.42em;letter-spacing:.14em;color:var(--blue);font-weight:600;margin-bottom:6px}
+.slogan{font-size:clamp(16px,3.6vw,21px);color:var(--ink2);margin:14px 0 0;max-width:34em;line-height:1.6}
+.stats{display:flex;gap:0;margin:22px 0 8px;border:1px solid var(--line);background:var(--panel);border-radius:14px;overflow:hidden;max-width:560px;box-shadow:var(--shadow)}
+.stat{flex:1;padding:12px 8px;text-align:center}
+.stat+.stat{border-left:1px dashed var(--line)}
+.stat b{display:block;font-family:"Noto Serif SC",serif;font-size:clamp(20px,5vw,30px);color:var(--orange);line-height:1.1}
+.stat span{font-size:12.5px;color:var(--ink2)}
+.skyline{position:relative;height:118px;margin-top:10px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+          mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.sky-track{display:flex;align-items:flex-end;gap:26px;width:max-content;height:100%;
+  animation:drift 70s linear infinite}
+.sky-track svg{height:112px;width:auto;flex:none;color:var(--sil);opacity:.92}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.sky-track{animation:none}html{scroll-behavior:auto}}
+.ground-line{height:5px;background:var(--ground);position:relative}
+
+/* ---------- controls ---------- */
+.controls{position:sticky;top:0;z-index:30;background:var(--bg);padding:14px 0 10px;border-bottom:1px solid var(--line)}
+.view-tabs{display:flex;gap:8px}
+.view-tabs button{flex:1;border:1px solid var(--line);background:var(--panel);color:var(--ink2);
+  border-radius:12px;font-size:15px;font-weight:700;padding:0 6px}
+.view-tabs button[aria-selected="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+html[data-theme="night"] .view-tabs button[aria-selected="true"]{background:var(--orange);border-color:var(--orange)}
+.search-row{display:flex;gap:8px;margin-top:10px}
+.search{flex:1;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 14px;min-height:44px}
+.search input{flex:1;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;min-width:0;outline:none;height:44px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.filters button{border:1px solid var(--line);background:var(--chip);color:var(--ink2);
+  border-radius:999px;padding:0 16px;font-size:14px}
+.filters button[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:var(--orange-ink);font-weight:700}
+.count{font-size:13px;color:var(--ink2);margin:10px 2px 0}
+.count b{color:var(--orange)}
+
+/* ---------- cards ---------- */
+section{padding:26px 0 6px}
+.sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sec-head h2{font-size:clamp(22px,5vw,30px);font-weight:900}
+.sec-head p{margin:0;color:var(--ink2);font-size:14px}
+.grid{display:grid;grid-template-columns:1fr;gap:16px;margin-top:18px}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+@media(min-width:1024px){.grid{grid-template-columns:1fr 1fr 1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  box-shadow:var(--shadow);display:flex;flex-direction:column}
+.card-art{background:linear-gradient(180deg,var(--card-sky),var(--panel));border-bottom:1px dashed var(--line);
+  height:158px;display:flex;align-items:flex-end;justify-content:center;padding:14px 18px 0;position:relative}
+.card-art svg{height:100%;max-width:100%;color:var(--sil)}
+.card-art .yr{position:absolute;top:10px;left:12px;font-size:12px;font-weight:700;color:var(--blue);
+  border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:3px 10px}
+.card-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:7px;flex:1}
+.card-body h3{font-size:21px;font-weight:900;line-height:1.25}
+.card-body .en{font-size:12.5px;letter-spacing:.06em;color:var(--ink2);text-transform:uppercase}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;color:var(--ink2)}
+.meta .key{color:var(--orange);font-weight:700}
+.hook{font-size:15.5px;line-height:1.55;margin:2px 0 0}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.tags span{font-size:12px;background:var(--chip);color:var(--ink2);border-radius:999px;padding:3px 10px}
+.enter{margin-top:auto;padding-top:10px}
+.enter button{width:100%;border:0;border-radius:12px;background:var(--orange);color:var(--orange-ink);
+  font-size:15.5px;font-weight:700;padding:12px}
+.enter button:active{transform:translateY(1px)}
+.empty{grid-column:1/-1;text-align:center;color:var(--ink2);padding:44px 16px;border:1px dashed var(--line);border-radius:18px;background:var(--panel)}
+
+/* ---------- map ---------- */
+.map-box{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px}
+.map-stage{position:relative;border-radius:12px;overflow:hidden;background:var(--map-sea)}
+.map-stage>svg{display:block;width:100%;height:auto}
+.pin{position:absolute;width:44px;height:44px;transform:translate(-50%,-50%);border:0;background:none;padding:0;z-index:3}
+.pin i{display:block;width:15px;height:15px;margin:auto;border-radius:50% 50% 50% 0;transform:rotate(-45deg);
+  background:var(--orange);border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.pin[aria-pressed="true"] i{background:var(--blue);width:19px;height:19px}
+.pin-dot{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--ink);transform:translate(-50%,-50%);z-index:2;opacity:.55}
+.map-note{font-size:13px;color:var(--ink2);margin:12px 2px 0;line-height:1.6}
+.map-pop{margin-top:14px;border:1px dashed var(--line);border-radius:14px;padding:16px;display:flex;gap:16px;align-items:center;background:var(--bg)}
+.map-pop .art{flex:none;width:118px;height:88px;display:flex;align-items:flex-end;justify-content:center}
+.map-pop .art svg{height:100%;max-width:100%;color:var(--sil)}
+.map-pop h3{font-size:19px}
+.map-pop p{margin:5px 0 0;color:var(--ink2);font-size:14px;line-height:1.55}
+.map-pop button{flex:none;border:0;border-radius:12px;background:var(--orange);color:#fff;font-weight:700;padding:0 18px}
+@media(max-width:560px){.map-pop{flex-wrap:wrap}.map-pop button{width:100%}}
+
+/* ---------- timeline ---------- */
+.tl{margin:22px 0 8px;position:relative;padding-left:26px}
+.tl::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;
+  background:repeating-linear-gradient(180deg,var(--blue) 0 7px,transparent 7px 13px);opacity:.6}
+.tl-item{position:relative;padding:0 0 18px}
+.tl-item::before{content:"";position:absolute;left:-24px;top:16px;width:12px;height:12px;border-radius:50%;
+  background:var(--orange);border:2.5px solid var(--bg);box-shadow:0 0 0 1.5px var(--orange)}
+.tl-card{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--panel);
+  border:1px solid var(--line);border-radius:16px;padding:12px 16px;color:var(--ink);box-shadow:var(--shadow)}
+.tl-card .art{flex:none;width:92px;height:66px;display:flex;align-items:flex-end;justify-content:center}
+.tl-card .art svg{height:100%;max-width:100%;color:var(--sil)}
+.tl-card .yr{font-family:"Noto Serif SC",serif;font-weight:900;color:var(--orange);font-size:16px}
+.tl-card h3{font-size:17.5px;margin:2px 0}
+.tl-card p{margin:0;font-size:13.5px;color:var(--ink2);line-height:1.5}
+@media(max-width:480px){.tl-card .art{display:none}}
+
+/* ---------- height band ---------- */
+.band-box{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:18px 6px 8px}
+.band{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding:0 10px}
+.band-in{display:flex;align-items:flex-end;gap:6px;width:max-content;min-width:100%}
+.hcol{flex:none;width:82px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.hcol .hv{font-size:12.5px;font-weight:700;color:var(--orange);text-align:center;line-height:1.3;min-height:32px;display:flex;align-items:flex-end}
+.hcol .hart{width:100%;display:flex;align-items:flex-end;justify-content:center}
+.hcol .hart svg{height:100%;max-width:100%;color:var(--sil)}
+.hcol .hname{font-size:12.5px;color:var(--ink2);text-align:center;padding:8px 2px 10px;line-height:1.35;min-height:50px}
+.band-base{height:4px;background:var(--ground);margin:0 10px;border-radius:2px}
+.band-hint{font-size:13px;color:var(--ink2);text-align:center;padding:10px 14px 8px;margin:0;line-height:1.6}
+
+/* ---------- how ---------- */
+.steps{display:grid;gap:14px;margin-top:18px}
+@media(min-width:820px){.steps{grid-template-columns:1fr 1fr 1fr}}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+.step .no{font-family:"Noto Serif SC",serif;font-size:30px;font-weight:900;color:var(--orange);line-height:1}
+.step h3{font-size:19px;margin:10px 0 7px}
+.step p{margin:0;color:var(--ink2);font-size:14.5px;line-height:1.65}
+.feats{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.feats span{border:1px dashed var(--blue);color:var(--blue);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:500;background:var(--panel)}
+
+/* ---------- footer ---------- */
+footer{margin-top:44px;border-top:1px solid var(--line);padding:26px 0 40px;color:var(--ink2);font-size:13.5px;line-height:1.8}
+footer a{color:var(--orange);font-weight:700;text-decoration:none;display:inline-block;padding:6px 2px;min-height:36px}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:60;display:none}
+.modal.open{display:block}
+.modal-bg{position:absolute;inset:0;background:rgba(10,16,22,.58)}
+.sheet{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(640px,100%);
+  max-height:92dvh;overflow-y:auto;background:var(--panel);color:var(--ink);
+  border-radius:22px 22px 0 0;padding:0 20px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(min-width:700px){.sheet{bottom:auto;top:50%;transform:translate(-50%,-50%);border-radius:22px;max-height:88dvh}}
+.sheet-art{background:linear-gradient(180deg,var(--card-sky),var(--panel));margin:0 -20px;padding:26px 24px 0;
+  height:230px;display:flex;align-items:flex-end;justify-content:center;position:relative}
+.sheet-art svg{height:100%;max-width:100%;color:var(--sil)}
+.close{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);font-size:19px;line-height:1}
+.sheet h2{font-size:27px;font-weight:900;margin-top:18px}
+.sheet .en{color:var(--ink2);font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-top:3px}
+.badge{display:inline-block;margin-top:12px;background:var(--chip);color:var(--orange);border:1px dashed var(--orange);
+  font-weight:700;font-size:13px;border-radius:999px;padding:5px 14px}
+.sheet .intro{line-height:1.75;font-size:15.5px;margin:14px 0 0}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.kv div{border:1px solid var(--line);border-radius:12px;padding:11px 14px;background:var(--bg)}
+.kv span{display:block;font-size:12px;color:var(--ink2)}
+.kv b{font-size:15.5px}
+.sheet h3.sub{font-size:17px;margin:20px 0 8px}
+.sheet ul{margin:0;padding-left:20px;line-height:1.85;font-size:15px;color:var(--ink2)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-in">
+    <div class="hero-top">
+      <div class="brand"><b>◆</b> WORLD-ARCH</div>
+      <button class="theme-btn" id="themeBtn" aria-pressed="false"><span id="themeIcon">☾</span><span id="themeTxt">夜景模式</span></button>
+    </div>
+    <h1><span class="en">WORLD-ARCH · MUSEUM OF DISASSEMBLY</span>世界建筑拆解馆</h1>
+    <p class="slogan">用代码重建世界名建筑，拆开看它为什么这样建。</p>
+    <div class="stats" role="list" aria-label="馆藏概览">
+      <div class="stat"><b>12</b><span>栋建筑</span></div>
+      <div class="stat"><b>约 4500 年</b><span>跨越时光</span></div>
+      <div class="stat"><b>828 米</b><span>最高一栋</span></div>
+    </div>
+    <div class="skyline" aria-hidden="true"><div class="sky-track" id="skyTrack"></div></div>
+  </div>
+  <div class="ground-line"></div>
+</header>
+
+<div class="wrap">
+  <div class="controls" id="controls">
+    <div class="view-tabs" role="tablist" aria-label="浏览方式">
+      <button role="tab" data-view="cards" aria-selected="true">卡片长廊</button>
+      <button role="tab" data-view="map" aria-selected="false">世界地图</button>
+      <button role="tab" data-view="timeline" aria-selected="false">时间轴</button>
+    </div>
+    <div id="cardTools">
+      <div class="search-row">
+        <label class="search"><span aria-hidden="true">⌕</span>
+          <input id="search" type="search" placeholder="搜建筑名或城市，如：北京 / 铁塔" aria-label="搜索建筑">
+        </label>
+      </div>
+      <div class="filters" id="filters" role="group" aria-label="分类筛选"></div>
+      <p class="count" id="count"></p>
+    </div>
+  </div>
+
+  <section id="view-cards" aria-label="建筑卡片长廊">
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="view-map" aria-label="世界地图" hidden>
+    <div class="sec-head"><h2>它们都在哪里？</h2><p>图钉按真实经纬度落位，点一枚看看。</p></div>
+    <div class="map-box">
+      <div class="map-stage" id="mapStage"></div>
+      <p class="map-note">北京有 4 栋、巴黎有 2 栋，图钉已错开并以小圆点标出真实位置，互不遮挡。</p>
+      <div class="map-pop" id="mapPop"></div>
+    </div>
+  </section>
+
+  <section id="view-timeline" aria-label="时间轴" hidden>
+    <div class="sec-head"><h2>从金字塔到望京 SOHO</h2><p>约 4500 年里，建筑技术一步步长大。点任意一栋看简介。</p></div>
+    <div class="tl" id="tl"></div>
+  </section>
+
+  <section aria-label="高度对比">
+    <div class="sec-head"><h2>站在一起比一比</h2><p>同一比例尺，左右滑动比较高度。</p></div>
+    <div class="band-box">
+      <div class="band" id="band"><div class="band-in" id="bandIn"></div></div>
+      <div class="band-base"></div>
+      <p class="band-hint">金门大桥以塔高 227 米入列，它的主跨长达 1280 米；故宫以太和殿高约 35 米计。古根海姆美术馆以中庭见长，未入此列。</p>
+    </div>
+  </section>
+
+  <section aria-label="怎么拆">
+    <div class="sec-head"><h2>每一栋，怎么拆？</h2><p>不看热闹，先猜，再动手，最后验证。</p></div>
+    <div class="steps">
+      <div class="step"><div class="no">一</div><h3>先猜一猜</h3><p>面对一个真问题先下判断：悬挑为什么不掉？巨石怎样升上天空？猜错了也没关系，记住你的答案。</p></div>
+      <div class="step"><div class="no">二</div><h3>动手拆解</h3><p>把建筑一层层拆开、转一转、重放建造过程，亲手操纵结构，看力怎样传递、空间怎样组织。</p></div>
+      <div class="step"><div class="no">三</div><h3>观察验证</h3><p>把观察到的现象和最初的猜测对照，得到一句能带走的解释——这栋建筑为什么必须这样建。</p></div>
+    </div>
+    <div class="feats" aria-label="每个拆解页的共同功能">
+      <span>爆炸拆解</span><span>建造播放</span><span>夜景</span><span>人物关系</span>
+      <span>教学任务</span><span>建造视频</span><span>手绘尺寸标注</span>
+    </div>
+  </section>
+
+  <footer>
+    <p>建筑数据取自官方与权威来源（各建筑官网、设计机构与世界遗产名录等），配景坐标参考 OpenStreetMap；剪影为代码绘制的示意轮廓，比例以标注数值为准。</p>
+    <p>源码与后续建筑页在 GitHub 仓库 <a href="https://github.com/HH-L565/World-Arch" target="_blank" rel="noopener">HH-L565/World-Arch ↗</a></p>
+  </footer>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mName">
+  <div class="modal-bg" id="modalBg"></div>
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script>
+"use strict";
+/* ============ 一份数据清单：新增建筑只加一条，卡片/地图/时间轴/高度带自动生成 ============ */
+var BUILDINGS = [
+ {id:"pyramid", name:"金字塔与狮身人面像", en:"Pyramids of Giza & Sphinx",
+  place:"埃及 · 吉萨", year:-2560, yearLabel:"约公元前 2560 年",
+  key:"胡夫金字塔原高 146.6 米", height:146.6, heightLabel:"146.6 米（原高）",
+  hook:"没有起重机，巨石怎样一层层升上天空？",
+  tags:["古代","石构","遗迹"], cats:["world","ancient","ruin"], lat:29.98, lon:31.13, dx:0, dy:0,
+  intro:"吉萨高原上，胡夫、哈夫拉、孟卡拉三座金字塔与狮身人面像相守约 4500 年。胡夫金字塔原高 146.6 米，由约 230 万块巨石砌成，曾是世界最高的人造建筑长达三千多年。",
+  dismantle:["逐层拆开塔身，看内部墓室与通道怎样藏在石堆里","复原斜坡与杠杆的搬运路线，验证巨石的上升方式","对照狮身人面像的比例，找它与哈夫拉金字塔的轴线关系"]},
+ {id:"colosseum", name:"罗马斗兽场", en:"Colosseum",
+  place:"意大利 · 罗马", year:80, yearLabel:"公元 80 年",
+  key:"高约 48 米 · 长轴 188 米", height:48, heightLabel:"约 48 米",
+  hook:"五万观众，怎样几分钟内全部进场？",
+  tags:["古代","拱券","遗迹"], cats:["world","ancient","ruin"], lat:41.89, lon:12.49, dx:0, dy:0,
+  intro:"公元 80 年落成的椭圆形竞技场，长轴 188 米、外墙高约 48 米，可容纳五万上下观众。80 个拱形入口把人流分层疏导，地下层则藏着升降野兽的机关。",
+  dismantle:["拆开四层拱廊，看拱券怎样把重量层层传到地面","沿入口通道模拟观众分流，验证疏散效率","掀开竞技场地板，露出地下兽栏与升降井"]},
+ {id:"notredame", name:"巴黎圣母院", en:"Notre-Dame de Paris",
+  place:"法国 · 巴黎", year:1345, yearLabel:"1163—1345 年建成",
+  key:"双塔高 69 米", height:69, heightLabel:"69 米（塔楼）",
+  hook:"飞扶壁怎样撑起高高的石墙？",
+  tags:["古代","哥特式","石构"], cats:["world","ancient"], lat:48.85, lon:2.35, dx:16, dy:8,
+  intro:"始建于 1163 年的哥特式大教堂，西立面双塔高 69 米。肋架拱顶把推力交给墙外的飞扶壁，墙体因此能开大窗，玫瑰花窗的光才得以洒进中殿。",
+  dismantle:["抽走一根飞扶壁，看拱顶推力失去去向会怎样","拆解肋架拱顶，追踪力的传递路径","逐层点亮玫瑰花窗，理解哥特式的光"]},
+ {id:"forbidden", name:"故宫博物院", en:"The Forbidden City",
+  place:"中国 · 北京", year:1420, yearLabel:"1420 年建成",
+  key:"宫城 961 × 753 米", height:35, heightLabel:"约 35 米（太和殿）",
+  hook:"一条中轴线，怎样安排整座皇宫的秩序？",
+  tags:["中国建筑","古代","木结构","宫殿群"], cats:["china","ancient"], lat:39.92, lon:116.40, dx:-18, dy:-6,
+  intro:"明永乐十八年（1420 年）建成的紫禁城，宫城南北长 961 米、东西宽 753 米。三大殿沿中轴线层层抬高，太和殿高约 35 米，是整座宫城的礼制顶点。",
+  dismantle:["沿中轴线逐进院落拆开，看礼制怎样变成空间顺序","掀开太和殿屋顶，数清斗拱与梁架的层级","把宫墙、护城河与角楼分层展开"]},
+ {id:"tiantan", name:"天坛祈年殿", en:"Hall of Prayer for Good Harvests",
+  place:"中国 · 北京", year:1420, yearLabel:"始建于 1420 年",
+  key:"高 38 米", height:38, heightLabel:"38 米",
+  hook:"28 根木柱里，藏着怎样的一部历法？",
+  tags:["中国建筑","古代","木结构"], cats:["china","ancient"], lat:39.88, lon:116.41, dx:-14, dy:16,
+  intro:"祈年殿始建于 1420 年，现存建筑为 1889 年雷火后按原样重建，高 38 米、三重蓝瓦檐层层收进。殿内 28 根楠木大柱分别对应四季、十二月、十二时辰与二十八星宿。",
+  dismantle:["逐根点亮 28 根柱子，读出柱阵里的历法","拆开三重檐，看圆攒尖顶怎样收束","对照坛墙与丹陛桥，理解天圆地方"]},
+ {id:"eiffel", name:"埃菲尔铁塔", en:"Eiffel Tower",
+  place:"法国 · 巴黎", year:1889, yearLabel:"1889 年建成",
+  key:"高 330 米（含天线）", height:330, heightLabel:"330 米",
+  hook:"铁塔的腿，为什么越往上越弯？",
+  tags:["现代","铁构","高塔"], cats:["world","modern"], lat:48.86, lon:2.29, dx:-16, dy:-8,
+  intro:"为 1889 年巴黎世博会而建，含天线高 330 米，由约 18038 个铁件铆接而成。四条塔腿的曲线并非装饰，而是风荷载弯矩图的形状——材料只用在受力的地方。",
+  dismantle:["拆开四条塔腿，追踪风力怎样传到基础","逐段拼装塔身，重放 1887—1889 年的建造","切换昼夜，看塔身灯光与信标"]},
+ {id:"goldengate", name:"美国金门大桥", en:"Golden Gate Bridge",
+  place:"美国 · 旧金山", year:1937, yearLabel:"1937 年通车",
+  key:"主跨 1280 米", height:227, heightLabel:"227 米（塔高）",
+  hook:"两根主缆，怎样吊起整座桥面？",
+  tags:["现代","悬索桥","桥梁"], cats:["world","modern","ruin"], lat:37.82, lon:-122.48, dx:0, dy:0,
+  intro:"1937 年通车的悬索桥，主跨 1280 米、桥塔高 227 米。两根主缆各由 27572 根钢丝绞成，经吊索把桥面重量交给桥塔，再由两岸锚碇拉住。",
+  dismantle:["抽掉一根吊索，看桥面荷载怎样重新分配","拆开主缆截面，数清钢丝的层级","模拟海雾与大风下的桥面摆动"]},
+ {id:"boc", name:"香港中银大厦", en:"Bank of China Tower",
+  place:"中国 · 香港", year:1990, yearLabel:"1990 年建成",
+  key:"高 367 米（含桅杆）", height:367, heightLabel:"367 米",
+  hook:"竹节一样的塔身，怎样扛住台风？",
+  tags:["中国建筑","现代","高层"], cats:["china","modern","highrise"], lat:22.28, lon:114.16, dx:0, dy:0,
+  intro:"贝聿铭设计，1990 年建成，含桅杆高 367 米。塔身像竹子节节生长：四个三角柱体逐级收分，斜撑把风力引向四角，结构本身就是立面图案。",
+  dismantle:["逐节拆开四个三角柱体，看收分顺序","追踪斜撑里的力怎样汇到基础","对比台风来临时的塔顶摆幅"]},
+ {id:"guggenheim", name:"毕尔巴鄂古根海姆美术馆", en:"Guggenheim Museum Bilbao",
+  place:"西班牙 · 毕尔巴鄂", year:1997, yearLabel:"1997 年开馆",
+  key:"中庭高约 50 米", height:null, heightLabel:"",
+  hook:"钛板曲面，怎样一片片被造出来？",
+  tags:["现代","钛板","博物馆"], cats:["world","modern"], lat:43.27, lon:-2.93, dx:0, dy:0,
+  intro:"弗兰克·盖里设计，1997 年开馆。约 3.3 万片钛板覆在自由曲面上，中庭高约 50 米如一朵金属花。它的建成靠航空软件 CATIA 把曲面算成可施工的构件。",
+  dismantle:["剥开钛板层，看曲面下的钢骨架","把自由曲面切成可加工的板块","沿中庭向上，理解展厅的放射布局"]},
+ {id:"burj", name:"迪拜哈利法塔", en:"Burj Khalifa",
+  place:"阿联酋 · 迪拜", year:2010, yearLabel:"2010 年建成",
+  key:"高 828 米", height:828, heightLabel:"828 米",
+  hook:"世界最高楼，为什么越往上越细？",
+  tags:["现代","高层","世界最高"], cats:["world","modern","highrise"], lat:25.20, lon:55.27, dx:0, dy:0,
+  intro:"2010 年建成的世界最高建筑，高 828 米、163 层。平面呈三瓣花形，塔身逐级退台收分，既减小风荷载，也让结构像一根扎根极深的针。",
+  dismantle:["逐级拆下退台，看平面怎样旋转收分","追踪核心筒与翼墙的抗侧力路径","模拟沙漠强风下的塔身摆动"]},
+ {id:"cctv", name:"央视大楼", en:"CCTV Headquarters",
+  place:"中国 · 北京", year:2012, yearLabel:"2012 年建成",
+  key:"高 234 米 · 悬挑 75 米", height:234, heightLabel:"234 米",
+  hook:"悬挑部分，为什么不会掉下来？",
+  tags:["中国建筑","现代","高层"], cats:["china","modern","highrise"], lat:39.91, lon:116.46, dx:18, dy:10,
+  intro:"库哈斯设计，2012 年建成，高 234 米。两座倾斜塔楼在顶部以 L 形悬挑相连，悬挑长 75 米；立面斜网格在受力大的地方加密，图案即结构。",
+  dismantle:["在悬挑合龙前停住，看两塔怎样各自站立","点亮斜网格，读出受力大小的疏密","沿环形流线走完制播流程"]},
+ {id:"wangjing", name:"北京望京 SOHO", en:"Wangjing SOHO",
+  place:"中国 · 北京", year:2014, yearLabel:"2014 年建成",
+  key:"最高塔 200 米", height:200, heightLabel:"200 米",
+  hook:"三座鹅卵石塔楼，怎样稳稳站住？",
+  tags:["中国建筑","现代","高层","曲线"], cats:["china","modern","highrise"], lat:40.00, lon:116.47, dx:16, dy:-14,
+  intro:"扎哈·哈迪德设计，2014 年建成，三座曲线塔楼高 118、127、200 米，如三座山峰或鹅卵石。流线型幕墙把风绕开，塔楼之间围出下沉庭院与空中连廊。",
+  dismantle:["剥开幕墙，看曲线下的结构柱网","对比三塔高度与朝向的取景逻辑","模拟风绕过曲面时的流线"]},
+];
+var FILTERS = [
+ {id:"all",label:"全部"},{id:"china",label:"中国建筑"},{id:"world",label:"世界建筑"},
+ {id:"ancient",label:"古代"},{id:"modern",label:"现代"},{id:"highrise",label:"高层"},
+ {id:"ruin",label:"桥梁与遗迹"}
+];
+
+/* ============ 代码剪影：每栋按真实轮廓绘制 ============ */
+function sil(id,stretch){
+  var s = {
+  pyramid:'<path d="M8 132 L78 34 L148 132 Z"/><path d="M118 132 L162 74 L196 132 Z" opacity=".55"/>'+
+    '<path d="M128 132 v-14 q0-6 8-6 h26 q10 0 12 8 l2 12 Z"/><circle cx="136" cy="104" r="8"/><path d="M130 96 q6-6 12 0 l-2 8 h-8 Z"/>',
+  colosseum:'<path d="M14 132 V52 q0-14 18-14 h136 q18 0 18 14 v80 Z"/>'+
+    [0,1,2].map(function(r){var y=56+r*26,out="";for(var i=0;i<9;i++){var x=28+i*17;
+      if(r===0&&i>6)continue; out+='<path d="M'+x+' '+(y+16)+' v-10 a5.5 5.5 0 0 1 11 0 v10 Z" fill="var(--card-sky)"/>';}return out;}).join("")+
+    '<rect x="14" y="44" width="172" height="5" fill="var(--card-sky)" opacity=".7"/>',
+  notredame:'<rect x="34" y="26" width="40" height="106"/><rect x="126" y="26" width="40" height="106"/>'+
+    '<rect x="74" y="62" width="52" height="70"/><path d="M96 62 L100 30 L104 62 Z"/>'+
+    '<circle cx="100" cy="88" r="13" fill="var(--card-sky)"/><circle cx="100" cy="88" r="6"/>'+
+    '<path d="M88 132 v-18 a12 12 0 0 1 24 0 v18 Z" fill="var(--card-sky)"/>'+
+    '<rect x="46" y="40" width="16" height="34" rx="8" fill="var(--card-sky)"/><rect x="138" y="40" width="16" height="34" rx="8" fill="var(--card-sky)"/>',
+  forbidden:'<rect x="10" y="104" width="180" height="28"/><rect x="16" y="78" width="26" height="26"/><rect x="158" y="78" width="26" height="26"/>'+
+    '<path d="M12 80 L29 62 L46 80 Z"/><path d="M154 80 L171 62 L188 80 Z"/>'+
+    '<rect x="62" y="86" width="76" height="20"/><path d="M52 88 L100 58 L148 88 Z"/><path d="M66 66 L100 42 L134 66 Z"/>'+
+    '<rect x="94" y="34" width="12" height="9"/><path d="M88 132 v-16 a12 12 0 0 1 24 0 v16 Z" fill="var(--card-sky)"/>',
+  tiantan:'<ellipse cx="100" cy="128" rx="86" ry="7"/><rect x="52" y="98" width="96" height="26"/>'+
+    '<path d="M38 100 Q100 74 162 100 L150 104 Q100 86 50 104 Z"/>'+
+    '<path d="M54 82 Q100 58 146 82 L136 86 Q100 68 64 86 Z"/>'+
+    '<path d="M70 64 Q100 34 130 64 L122 68 Q100 48 78 68 Z"/><circle cx="100" cy="30" r="5"/>'+
+    [64,84,100,116,136].map(function(x){return '<rect x="'+(x-3)+'" y="104" width="6" height="20" fill="var(--card-sky)"/>';}).join(""),
+  eiffel:'<path d="M100 8 L106 44 Q112 84 140 132 L118 132 Q106 96 100 92 Q94 96 82 132 L60 132 Q88 84 94 44 Z"/>'+
+    '<rect x="76" y="76" width="48" height="6"/><rect x="88" y="44" width="24" height="5"/>'+
+    '<path d="M82 132 Q100 104 118 132 L108 132 Q100 118 92 132 Z" fill="var(--card-sky)"/>'+
+    '<path d="M92 76 L108 50 M108 76 L92 50 M84 104 L116 82 M116 104 L84 82" stroke="var(--card-sky)" stroke-width="3" fill="none"/>',
+  goldengate:'<rect x="42" y="34" width="9" height="98"/><rect x="149" y="34" width="9" height="98"/>'+
+    '<rect x="6" y="104" width="188" height="7"/>'+
+    '<path d="M6 62 Q24 44 46 36 Q100 96 154 36 Q176 44 194 62" stroke="currentColor" stroke-width="4" fill="none"/>'+
+    [62,80,100,120,138].map(function(x){var y=36+Math.round(52*Math.sin((x-46)/108*Math.PI));return '<rect x="'+(x-1)+'" y="'+y+'" width="2.5" height="'+(104-y)+'"/>';}).join("")+
+    '<rect x="42" y="58" width="9" height="5" fill="var(--card-sky)"/><rect x="149" y="58" width="9" height="5" fill="var(--card-sky)"/>'+
+    '<rect x="42" y="82" width="9" height="5" fill="var(--card-sky)"/><rect x="149" y="82" width="9" height="5" fill="var(--card-sky)"/>',
+  boc:'<path d="M64 132 L84 34 L104 132 Z"/><path d="M104 132 L104 58 L140 132 Z" opacity=".75"/>'+
+    '<path d="M84 34 L104 58 L104 132 L64 132 Z" opacity=".45"/><rect x="92" y="10" width="4" height="30"/>'+
+    '<path d="M70 104 L100 76 M76 76 L102 52 M104 104 L128 80" stroke="var(--card-sky)" stroke-width="3" fill="none"/>',
+  guggenheim:'<path d="M14 132 Q6 92 44 84 Q30 52 70 44 Q78 16 116 24 Q160 12 172 52 Q196 70 186 104 Q196 122 188 132 Z"/>'+
+    '<path d="M44 132 Q40 96 76 88 Q66 58 104 52 M104 132 Q104 92 140 84 Q132 50 164 46" stroke="var(--card-sky)" stroke-width="4" fill="none"/>',
+  burj:'<path d="M92 132 L96 70 L99 34 L100 6 L101 34 L104 70 L108 132 Z"/>'+
+    '<path d="M78 132 L90 96 L96 96 L94 132 Z" opacity=".7"/><path d="M122 132 L110 96 L104 96 L106 132 Z" opacity=".7"/>'+
+    '<path d="M64 132 L80 112 L90 112 L86 132 Z" opacity=".45"/><path d="M136 132 L120 112 L110 112 L114 132 Z" opacity=".45"/>',
+  cctv:'<path d="M52 132 L72 30 L96 30 L88 132 Z"/><path d="M112 132 L104 30 L128 30 L148 132 Z"/>'+
+    '<path d="M72 30 L128 30 L126 52 L74 52 Z"/><path d="M88 108 L112 108 L114 132 L86 132 Z" opacity=".0"/>'+
+    '<path d="M60 100 L92 66 M64 66 L94 40 M140 100 L108 66 M136 66 L106 40 M78 44 L122 44" stroke="var(--card-sky)" stroke-width="3" fill="none"/>',
+  wangjing:'<path d="M22 132 Q14 70 44 44 Q72 30 78 74 Q82 108 74 132 Z"/>'+
+    '<path d="M82 132 Q78 56 106 26 Q136 14 140 66 Q142 104 134 132 Z"/>'+
+    '<path d="M138 132 Q138 84 160 66 Q184 60 186 96 Q186 120 180 132 Z" opacity=".7"/>'+
+    '<path d="M40 120 Q36 76 56 54 M100 118 Q98 62 116 38" stroke="var(--card-sky)" stroke-width="3.5" fill="none"/>'
+  };
+  return '<svg viewBox="0 0 200 140" '+(stretch?'preserveAspectRatio="none" style="width:100%" ':'')+'role="img" aria-hidden="true" fill="currentColor">'+(s[id]||"")+'</svg>';
+}
+function byId(id){return BUILDINGS.filter(function(b){return b.id===id;})[0];}
+function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+
+/* hero skyline: repeat set twice for seamless drift */
+(function(){
+  var order=["forbidden","burj","pyramid","eiffel","tiantan","cctv","goldengate","notredame","wangjing","colosseum"];
+  var one=order.map(function(id){return sil(id);}).join("");
+  document.getElementById("skyTrack").innerHTML=one+one;
+})();
+
+/* ============ cards + filter + search ============ */
+var state={filter:"all",q:""};
+var filtersEl=document.getElementById("filters");
+filtersEl.innerHTML=FILTERS.map(function(f){
+  return '<button data-f="'+f.id+'" aria-pressed="'+(f.id==="all")+'">'+f.label+'</button>';}).join("");
+filtersEl.addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b)return;
+  state.filter=b.dataset.f;
+  filtersEl.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x===b);});
+  renderCards();
+});
+document.getElementById("search").addEventListener("input",function(e){state.q=e.target.value.trim();renderCards();});
+
+function cardHTML(b){
+  return '<article class="card"><div class="card-art"><span class="yr">'+esc(b.yearLabel)+'</span>'+sil(b.id)+'</div>'+
+  '<div class="card-body"><div><h3>'+esc(b.name)+'</h3><div class="en">'+esc(b.en)+'</div></div>'+
+  '<div class="meta"><span>📍 '+esc(b.place)+'</span><span class="key">'+esc(b.key)+'</span></div>'+
+  '<p class="hook">'+esc(b.hook)+'</p>'+
+  '<div class="tags">'+b.tags.map(function(t){return "<span>"+esc(t)+"</span>";}).join("")+'</div>'+
+  '<div class="enter"><button data-open="'+b.id+'">进入拆解 →</button></div></div></article>';
+}
+function renderCards(){
+  var list=BUILDINGS.filter(function(b){
+    var okF=state.filter==="all"||b.cats.indexOf(state.filter)>-1;
+    var q=state.q.toLowerCase();
+    var okQ=!q||(b.name+b.en+b.place+b.tags.join("")).toLowerCase().indexOf(q)>-1;
+    return okF&&okQ;
+  });
+  document.getElementById("grid").innerHTML=list.length?list.map(cardHTML).join(""):
+    '<div class="empty">没有找到符合条件的建筑，换个关键词或分类试试。</div>';
+  document.getElementById("count").innerHTML="共 <b>"+list.length+"</b> 栋 · 点「进入拆解」先看简介，拆解页陆续整理中";
+}
+renderCards();
+
+/* ============ map ============ */
+var LAND=[
+ /* North America */ "M22 118 L52 84 L96 62 L150 46 L214 40 L262 56 L292 84 L306 104 L282 122 L262 118 L252 146 L232 160 L246 182 L214 190 L198 216 L176 234 L166 208 L132 198 L104 182 L70 176 L44 156 L58 138 Z",
+ /* Greenland */ "M286 44 L330 34 L352 58 L322 84 L292 72 Z",
+ /* South America */ "M196 250 L226 234 L262 244 L286 276 L278 322 L254 388 L232 434 L218 392 L204 330 L190 282 Z",
+ /* Africa */ "M446 210 L470 186 L522 176 L568 186 L600 214 L592 248 L606 268 L574 330 L540 388 L518 394 L496 344 L468 300 L448 262 L462 238 Z",
+ /* Madagascar */ "M592 330 L608 322 L612 356 L596 378 Z",
+ /* Europe */ "M448 156 L462 122 L492 104 L520 82 L560 78 L584 98 L566 122 L592 138 L560 160 L528 152 L508 172 L486 160 L470 180 L452 176 Z",
+ /* Asia */ "M584 98 L648 62 L744 46 L836 52 L902 84 L892 116 L856 128 L838 158 L806 150 L788 190 L756 182 L738 224 L714 232 L700 196 L664 214 L640 186 L616 196 L604 160 L592 138 Z",
+ /* India/SE Asia + Indonesia */ "M664 214 L692 196 L700 232 L678 262 Z M714 232 L742 252 L736 292 L716 264 Z M740 306 L798 294 L846 312 L800 328 L746 324 Z",
+ /* Australia */ "M796 336 L838 318 L884 326 L908 356 L876 394 L820 390 L788 362 Z",
+ /* Japan */ "M862 158 L884 132 L900 124 L906 138 L882 168 Z",
+ /* UK */ "M444 108 L458 84 L470 92 L462 118 L448 122 Z"
+];
+(function buildMap(){
+  var stage=document.getElementById("mapStage");
+  var grid="";
+  for(var lon=-150;lon<180;lon+=30){var x=(lon+180)/360*1000;grid+='<line x1="'+x+'" y1="0" x2="'+x+'" y2="500"/>';}
+  for(var lat=-60;lat<90;lat+=30){var y=(90-lat)/180*500;grid+='<line x1="0" y1="'+y+'" x2="1000" y2="'+y+'"/>';}
+  var pins=BUILDINGS.map(function(b){
+    var x=(b.lon+180)/360*100, y=(90-b.lat)/180*100;
+    return '<span class="pin-dot" style="left:'+x+'%;top:'+y+'%"></span>'+
+      '<button class="pin" data-pin="'+b.id+'" aria-pressed="false" aria-label="'+esc(b.name)+'，'+esc(b.place)+
+      '" style="left:calc('+x+'% + '+b.dx+'px);top:calc('+y+'% + '+b.dy+'px)"><i></i></button>';
+  }).join("");
+  stage.innerHTML='<svg viewBox="0 0 1000 500" aria-hidden="true">'+
+    '<g stroke="var(--line)" stroke-width="1">'+grid+'</g>'+
+    '<g fill="var(--map-land)" stroke="var(--blue)" stroke-width="1.6" stroke-linejoin="round" opacity=".95">'+
+    LAND.map(function(d){return '<path d="'+d+'"/>';}).join("")+'</g></svg>'+pins;
+  stage.addEventListener("click",function(e){
+    var p=e.target.closest("[data-pin]"); if(!p)return;
+    selectPin(p.dataset.pin);
+  });
+  selectPin("forbidden");
+})();
+function selectPin(id){
+  var b=byId(id);
+  document.querySelectorAll("[data-pin]").forEach(function(p){
+    p.setAttribute("aria-pressed",p.dataset.pin===id);});
+  document.getElementById("mapPop").innerHTML=
+    '<div class="art">'+sil(b.id)+'</div><div style="flex:1;min-width:180px"><h3>'+esc(b.name)+'</h3>'+
+    '<p>'+esc(b.place)+' · '+esc(b.yearLabel)+' · '+esc(b.key)+'<br>'+esc(b.hook)+'</p></div>'+
+    '<button data-open="'+b.id+'">进入拆解 →</button>';
+}
+
+/* ============ timeline ============ */
+document.getElementById("tl").innerHTML=BUILDINGS.slice().sort(function(a,b){return a.year-b.year;}).map(function(b){
+  return '<div class="tl-item"><button class="tl-card" data-open="'+b.id+'">'+
+    '<span class="art">'+sil(b.id)+'</span><span><span class="yr">'+esc(b.yearLabel)+'</span>'+
+    '<h3>'+esc(b.name)+'</h3><p>'+esc(b.place)+' · '+esc(b.key)+' — '+esc(b.hook)+'</p></span></button></div>';
+}).join("");
+
+/* ============ height band (true scale) ============ */
+(function(){
+  var list=BUILDINGS.filter(function(b){return b.height;}).sort(function(a,b){return a.height-b.height;});
+  var MAXH=300;
+  document.getElementById("bandIn").innerHTML=list.map(function(b){
+    var h=Math.max(12,Math.round(b.height/828*MAXH));
+    return '<div class="hcol"><div class="hv">'+esc(b.heightLabel)+'</div>'+
+      '<div class="hart" style="height:'+h+'px">'+sil(b.id,true)+'</div>'+
+      '<div class="hname">'+esc(b.name)+'</div></div>';
+  }).join("");
+})();
+
+/* ============ view tabs ============ */
+var tabs=document.querySelectorAll(".view-tabs button");
+tabs.forEach(function(t){t.addEventListener("click",function(){
+  tabs.forEach(function(x){x.setAttribute("aria-selected",x===t);});
+  ["cards","map","timeline"].forEach(function(v){
+    document.getElementById("view-"+v).hidden = v!==t.dataset.view;});
+  document.getElementById("cardTools").hidden = t.dataset.view!=="cards";
+});});
+
+/* ============ detail sheet ============ */
+var modal=document.getElementById("modal"), sheet=document.getElementById("sheet"), lastFocus=null;
+function openDetail(id){
+  var b=byId(id); if(!b)return;
+  lastFocus=document.activeElement;
+  sheet.innerHTML='<div class="sheet-art">'+sil(b.id)+
+    '<button class="close" id="closeBtn" aria-label="关闭">✕</button></div>'+
+    '<h2 id="mName">'+esc(b.name)+'</h2><div class="en">'+esc(b.en)+'</div>'+
+    '<span class="badge">拆解页整理中 · 先看简介</span>'+
+    '<p class="intro">'+esc(b.intro)+'</p>'+
+    '<div class="kv"><div><span>所在地</span><b>'+esc(b.place)+'</b></div>'+
+    '<div><span>建成年代</span><b>'+esc(b.yearLabel)+'</b></div>'+
+    '<div><span>关键数字</span><b>'+esc(b.key)+'</b></div>'+
+    '<div><span>分类标签</span><b>'+esc(b.tags.join(" · "))+'</b></div></div>'+
+    '<h3 class="sub">这栋能拆什么？</h3><ul>'+
+    b.dismantle.map(function(d){return "<li>"+esc(d)+"</li>";}).join("")+'</ul>'+
+    '<p class="intro" style="color:var(--ink2);font-size:14px">完整拆解页（爆炸拆解、建造播放、夜景与教学任务）正在整理，完成后这里将直达该建筑的拆解页。</p>';
+  modal.classList.add("open");
+  document.body.style.overflow="hidden";
+  document.getElementById("closeBtn").addEventListener("click",closeDetail);
+  document.getElementById("closeBtn").focus();
+}
+function closeDetail(){
+  modal.classList.remove("open"); document.body.style.overflow="";
+  if(lastFocus&&lastFocus.focus)lastFocus.focus();
+}
+document.addEventListener("click",function(e){
+  var o=e.target.closest("[data-open]"); if(o)openDetail(o.dataset.open);
+});
+document.getElementById("modalBg").addEventListener("click",closeDetail);
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&modal.classList.contains("open"))closeDetail();});
+
+/* ============ day / night ============ */
+var themeBtn=document.getElementById("themeBtn");
+function setTheme(night){
+  document.documentElement.dataset.theme=night?"night":"day";
+  themeBtn.setAttribute("aria-pressed",night);
+  document.getElementById("themeIcon").textContent=night?"☀":"☾";
+  document.getElementById("themeTxt").textContent=night?"昼间模式":"夜景模式";
+}
+setTheme(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);
+themeBtn.addEventListener("click",function(){
+  setTheme(document.documentElement.dataset.theme!=="night");});
+</script>
+</body>
+</html>
