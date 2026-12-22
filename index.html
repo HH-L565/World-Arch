@@ -25,7 +25,8 @@ html[data-theme="night"]{
   --map-land:#2a3d33; --map-sea:#16222e;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{overflow-x:clip}
 body{margin:0;background:var(--bg);color:var(--ink);
   font-family:"Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
@@ -41,7 +42,7 @@ h1,h2,h3{font-family:"Noto Serif SC",serif;margin:0}
    linear-gradient(90deg,var(--line) 1px,transparent 1px);
   background-size:44px 44px;background-position:center top}
 .hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,var(--bg) 30%,transparent 78%);opacity:.88}
-.hero-in{position:relative;padding:18px 16px 20px}
+.hero-in{position:relative;padding:18px 16px 10px}
 .hero-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .brand{font-size:13px;letter-spacing:.22em;color:var(--ink2);font-weight:700}
 .brand b{color:var(--orange)}
@@ -57,16 +58,16 @@ h1,h2,h3{font-family:"Noto Serif SC",serif;margin:0}
 .stat span{font-size:12.5px;color:var(--ink2)}
 
 /* ---------- map ---------- */
-.map-box{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px}
-.map-stage{position:relative;border-radius:12px;overflow:hidden;background:var(--map-sea)}
+.map-box{margin-top:14px;width:100vw;margin-left:calc(50% - 50vw)}
+.map-stage{position:relative;overflow:hidden;background:var(--map-sea)}
 .map-stage>svg{display:block;width:100%;height:auto}
 .pin{position:absolute;width:44px;height:44px;transform:translate(-50%,-50%);border:0;background:none;padding:0;z-index:3}
 .pin i{display:block;width:15px;height:15px;margin:auto;border-radius:50% 50% 50% 0;transform:rotate(-45deg);
   background:var(--orange);border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .pin[aria-pressed="true"] i{background:var(--blue);width:19px;height:19px}
 .pin-dot{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--ink);transform:translate(-50%,-50%);z-index:2;opacity:.55}
-.map-note{font-size:13px;color:var(--ink2);margin:12px 2px 0;line-height:1.6}
-.map-pop{margin-top:14px;border:1px dashed var(--line);border-radius:14px;padding:16px;display:flex;gap:16px;align-items:center;background:var(--bg)}
+.map-note{font-size:13px;color:var(--ink2);line-height:1.6;width:min(1148px,calc(100% - 32px));margin:12px auto 0}
+.map-pop{width:min(1148px,calc(100% - 32px));margin:14px auto 0;border:1px dashed var(--line);border-radius:14px;padding:16px;display:flex;gap:16px;align-items:center;background:var(--bg)}
 .map-pop .art{flex:none;width:118px;height:88px;display:flex;align-items:flex-end;justify-content:center}
 .map-pop .art svg{height:100%;max-width:100%;color:var(--sil)}
 .map-pop h3{font-size:19px}
@@ -91,22 +92,24 @@ h1,h2,h3{font-family:"Noto Serif SC",serif;margin:0}
 @media(max-width:480px){.tl-card .art{display:none}}
 
 /* ---------- silhouette marquee (top entry) ---------- */
-.compare{padding:18px 0 0}
+.compare{padding:14px 0 0}
 .compare-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .compare-head h2{font-size:clamp(22px,5vw,30px);font-weight:900}
 .compare-head p{margin:0;color:var(--ink2);font-size:14px}
-.band-box{--bandH:190px;--mscale:1;margin-top:12px;
-  background:linear-gradient(180deg,var(--card-sky),var(--panel) 78%);
-  border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:10px 0 2px;overflow:hidden}
-@media(max-width:560px){.band-box{--bandH:150px;--mscale:.82}}
+.band-box{--bandH:134px;--mscale:1;margin-top:4px}
+@media(max-width:560px){.band-box{--bandH:112px;--mscale:.82}}
 .band{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;
-  overscroll-behavior-x:contain;-webkit-tap-highlight-color:transparent}
+  overscroll-behavior-x:contain;-webkit-tap-highlight-color:transparent;
+  cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .band::-webkit-scrollbar{display:none}
+.band.dragging,.band.dragging .hcol{cursor:grabbing}
+.band.has-sel,.band.has-sel .hcol{cursor:default}
 .band-in{display:flex;align-items:flex-end;width:max-content}
 .seq{display:flex;align-items:flex-end;flex:none}
 .hcol{flex:none;width:calc(var(--w)*var(--mscale));border:0;background:none;padding:0;color:var(--ink);
   display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
-  font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative}
+  font:inherit;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;position:relative}
 .hcol:focus-visible{outline:2px solid var(--orange);outline-offset:-2px;border-radius:10px}
 /* the whole column (silhouette, ground, name label) is one hit target:
    inner art never becomes the event target, the button always does */
@@ -117,7 +120,7 @@ h1,h2,h3{font-family:"Noto Serif SC",serif;margin:0}
   transition:transform .55s ease,opacity .45s ease,color .45s ease}
 .hart svg{display:block;width:100%;height:auto}
 .hground{width:100%;height:4px;background:var(--ground)}
-.hname{min-height:44px;width:100%;display:flex;align-items:flex-start;justify-content:center;
+.hname{height:50px;flex:none;width:100%;display:flex;align-items:flex-start;justify-content:center;
   text-align:center;font-size:13px;line-height:1.3;color:var(--ink2);padding:8px 3px 6px;
   transition:opacity .45s ease,color .3s ease}
 .band.has-sel .hcol:not(.selected) .hart{opacity:.24}
@@ -400,40 +403,55 @@ function sil(id){
       out+='<path d="M'+(x-3)+' 112 L'+(x+11)+' 99 L'+(x+25)+' 112 Z" opacity=".85"/>';
       out+='<path d="M'+x+' 138 v-19 q11-13 22 0 v19 Z" fill="'+SKY+'"/>';});
     return out;})()},
-  forbidden:{vb:"0 0 224 112",body:(function(){
+  forbidden:{vb:"0 0 260 118",body:(function(){
     var out='';
-    [4,186].forEach(function(x){
-      out+='<rect x="'+x+'" y="76" width="34" height="32"/>';
-      out+='<path d="M'+(x-5)+' 78 Q'+(x+17)+' 62 '+(x+39)+' 78 L'+(x+31)+' 82 Q'+(x+17)+' 71 '+(x+3)+' 82 Z"/>';
-      out+='<path d="M'+(x+1)+' 64 Q'+(x+17)+' 50 '+(x+33)+' 64 L'+(x+27)+' 67 Q'+(x+17)+' 57 '+(x+7)+' 67 Z"/>';
-      out+=arch(x+11,86,12,16);});
-    out+='<rect x="0" y="94" width="224" height="14"/><rect x="0" y="89" width="224" height="5.5" opacity=".7"/>';
-    [40,146].forEach(function(x){
-      out+='<rect x="'+x+'" y="78" width="38" height="14"/>';
-      out+='<path d="M'+(x-6)+' 80 Q'+(x+19)+' 65 '+(x+44)+' 80 L'+(x+37)+' 83 Q'+(x+19)+' 72 '+(x+1)+' 83 Z"/>';});
-    out+='<rect x="66" y="84" width="92" height="5" opacity=".55"/><rect x="60" y="89" width="104" height="5" opacity=".4"/>';
-    out+='<rect x="72" y="60" width="80" height="25"/>';
-    [80,95,122,137].forEach(function(x){out+='<rect x="'+x+'" y="66" width="8" height="14" fill="'+SKY+'"/>';});
-    out+='<rect x="106" y="64" width="12" height="21" fill="'+SKY+'"/>';
-    out+='<path d="M56 62 Q112 42 168 62 L158 68 Q112 52 66 68 Z"/>';
-    out+='<rect x="86" y="42" width="52" height="9"/>';
-    out+='<path d="M72 44 L94 20 L130 20 L152 44 Q112 32 72 44 Z"/>';
-    out+='<path d="M112 20 L130 20 L152 44 Q132 36 112 34 Z" fill="#000" opacity=".22"/>';
-    out+='<rect x="92" y="15" width="40" height="6" rx="2"/><circle cx="90" cy="18" r="3.4"/><circle cx="134" cy="18" r="3.4"/>';
+    /* flanking side halls, low, behind the terrace */
+    [6,214].forEach(function(x){
+      out+='<rect x="'+x+'" y="82" width="40" height="20" opacity=".55"/>';
+      out+='<path d="M'+(x-4)+' 84 Q'+(x+20)+' 70 '+(x+44)+' 84 L'+(x+37)+' 87 Q'+(x+20)+' 77 '+(x+3)+' 87 Z" opacity=".55"/>';});
+    /* three-tier white-marble terrace with balustrade posts + centre stair */
+    out+='<rect x="18" y="104" width="224" height="10"/><rect x="34" y="94" width="192" height="10" opacity=".82"/><rect x="50" y="84" width="160" height="10" opacity=".64"/>';
+    [104,94,84].forEach(function(y){out+='<rect x="'+(18+(104-y)*1.6)+'" y="'+y+'" width="'+(224-(104-y)*3.2)+'" height="2.6" fill="'+SKY+'" opacity=".8"/>';});
+    for(var i=0;i<13;i++){var x=58+i*12; if(x>112&&x<140)continue;
+      out+='<rect x="'+x+'" y="78" width="3.4" height="7"/>';}
+    out+='<path d="M116 114 L122 94 h16 l6 20 Z" fill="'+SKY+'" opacity=".75"/>';
+    /* hall body: column row */
+    out+='<rect x="72" y="58" width="116" height="27"/>';
+    [80,96,112,140,156,172].forEach(function(x){out+='<rect x="'+x+'" y="63" width="7" height="17" fill="'+SKY+'"/>';});
+    out+='<rect x="124" y="61" width="12" height="24" fill="'+SKY+'"/>';
+    /* lower eave of the double-eaved hip roof, corners swept up */
+    out+='<path d="M50 62 Q58 44 76 46 Q130 34 184 46 Q202 44 210 62 Q196 54 182 56 Q130 46 78 56 Q64 54 50 62 Z"/>';
+    /* upper hall between the two eaves */
+    out+='<rect x="94" y="38" width="72" height="10"/>';
+    [102,118,136,152].forEach(function(x){out+='<rect x="'+x+'" y="40" width="6" height="7" fill="'+SKY+'"/>';});
+    /* upper hip roof: main ridge, sloping hips, upturned corners, ridge beasts */
+    out+='<path d="M76 42 Q84 24 104 20 L156 20 Q176 24 184 42 Q168 32 152 33 L108 33 Q92 32 76 42 Z"/>';
+    out+='<path d="M130 20 L156 20 Q176 24 184 42 Q168 32 152 33 L130 33 Z" fill="#000" opacity=".2"/>';
+    out+='<rect x="102" y="14" width="56" height="7" rx="2.5"/>';
+    [100,112,124,136,148,160].forEach(function(x){out+='<circle cx="'+x+'" cy="12" r="3"/>';});
+    out+='<path d="M76 42 q-6-2-7-9 q7 1 10 6 Z M184 42 q6-2 7-9 q-7 1-10 6 Z"/>';
     return out;})()},
-  tiantan:{vb:"0 0 184 134",body:(function(){
-    var out='<ellipse cx="92" cy="126" rx="84" ry="7" opacity=".45"/><ellipse cx="92" cy="118" rx="68" ry="6.5" opacity=".65"/><ellipse cx="92" cy="110" rx="53" ry="6" opacity=".85"/>';
-    out+='<path d="M55 110 V86 Q55 78 92 78 Q129 78 129 86 V110 Q92 117 55 110 Z"/>';
-    [64,78,102,116].forEach(function(x){out+='<rect x="'+x+'" y="88" width="7" height="16" fill="'+SKY+'"/>';});
-    out+='<rect x="87" y="88" width="10" height="19" fill="'+SKY+'"/>';
-    out+='<path d="M34 86 Q92 55 150 86 Q92 71 34 86 Z"/>';
-    out+='<path d="M68 66 Q92 59 116 66 L116 72 Q92 65 68 72 Z" opacity=".8"/>';
-    out+='<path d="M48 68 Q92 40 136 68 Q92 54 48 68 Z"/>';
-    out+='<path d="M76 50 Q92 44 108 50 L108 55 Q92 49 76 55 Z" opacity=".8"/>';
-    out+='<path d="M62 52 Q92 22 122 52 Q92 39 62 52 Z"/>';
-    out+='<path d="M92 25 Q108 36 122 52 Q107 43 92 41 Z" fill="#000" opacity=".22"/>';
-    [70,82,102,114].forEach(function(x){out+=ln(92,30,x,48,1.8,.75);});
-    out+='<rect x="90" y="16" width="4" height="9"/><circle cx="92" cy="11" r="6"/>';
+  tiantan:{vb:"0 0 170 150",body:(function(){
+    var out='';
+    /* three circular terraces */
+    out+='<ellipse cx="85" cy="141" rx="80" ry="8" opacity=".42"/><ellipse cx="85" cy="131" rx="65" ry="7.5" opacity=".62"/><ellipse cx="85" cy="121" rx="51" ry="7" opacity=".84"/>';
+    out+='<path d="M74 148 L80 128 h10 l6 20 Z" fill="'+SKY+'" opacity=".7"/>';
+    /* round hall body with column row */
+    out+='<path d="M46 121 V94 Q46 84 85 84 Q124 84 124 94 V121 Q85 129 46 121 Z"/>';
+    [56,70,96,110].forEach(function(x){out+='<rect x="'+x+'" y="96" width="6.5" height="19" fill="'+SKY+'"/>';});
+    out+='<rect x="80" y="95" width="10" height="23" fill="'+SKY+'"/>';
+    /* three round conical roofs, each smaller, drum wall between */
+    out+='<path d="M26 96 Q85 52 144 96 Q85 78 26 96 Z"/>';
+    out+='<path d="M85 60 Q118 74 144 96 Q114 82 85 79 Z" fill="#000" opacity=".18"/>';
+    out+='<path d="M62 74 Q85 66 108 74 L108 80 Q85 73 62 80 Z" opacity=".85"/>';
+    out+='<path d="M40 76 Q85 38 130 76 Q85 60 40 76 Z"/>';
+    out+='<path d="M85 45 Q110 57 130 76 Q107 64 85 61 Z" fill="#000" opacity=".18"/>';
+    out+='<path d="M68 56 Q85 50 102 56 L102 61 Q85 55 68 61 Z" opacity=".85"/>';
+    out+='<path d="M54 58 Q85 24 116 58 Q85 44 54 58 Z"/>';
+    out+='<path d="M85 31 Q102 41 116 58 Q100 48 85 45 Z" fill="#000" opacity=".2"/>';
+    [64,74,96,106].forEach(function(x){out+=ln(85,34,x,52,1.7,.7);});
+    /* gilded finial ball */
+    out+='<rect x="83" y="17" width="4" height="10"/><circle cx="85" cy="11" r="6.5"/>';
     return out;})()},
   eiffel:{vb:"0 0 142 162",body:
     '<path fill-rule="evenodd" d="M71 14 L77 46 Q84 92 118 158 L93 158 Q81 122 71 117 Q61 122 49 158 L24 158 Q58 92 65 46 Z M49 158 Q71 128 93 158 Z"/>'+
@@ -443,27 +461,52 @@ function sil(id){
     ln(66,46,76,30,2.4)+ln(76,46,66,30,2.4)+
     ln(44,124,68,98,3)+ln(98,124,74,98,3)+
     ln(34,152,56,130,3)+ln(108,152,86,130,3)},
-  goldengate:{vb:"0 0 224 116",body:(function(){
-    var out='';
-    for(var i=0;i<=10;i++){var t=i/10,x=52+120*t,
-      y=(1-t)*(1-t)*26+2*t*(1-t)*92+t*t*26;
-      out+='<line x1="'+x.toFixed(1)+'" y1="'+y.toFixed(1)+'" x2="'+x.toFixed(1)+'" y2="96" stroke="currentColor" stroke-width="2"/>';}
-    out+='<path d="M2 74 Q27 44 52 26 Q112 92 172 26 Q197 44 222 74" stroke="currentColor" stroke-width="4.5" fill="none"/>';
-    [45,165].forEach(function(x){
-      out+='<rect x="'+x+'" y="22" width="14" height="90"/>';
-      [44,64,84].forEach(function(y){out+='<rect x="'+x+'" y="'+y+'" width="14" height="5.5" fill="'+SKY+'"/>';});});
-    out+='<rect x="2" y="94" width="220" height="7"/>';
-    out+='<rect x="2" y="106" width="220" height="3" opacity=".4"/>';
+  goldengate:{vb:"0 0 280 140",body:(function(){
+    var out='',deck=112,x1=76,x2=204,top=18;
+    function cableY(x){
+      if(x<x1)return 96+(top-96)*((x-6)/(x1-6));
+      if(x>x2)return top+(96-top)*((x-x2)/(274-x2));
+      var t=(x-x1)/(x2-x1);return top+(deck-6-top)*4*t*(1-t);}
+    /* suspenders, main span + both side spans */
+    for(var x=16;x<=264;x+=11){
+      if(Math.abs(x-x1)<10||Math.abs(x-x2)<10)continue;
+      out+='<line x1="'+x+'" y1="'+cableY(x).toFixed(1)+'" x2="'+x+'" y2="'+deck+'" stroke="currentColor" stroke-width="1.9"/>';}
+    /* main cable: anchorage -> tower -> sagging parabola to deck centre -> tower -> anchorage */
+    out+='<path d="M6 96 L'+x1+' '+top+' Q140 '+(2*(deck-6)-top)+' '+x2+' '+top+' L274 96" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/>';
+    /* two portal towers: twin legs + four cross beams */
+    [x1,x2].forEach(function(cx){
+      out+='<rect x="'+(cx-13)+'" y="'+(top-4)+'" width="8" height="'+(132-top)+'"/>';
+      out+='<rect x="'+(cx+5)+'" y="'+(top-4)+'" width="8" height="'+(132-top)+'"/>';
+      [30,56,82,104].forEach(function(y){
+        out+='<rect x="'+(cx-13)+'" y="'+y+'" width="26" height="7"/>';});});
+    /* deck + stiffening truss */
+    out+='<rect x="4" y="'+deck+'" width="272" height="6"/>';
+    for(var d=8;d<268;d+=16){
+      out+='<line x1="'+d+'" y1="'+(deck+6)+'" x2="'+(d+16)+'" y2="'+(deck+16)+'" stroke="currentColor" stroke-width="2.2"/>';
+      out+='<line x1="'+(d+16)+'" y1="'+(deck+6)+'" x2="'+d+'" y2="'+(deck+16)+'" stroke="currentColor" stroke-width="2.2"/>';}
+    out+='<rect x="4" y="'+(deck+16)+'" width="272" height="3.4" opacity=".75"/>';
+    out+='<path d="M0 132 h26 l-6-16 H6 Z M254 132 h26 l-6-16 h-14 Z" opacity=".6"/>';
     return out;})()},
-  boc:{vb:"0 0 142 162",body:
-    '<path d="M28 158 L60 40 L82 62 L82 158 Z"/>'+
-    '<path d="M82 158 L82 62 L106 86 L122 158 Z" opacity=".62"/>'+
-    '<path d="M28 158 L60 40 L68 50 L46 158 Z" fill="'+SKY+'" opacity=".4"/>'+
-    ln(36,128,114,128,3.4)+ln(46,98,104,98,3.4)+ln(56,68,94,68,3.4)+
-    ln(36,128,82,98,3.6)+ln(114,128,82,98,3.6)+
-    ln(46,98,82,68,3.6)+ln(104,98,82,68,3.6)+
-    ln(56,68,82,46,3.2)+ln(94,68,82,46,3.2)+
-    '<rect x="64" y="8" width="4" height="38"/><rect x="94" y="22" width="4" height="52"/>'},
+  boc:{vb:"0 0 150 175",body:(function(){
+    var out='';
+    /* four triangular prisms stepping down to the right, tallest at left */
+    out+='<path d="M28 172 V38 L60 17 L76 31 V172 Z"/>';
+    out+='<path d="M76 172 V60 L98 74 V172 Z" opacity=".74"/>';
+    out+='<path d="M98 172 V94 L116 106 V172 Z" opacity=".54"/>';
+    out+='<path d="M116 172 V128 L130 138 V172 Z" opacity=".36"/>';
+    /* bamboo segments: band heights grow upward (32 / 36 / 42 / 44) */
+    [140,104,62].forEach(function(y){
+      out+='<rect x="28" y="'+y+'" width="'+(y<70?48:y<110?70:88)+'" height="3.6" fill="'+SKY+'"/>';});
+    /* big triangular / X bracing per segment */
+    out+=ln(30,170,74,106,3.6)+ln(74,170,30,106,3.6);
+    out+=ln(30,102,74,64,3.6)+ln(74,102,30,64,3.6);
+    out+=ln(30,60,74,22,3.4);
+    out+=ln(78,170,96,108,3.2)+ln(96,170,78,108,3.2);
+    out+=ln(78,102,96,68,3.2);
+    out+=ln(100,170,114,110,3);
+    /* twin masts on the slanted top */
+    out+='<rect x="47" y="2" width="3.6" height="24"/><rect x="63" y="9" width="3.6" height="20"/>';
+    return out;})()},
   guggenheim:{vb:"0 0 206 116",body:
     '<path d="M86 112 L90 38 Q103 22 116 38 L120 112 Z" opacity=".55"/>'+
     '<path d="M10 112 Q-2 74 34 58 Q20 26 62 18 Q94 13 98 50 Q100 88 84 112 Z"/>'+
@@ -473,12 +516,21 @@ function sil(id){
     '<path d="M144 104 Q140 64 166 46 Q158 24 184 22" stroke="'+SKY+'" stroke-width="3.4" fill="none"/>'+
     '<path d="M66 106 Q90 86 130 85 Q154 85 162 98" stroke="'+SKY+'" stroke-width="3.4" fill="none"/>'+
     ln(97,36,97,110,2.4,.8)+ln(103,32,103,110,2.4,.8)+ln(109,36,109,110,2.4,.8)},
-  burj:{vb:"0 0 104 176",body:
-    '<path d="M14 172 L34 140 L46 140 L42 172 Z" opacity=".45"/><path d="M90 172 L70 140 L58 140 L62 172 Z" opacity=".45"/>'+
-    '<path d="M30 172 L44 128 L52 128 L50 172 Z" opacity=".7"/><path d="M74 172 L60 128 L52 128 L54 172 Z" opacity=".7"/>'+
-    '<path d="M42 172 L44 128 L47 128 L48 96 L50 96 L50.8 62 L51.4 62 L52 4 L52.6 62 L53.2 62 L54 96 L56 96 L57 128 L60 128 L62 172 Z"/>'+
-    '<path d="M52 4 L52.6 62 L53.2 62 L54 96 L56 96 L57 128 L60 128 L62 172 L52 172 Z" fill="#000" opacity=".2"/>'+
-    ln(44,128,60,128,2.2)+ln(48,96,56,96,2.2)+ln(50.8,62,53.2,62,2.2)},
+  burj:{vb:"0 0 140 190",body:(function(){
+    var out='';
+    /* three wings spreading at the base */
+    out+='<path d="M6 186 L30 150 L52 150 L44 186 Z" opacity=".4"/>';
+    out+='<path d="M134 186 L110 150 L88 150 L96 186 Z" opacity=".4"/>';
+    out+='<path d="M26 186 L44 132 L60 132 L54 186 Z" opacity=".66"/>';
+    out+='<path d="M114 186 L96 132 L80 132 L86 186 Z" opacity=".66"/>';
+    /* needle shaft: spiral setbacks, left and right terraces at offset heights */
+    out+='<path d="M48 186 V158 H54 V132 H58 V106 H62 V80 H65 V54 H67 V30 L70 4 L73 30 V44 H76 V70 H79 V96 H82 V122 H86 V148 H92 V186 Z"/>';
+    out+='<path d="M70 4 L73 30 V44 H76 V70 H79 V96 H82 V122 H86 V148 H92 V186 H70 Z" fill="#000" opacity=".2"/>';
+    /* terrace ledge lines marking each setback rhythm */
+    [[48,158,54],[54,132,58],[58,106,62],[62,80,65],[65,54,67],
+     [73,44,76],[76,70,79],[79,96,82],[82,122,86],[86,148,92]].forEach(function(t){
+      out+='<rect x="'+t[0]+'" y="'+t[1]+'" width="'+(t[2]-t[0]+3)+'" height="2.6" fill="'+SKY+'" opacity=".85"/>';});
+    return out;})()},
   cctv:{vb:"0 0 164 148",body:(function(){
     var out='<path d="M28 144 L52 38 L80 38 L70 144 Z"/>';
     out+='<path d="M94 144 L84 38 L112 38 L136 144 Z" opacity=".78"/>';
@@ -517,11 +569,12 @@ function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
 /* ============ silhouette marquee: seamless infinite loop, tap to centre ============ */
 BUILDINGS.forEach(function(b){ if(!("url" in b)) b.url=""; }); /* url 预留：接上拆解页链接后「进入拆解」自动可点 */
 /* 每栋的展示宽与点选放大倍数：按自身宽高比舒展绘制，高塔更高、低建筑完整可读 */
-var SIZES={ /* 宽由目标高×自身宽高比得出：低建筑约95–110、高塔145–160，适度差异 */
-  pyramid:{w:215,sel:1.3}, colosseum:{w:210,sel:1.3}, notredame:{w:183,sel:1.22},
-  forbidden:{w:218,sel:1.3}, tiantan:{w:183,sel:1.24}, eiffel:{w:145,sel:1.16},
-  goldengate:{w:230,sel:1.26}, boc:{w:145,sel:1.16}, guggenheim:{w:222,sel:1.28},
-  burj:{w:113,sel:1.14}, cctv:{w:173,sel:1.2}, wangjing:{w:219,sel:1.26}
+var SIZES={ /* 整体较上一版缩小约35%，高低次序：哈利法塔最高，埃菲尔/中银次之，
+  央视/望京/金门再下，圣母院/金字塔居中，古根海姆/斗兽场/祈年殿/故宫较低但完整舒展 */
+  pyramid:{w:153,sel:1.32}, colosseum:{w:143,sel:1.36}, notredame:{w:114,sel:1.3},
+  forbidden:{w:150,sel:1.38}, tiantan:{w:91,sel:1.36}, eiffel:{w:106,sel:1.22},
+  goldengate:{w:178,sel:1.28}, boc:{w:101,sel:1.24}, guggenheim:{w:135,sel:1.34},
+  burj:{w:101,sel:1.18}, cctv:{w:116,sel:1.26}, wangjing:{w:153,sel:1.28}
 };
 var bandEl=document.getElementById("band"), bandIn=document.getElementById("bandIn"),
     bandBox=document.getElementById("bandBox");
@@ -614,41 +667,75 @@ window.addEventListener("keydown",function(e){
 window.addEventListener("pointerdown",function(){kbFocus=false;},true);
 
 /* pointer: pressing pauses the loop at once (the building under the finger
-   stays put, so a tap hits exactly it); a touch swipe scrolls natively and
-   the loop resumes from wherever it lands; a tap/click selects. */
-var pStart=null;
+   stays put, so a tap hits exactly it). Holding and moving drags the band
+   1:1 with the pointer (mouse left button, touch or pen alike; vertical
+   touch movement still scrolls the page via touch-action:pan-y).
+   Displacement past the threshold makes it a drag, not a click: releasing
+   then stops exactly where it lands and never opens the detail sheet.
+   A small-displacement press is a click and selects as before. */
+var pStart=null, DRAG_THRESHOLD=6;
+bandEl.addEventListener("dragstart",function(e){e.preventDefault();});
 bandEl.addEventListener("pointerdown",function(e){
-  if(selectedCol||focusing)return;
+  if(selectedCol||focusing)return; /* detail open: no dragging, band stays stopped */
+  if(e.isPrimary===false)return;
+  if(e.pointerType==="mouse"&&e.button!==0)return; /* left button only */
+  if(!copyW)initMarquee();
+  /* resync the tracked position and wrap it into the loop range first
+     (invisible: copies are identical), so drag maths starts clean */
+  pos=bandEl.scrollLeft; normalize(); render();
   pointerDown=true; dragging=false;
   clearTimeout(resumeTimer);
   pStart={x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId,type:e.pointerType,
-          scroll:bandEl.scrollLeft,
+          pos:pos, scroll:bandEl.scrollLeft, dragged:false,
           col:e.target.closest?e.target.closest("[data-focus]"):null};
 });
-bandEl.addEventListener("pointermove",function(e){
-  if(!pStart||e.pointerId!==pStart.id)return;
-  /* only a touch/pen drag is a swipe; a mouse drag does not scroll the
-     band, so it must never turn a click into a rejected "swipe" */
-  if(pStart.type!=="mouse"&&Math.abs(e.clientX-pStart.x)>8)dragging=true;
-});
+/* move/up on window, so a drag keeps tracking even if the pointer
+   briefly leaves the band, and releasing outside still ends it */
+window.addEventListener("pointermove",function(e){
+  if(!pStart||e.pointerId!==pStart.id||!pointerDown)return;
+  var dx=e.clientX-pStart.x;
+  if(Math.abs(dx)>DRAG_THRESHOLD&&!pStart.dragged){
+    pStart.dragged=true; dragging=true;
+    bandEl.classList.add("dragging");
+  }
+  if(dx!==0&&copyW){
+    /* follow the pointer 1:1 (drag left = band moves left = scroll
+       forward), wrapped by exactly one copy width so the loop seam
+       never shows however far the drag travels, either way */
+    var raw=pStart.pos-dx;
+    pos=copyW+(((raw-copyW)%copyW)+copyW)%copyW;
+    render();
+  }
+  if(pStart.dragged&&e.cancelable)e.preventDefault();
+},{passive:false});
 function endPointer(e,cancelled){
-  if(!pStart||e.pointerId!==pStart.id)return;
-  pointerDown=false;
-  if(cancelled||dragging){
-    /* swipe released: resume shortly after the scroll settles */
+  if(!pStart||e.pointerId!==pStart.id||!pointerDown)return;
+  pointerDown=false; dragging=false;
+  bandEl.classList.remove("dragging");
+  if(pStart.type==="mouse"&&!cancelled){
+    /* released with the mouse still over the band: hovering keeps it
+       stopped right there; released outside: the loop resumes */
+    var r=bandBox.getBoundingClientRect();
+    hovering=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+  }
+  if(cancelled){
     userHoldUntil=Date.now()+700;
-    clearTimeout(resumeTimer);
-    resumeTimer=setTimeout(function(){dragging=false;},350);
+  }else if(pStart.dragged){
+    /* stop exactly where released, no fling: mouse hover governs from
+       here; touch has no hover, so hold briefly, then the loop resumes */
+    userHoldUntil=pStart.type==="mouse"?0:Date.now()+900;
   }else if(pStart.col){
     /* hold still until the click that follows has been handled, so the
        building cannot drift out from under the release point */
     userHoldUntil=Date.now()+500;
   }
+  /* pStart is kept until the click handler has read its dragged flag;
+     the next pointerdown overwrites it if no click follows */
 }
-bandEl.addEventListener("pointerup",function(e){endPointer(e,false);});
-bandEl.addEventListener("pointercancel",function(e){endPointer(e,true);});
+window.addEventListener("pointerup",function(e){endPointer(e,false);});
+window.addEventListener("pointercancel",function(e){endPointer(e,true);});
 bandEl.addEventListener("scroll",function(){
-  if(focusing||selectedCol||!copyW)return;
+  if(focusing||selectedCol||pointerDown||dragging||!copyW)return;
   if(Math.abs(bandEl.scrollLeft-pos)>3){
     /* the user scrolled (swipe / wheel / momentum): adopt and wrap invisibly */
     pos=bandEl.scrollLeft;
@@ -664,6 +751,13 @@ bandEl.addEventListener("scroll",function(){
    column, so a click can never fall through because of a shifted target. */
 bandEl.addEventListener("click",function(e){
   if(selectedCol||focusing)return;
+  if(pStart&&e.detail>0&&pStart.dragged){
+    /* this release ends a drag (displacement past the threshold),
+       whatever building happens to be under it: never open the sheet.
+       e.detail>0 keeps keyboard activation (detail 0) unaffected. */
+    pStart=null;
+    return;
+  }
   var c=e.target.closest?e.target.closest("[data-focus]"):null;
   if(!c&&e.clientX){
     var hit=document.elementFromPoint(e.clientX,e.clientY);
@@ -671,11 +765,6 @@ bandEl.addEventListener("click",function(e){
   }
   if(!c&&pStart)c=pStart.col;
   if(!c)return;
-  if(pStart&&e.detail>0&&pStart.type!=="mouse"){
-    /* reject only a real touch swipe: the band actually scrolled under
-       the finger. No time limit, no small-displacement rejection. */
-    if(dragging||Math.abs(bandEl.scrollLeft-pStart.scroll)>16)return;
-  }
   pStart=null;
   focusBuilding(c.dataset.focus,c);
 });
@@ -731,6 +820,7 @@ function focusBuilding(id,col){
   if(!copyW)initMarquee();
   clearTimeout(resumeTimer);
   dragging=false; pointerDown=false; pStart=null;
+  bandEl.classList.remove("dragging");
   /* if the band was teleported (fast wheel, browser scroll-into-view) the
      tracked position can lag the real scroll: resync invisibly first */
   if(!focusing&&Math.abs(bandEl.scrollLeft-pos)>3){
@@ -757,7 +847,7 @@ function focusBuilding(id,col){
 }
 function releaseSelection(){
   selectedCol=null; hovering=false; kbHold=false; pointerDown=false; dragging=false; userHoldUntil=0;
-  bandEl.classList.remove("has-sel");
+  bandEl.classList.remove("has-sel"); bandEl.classList.remove("dragging");
   bandIn.querySelectorAll(".hcol.selected").forEach(function(c){
     c.classList.remove("selected"); c.setAttribute("aria-pressed","false");});
   normalize(); /* same picture, back inside the loop range */
@@ -837,7 +927,7 @@ function openDetail(id){
     (b.url?'<p class="intro" style="color:var(--ink2);font-size:14px">完整拆解页已经上线，爆炸拆解、建造播放、夜景与教学任务都在里面——点下方「进入拆解」开始探索。</p>'
           :'<p class="intro" style="color:var(--ink2);font-size:14px">完整拆解页（爆炸拆解、建造播放、夜景与教学任务）正在整理，完成后这里将直达该建筑的拆解页。</p>')+
     '<div class="sheet-actions"><button type="button" class="btn-back" id="backBtn">← 返回</button>'+
-    (b.url?'<a class="btn-enter" href="'+esc(b.url)+'">进入拆解 →</a>'
+    (b.url?'<a class="btn-enter" href="'+esc(b.url)+'" target="_blank" rel="noopener">进入拆解 →</a>'
           :'<button type="button" class="btn-enter" disabled aria-disabled="true" title="拆解页整理中">进入拆解 · 整理中</button>')+
     '</div>';
   modal.classList.add("open");
@@ -854,7 +944,14 @@ function closeDetail(){
 document.addEventListener("click",function(e){
   var o=e.target.closest("[data-open]"); if(o)focusBuilding(o.dataset.open);
 });
-document.getElementById("modalBg").addEventListener("click",closeDetail);
+/* click-outside closes, but a drag attempt while the sheet is open
+   (the backdrop covers the band) must not: same displacement threshold */
+var bgDown=null;
+document.getElementById("modalBg").addEventListener("pointerdown",function(e){
+  bgDown={x:e.clientX,y:e.clientY};});
+document.getElementById("modalBg").addEventListener("click",function(e){
+  if(bgDown&&Math.hypot(e.clientX-bgDown.x,e.clientY-bgDown.y)>DRAG_THRESHOLD){bgDown=null;return;}
+  bgDown=null; closeDetail();});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&modal.classList.contains("open"))closeDetail();});
 
 /* ============ day / night ============ */
