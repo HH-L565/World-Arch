@@ -76,7 +76,26 @@ h1,h2,h3{font-family:"Noto Serif SC",serif;margin:0}
 @media(max-width:560px){.map-pop{flex-wrap:wrap}.map-pop button{width:100%}}
 
 /* ---------- timeline ---------- */
-.tl{margin:22px 0 8px;position:relative;padding-left:26px}
+.region-tabs{display:flex;gap:8px;margin:30px 0 2px;padding:4px 2px 10px;overflow-x:auto;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.region-tabs::-webkit-scrollbar{display:none}
+.region-tab{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;min-height:44px;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;
+  padding:0 16px;font-size:15px;font-weight:700;white-space:nowrap;
+  transition:background .25s,color .25s,border-color .25s}
+.region-tab .count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;
+  padding:0 6px;border-radius:999px;background:var(--chip);color:var(--ink2);
+  font-size:12.5px;font-weight:700;line-height:1}
+.region-tab[aria-selected="true"]{background:var(--orange);border-color:var(--orange);color:var(--orange-ink)}
+.region-tab[aria-selected="true"] .count{background:rgba(255,255,255,.24);color:#fff}
+.region-tab:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.region-tab{transition:none}}
+.tl-status{margin:2px 0 0;color:var(--ink2);font-size:13.5px}
+.tl{margin:14px 0 8px;position:relative;padding-left:26px}
+.tl.is-empty{padding-left:0}
+.tl.is-empty::before{display:none}
+.tl-empty{border:1px dashed var(--line);border-radius:16px;background:var(--panel);
+  padding:30px 18px;text-align:center;color:var(--ink2);font-size:15px}
 .tl::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;
   background:repeating-linear-gradient(180deg,var(--blue) 0 7px,transparent 7px 13px);opacity:.6}
 .tl-item{position:relative;padding:0 0 18px}
@@ -238,7 +257,8 @@ footer a{color:var(--orange);font-weight:700;text-decoration:none;display:inline
   </section>
 
   <section id="view-timeline" aria-label="时间轴">
-    <div class="sec-head"><h2>从金字塔到望京 SOHO</h2><p>约 4500 年里，建筑技术一步步长大。点任意一栋，回到顶部剪影带看它。</p></div>
+    <div class="region-tabs" id="regionTabs" role="tablist" aria-label="按地区筛选建筑时间列"></div>
+    <p class="tl-status" id="tlStatus" aria-live="polite"></p>
     <div class="tl" id="tl"></div>
   </section>
 
@@ -900,12 +920,58 @@ function selectPin(id){
     '<button data-open="'+b.id+'">回顶部看简介 ↑</button>';
 }
 
-/* ============ timeline ============ */
-document.getElementById("tl").innerHTML=BUILDINGS.slice().sort(function(a,b){return a.year-b.year;}).map(function(b){
-  return '<div class="tl-item"><button class="tl-card" data-open="'+b.id+'">'+
-    '<span class="art">'+sil(b.id)+'</span><span><span class="yr">'+esc(b.yearLabel)+'</span>'+
-    '<h3>'+esc(b.name)+'</h3><p>'+esc(b.place)+' · '+esc(b.key)+' — '+esc(b.hook)+'</p></span></button></div>';
+/* ============ timeline: region tabs filter only this list ============ */
+var REGION_TABS=[
+ {id:"all",label:"全部"},{id:"asia",label:"亚洲"},{id:"europe",label:"欧洲"},
+ {id:"americas",label:"美洲"},{id:"africa",label:"非洲"},{id:"other",label:"其他"}
+];
+var REGION_OF={
+ forbidden:"asia", tiantan:"asia", wangjing:"asia", cctv:"asia", boc:"asia", burj:"asia",
+ colosseum:"europe", guggenheim:"europe", notredame:"europe", eiffel:"europe",
+ goldengate:"americas", pyramid:"africa"
+}; /* 未登记地区的建筑自动归入「其他」 */
+function regionOf(b){return REGION_OF[b.id]||"other";}
+function regionList(region){
+  return BUILDINGS.filter(function(b){return region==="all"||regionOf(b)===region;})
+    .slice().sort(function(a,b){return a.year-b.year;});
+}
+var regionTabsEl=document.getElementById("regionTabs"),
+    tlEl=document.getElementById("tl"), tlStatusEl=document.getElementById("tlStatus");
+regionTabsEl.innerHTML=REGION_TABS.map(function(t){
+  return '<button type="button" class="region-tab" role="tab" data-region="'+t.id+
+    '" aria-selected="'+(t.id==="all")+'" aria-label="'+t.label+'，'+regionList(t.id).length+' 栋建筑">'+
+    t.label+'<span class="count" aria-hidden="true">'+regionList(t.id).length+'</span></button>';
 }).join("");
+function renderTimeline(region){
+  var tab=REGION_TABS.filter(function(t){return t.id===region;})[0]||REGION_TABS[0];
+  var list=regionList(tab.id);
+  regionTabsEl.querySelectorAll("[data-region]").forEach(function(btn){
+    btn.setAttribute("aria-selected",btn.dataset.region===tab.id);});
+  tlStatusEl.textContent=list.length
+    ? tab.label+" · "+list.length+" 栋建筑，按建成年代先后排列"
+    : tab.label+" · 暂无建筑";
+  tlEl.classList.toggle("is-empty",!list.length);
+  tlEl.innerHTML=list.length?list.map(function(b){
+    return '<div class="tl-item"><button class="tl-card" data-open="'+b.id+'">'+
+      '<span class="art">'+sil(b.id)+'</span><span><span class="yr">'+esc(b.yearLabel)+'</span>'+
+      '<h3>'+esc(b.name)+'</h3><p>'+esc(b.place)+' · '+esc(b.key)+' — '+esc(b.hook)+'</p></span></button></div>';
+  }).join(""):'<div class="tl-empty">暂无建筑，敬请期待</div>';
+}
+regionTabsEl.addEventListener("click",function(e){
+  var btn=e.target.closest("[data-region]"); if(!btn)return;
+  renderTimeline(btn.dataset.region);
+});
+regionTabsEl.addEventListener("keydown",function(e){
+  var btn=e.target.closest("[data-region]"); if(!btn)return;
+  var btns=Array.prototype.slice.call(regionTabsEl.querySelectorAll("[data-region]")),
+      i=btns.indexOf(btn), next=null;
+  if(e.key==="ArrowRight")next=btns[(i+1)%btns.length];
+  else if(e.key==="ArrowLeft")next=btns[(i-1+btns.length)%btns.length];
+  else if(e.key==="Home")next=btns[0];
+  else if(e.key==="End")next=btns[btns.length-1];
+  if(next){e.preventDefault();next.focus();renderTimeline(next.dataset.region);}
+});
+renderTimeline("all");
 
 /* ============ detail sheet ============ */
 var modal=document.getElementById("modal"), sheet=document.getElementById("sheet"), lastFocus=null;
