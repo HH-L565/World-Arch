@@ -1,0 +1,5 @@
+name: famous_building_dismantling
+title: Famous Building Dismantling （著名建筑拆解）
+description: Dismantle a world-famous building entirely in code — research its real dimensions and structure, decompose it into a data-driven part tree, build it from reusable geometry recipes, and deliver a mobile interactive page with exploded view, construction sequence, a predict-manipulate-observe-explain teaching task, and savable outputs (construction video and hand-drawn dimension annotations; architectural three-view output removed 2026-12-21 at user's request).
+category: Creation
+include_in_prompt: true
