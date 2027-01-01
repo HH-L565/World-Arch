@@ -66,14 +66,15 @@ body.fill #panel{max-width:none}
 <div class="nums"><span>总高 600 m</span><span>塔体 454 m</span><span>天线桅杆 146 m</span><span>24 根斜柱</span><span>46 组环梁</span></div></div>
 <div id="views">
 <button id="viewsToggle">视角 ▾</button>
-<button data-view="river">珠江对岸</button><button data-view="foot">塔脚仰视</button>
-<button data-view="waist">腰部近景</button><button data-view="top">俯视街区</button>
+<button data-view="river">珠江对岸</button><button data-view="entrance">入口广场</button>
+<button data-view="foot">塔脚仰视</button><button data-view="waist">腰部近景</button>
+<button data-view="deck">塔顶近景</button><button data-view="top">俯视街区</button>
 <button data-view="night">夜景</button><button id="fsBtn">⛶ 全屏</button>
 </div>
 <div id="card"><button id="cardX" aria-label="关闭">✕</button><h2 id="cardT"></h2><p id="cardB"></p></div>
 <div id="caption"></div>
 <div id="panel">
-<button id="panelToggle">收起 ▾</button>
+<button id="panelToggle">拆解菜单 ▴</button>
 <div id="tabs">
 <button data-tab="dismantle" class="on">拆解</button><button data-tab="build">建造</button>
 <button data-tab="tasks">教学任务</button><button data-tab="people">人物</button>
@@ -141,7 +142,7 @@ body.fill #panel{max-width:none}
 <div class="row"><div class="chips">
 <button id="cityToggle" class="on">周边街区：开</button><button id="labelToggle" class="on">地名标签：开</button>
 <button id="boatToggle" class="on">珠江游船：开</button></div></div>
-<p>北岸是珠江新城：西塔（广州国际金融中心，约 441 m）在花城广场中轴西侧，东塔（广州周大福金融中心，530 m）在东侧；中轴南端经海心沙、海心桥跨江连到广州塔。猎德大桥在东、广州大桥在西。点周边建筑看小卡。</p>
+<p>北岸是珠江新城：西塔（广州国际金融中心，约 441 m）在花城广场中轴西侧，东塔（广州周大福金融中心，530 m）在东侧；海心沙在江心偏西，海心桥从广州塔西侧斜跨珠江、北接二沙岛，步行可达海心沙。猎德大桥在东、广州大桥在西，广州塔财富码头在塔东北侧江边。点周边建筑看小卡。</p>
 <div class="chips" id="cityChips"></div>
 </section>
 
@@ -150,7 +151,7 @@ body.fill #panel{max-width:none}
 <button data-s="80">春分</button><button data-s="172">夏至</button><button data-s="266">秋分</button><button data-s="355">冬至</button></div></div>
 <div class="row"><label>时刻</label><input type="range" id="hour" min="0" max="24" step="0.1" value="10.5">
 <button id="playSun">▶</button><span id="hourV">10:30</span></div>
-<p id="sunInfo">广州 23.106°N / 113.324°E。拖动时刻看日影与江面反光；日落后塔身 LED 与两岸灯光自动亮起。</p>
+<p id="sunInfo">广州 23.109°N / 113.319°E。拖动时刻看日影与江面反光；日落后塔身 LED 与两岸灯光自动亮起。</p>
 </section>
 
 <section class="page" id="tab-out">
@@ -160,7 +161,9 @@ body.fill #panel{max-width:none}
 <p>标注图只用档案数字：600 / 454 / 146 m、腰部 270–300 m、观光层 433 m、摩天轮 450 m、极速云霄 455–485 m、24 根斜柱、46 组环梁。</p>
 <p style="opacity:.8">资料来源：<a href="https://www.worldconstructionnetwork.com/projects/guangzhou-tv-tower/" target="_blank" rel="noopener">IBA / Arup 项目资料</a> ·
 <a href="https://www.e-architect.com/guangzhou/guangzhou-tv-tower" target="_blank" rel="noopener">IBA 设计说明</a> ·
-<a href="http://tcmap.com.cn/landscape/72/huachengguangchang.html" target="_blank" rel="noopener">花城广场与周边建筑</a></p>
+<a href="https://www.archdaily.com/89849/canton-tower-information-based-architecture" target="_blank" rel="noopener">IBA 设计说明（ArchDaily）</a> ·
+<a href="https://www.eguangzhou.gov.cn/gznewsphotos/content/post_28946.html" target="_blank" rel="noopener">广州市政府 · 海心桥</a> ·
+<a href="https://www.great-towers.com/tower/canton-tower" target="_blank" rel="noopener">世界高塔联盟 · 广州塔</a></p>
 </section>
 </div>
 <div id="err"></div>
@@ -176,7 +179,7 @@ if(!window.THREE){errBox.style.display='block';errBox.textContent='3D 库未能�
 /* ---------- renderer / scene ---------- */
 var holder=document.getElementById('scene');
 var renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.15));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1));
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;renderer.shadowMap.type=THREE.PCFShadowMap;
@@ -188,7 +191,7 @@ scene.fog=new THREE.Fog(0x9fc6dd,1400,4200);
 var camera=new THREE.PerspectiveCamera(48,1,1,6000);
 
 /* camera orbit (own, touch friendly) */
-var cam={theta:0.14,phi:1.34,dist:1250,tx:0,ty:205,tz:-40};
+var cam={theta:0.12,phi:1.36,dist:1320,tx:0,ty:238,tz:-40};
 var camGoal=null;
 function applyCam(){
  var sp=Math.sin(cam.phi),y=Math.cos(cam.phi);
@@ -263,14 +266,45 @@ var diagridTex=patternTex(256,256,3,7,function(g,w,h){ /* West Tower diagrid cur
  g.strokeStyle='#dfe7ea';g.lineWidth=5;
  for(var k=-4;k<9;k++){g.beginPath();g.moveTo(k*64,0);g.lineTo(k*64+128,h);g.stroke();
   g.beginPath();g.moveTo(k*64+128,0);g.lineTo(k*64,h);g.stroke();}});
-var finTex=patternTex(256,256,4,5,function(g,w,h){ /* East Tower terracotta fins + glass */
- g.fillStyle='#7d94a2';g.fillRect(0,0,w,h);
- g.fillStyle='rgba(215,235,242,.5)';
- for(var j=0;j<10;j++)g.fillRect(0,j*26+3,w,17);
- g.fillStyle='#a9744f';
- for(var i=0;i<16;i++)g.fillRect(i*16,0,7,h);
- g.fillStyle='rgba(70,45,30,.35)';
- for(var i2=0;i2<16;i2++)g.fillRect(i2*16+7,0,2,h);});
+var finTex=patternTex(256,256,3,6,function(g,w,h){ /* East Tower: blue glass, thin terracotta fins */
+ g.fillStyle='#6f8b9c';g.fillRect(0,0,w,h);
+ g.fillStyle='rgba(218,238,246,.62)';
+ for(var j=0;j<12;j++)g.fillRect(0,j*22+3,w,14);
+ g.fillStyle='rgba(52,78,94,.55)';
+ for(var j2=0;j2<12;j2++)g.fillRect(0,j2*22+18,w,3);
+ g.fillStyle='#a8643c';
+ for(var i=0;i<12;i++)g.fillRect(i*22,0,8,h);
+ g.fillStyle='rgba(255,230,205,.35)';
+ for(var i2=0;i2<12;i2++)g.fillRect(i2*22+8,0,2,h);});
+var paveTex=patternTex(256,256,18,12,function(g,w,h){ /* plaza stone paving */
+ g.fillStyle='#b8b1a0';g.fillRect(0,0,w,h);
+ for(var i=0;i<4;i++)for(var j=0;j<4;j++){
+  g.fillStyle=(i+j)%2?'#c0b9a8':'#aca48f';g.fillRect(i*64+2,j*64+2,60,60);}
+ g.strokeStyle='rgba(84,80,68,.55)';g.lineWidth=2;
+ for(var k=0;k<=4;k++){g.beginPath();g.moveTo(k*64,0);g.lineTo(k*64,h);g.stroke();
+  g.beginPath();g.moveTo(0,k*64);g.lineTo(w,k*64);g.stroke();}});
+var asphaltTex=patternTex(128,128,10,10,function(g,w,h){
+ g.fillStyle='#3d4248';g.fillRect(0,0,w,h);
+ g.fillStyle='rgba(255,255,255,.08)';
+ for(var i=0;i<260;i++)g.fillRect(Math.random()*w,Math.random()*h,2,2);});
+function signTex(main,sub,bg,fg){
+ var cv=document.createElement('canvas');cv.width=1024;cv.height=192;
+ var g=cv.getContext('2d');g.fillStyle=bg||'#14303e';g.fillRect(0,0,1024,192);
+ g.fillStyle='#e8734a';g.fillRect(0,168,1024,24);
+ g.fillStyle=fg||'#ffffff';g.textAlign='center';
+ g.font='700 74px "PingFang SC","Microsoft YaHei",sans-serif';
+ g.fillText(main,512,sub?88:118);
+ if(sub){g.font='500 40px "PingFang SC","Microsoft YaHei",sans-serif';
+  g.globalAlpha=0.88;g.fillText(sub,512,146);}
+ var t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;
+ t.anisotropy=4;return t;}
+function signPlane(w,h,main,sub,x,y,z,parent,ry,bg,fg){
+ var m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+   new THREE.MeshBasicMaterial({map:signTex(main,sub,bg,fg),side:THREE.DoubleSide}));
+ m.position.set(x,y,z);if(ry)m.rotation.y=ry;(parent||scene).add(m);return m;}
+function nightMat(c,r,m,emissive,f,extra){
+ var mm=mat(c,r,m,extra);mm.emissive=new THREE.Color(emissive);
+ mm.emissiveIntensity=0.12;mm.userData.nightF=f==null?0.8:f;return mm;}
 var punchTex=patternTex(256,256,3,1.4,function(g,w,h){ /* Guangdong Museum punched facade */
  g.fillStyle='#7c4034';g.fillRect(0,0,w,h);
  for(var i=0;i<130;i++){var x=Math.random()*w,y=Math.random()*h,
@@ -311,7 +345,7 @@ var beamList=[];
 function beam(a,b,r){beamList.push({a:a.clone(),b:b.clone(),r:r});}
 var UP=new THREE.Vector3(0,1,0),_d=new THREE.Vector3(),_q=new THREE.Quaternion(),_m=new THREE.Matrix4(),_s=new THREE.Vector3(),_mid=new THREE.Vector3();
 function buildBeams(list,material){
- var geo=new THREE.CylinderGeometry(1,1,1,7);
+ var geo=new THREE.CylinderGeometry(1,1,1,6,1,true);
  var im=new THREE.InstancedMesh(geo,material,list.length);
  list.forEach(function(bm,i){
   _d.subVectors(bm.b,bm.a);var len=_d.length();
@@ -336,8 +370,8 @@ var latticeGroup=new THREE.Group(),glassGroup=new THREE.Group(),
     coreGroup=new THREE.Group(),foundGroup=new THREE.Group(),
     mastGroup=new THREE.Group(),topGroup=new THREE.Group();
 towerGroup.add(latticeGroup,glassGroup,coreGroup,foundGroup,mastGroup,topGroup);
-var steelMat=mat(0xd8dee2,0.38,0.65);
-var ledMat=mat(0xd8dee2,0.38,0.65,{emissive:0x000000});
+var steelMat=mat(0xe6ebee,0.34,0.55);
+var ledMat=mat(0xe6ebee,0.34,0.55,{emissive:0x000000});
 var latticeMesh=null;
 function buildLattice(){
  beamList=[];
@@ -345,10 +379,10 @@ function buildLattice(){
  for(var i=0;i<NC;i++){pts.push([]);
   for(var j=0;j<=NR;j++)pts[i].push(ellipsePoint(i/NC*Math.PI*2,j/NR,twistDeg));}
  for(var i2=0;i2<NC;i2++)for(var j2=0;j2<NR;j2++){
-   var r=1.18-(j2/NR)*0.55;
+   var r=1.34-(j2/NR)*0.62;
    beam(pts[i2][j2],pts[i2][j2+1],r);                       /* 24 inclined columns */
-   beam(pts[i2][j2],pts[(i2+1)%NC][j2],0.46);               /* ring beams */
-   beam(pts[i2][j2],pts[(i2+1)%NC][j2+1],0.34);             /* diagonals */
+   beam(pts[i2][j2],pts[(i2+1)%NC][j2],0.54);               /* ring beams */
+   beam(pts[i2][j2],pts[(i2+1)%NC][j2+1],0.4);              /* diagonals */
  }
  for(var i3=0;i3<NC;i3++)beam(pts[i3][NR],pts[(i3+1)%NC][NR],0.5);
  if(latticeMesh){latticeMesh.forEach(function(m){latticeGroup.remove(m);m.geometry.dispose();});}
@@ -359,6 +393,15 @@ function buildLattice(){
   var bm2=ledMat.clone();bm2.userData.band=band/5;
   var im=buildBeams(sub,bm2);im.userData.part='lattice';
   latticeGroup.add(im);latticeMesh.push(im);}
+ /* cast-steel joint nodes where columns, rings and diagonals meet */
+ var nodeMat=ledMat.clone();nodeMat.userData.band=0.45;
+ var nodes=new THREE.InstancedMesh(new THREE.SphereGeometry(1,6,4),nodeMat,NC*24);
+ var nm=new THREE.Matrix4(),nq=new THREE.Quaternion(),ns=new THREE.Vector3(),ni=0;
+ for(var a=0;a<NC;a++)for(var b=0;b<=NR;b+=2){
+  var nr2=1.02-(b/NR)*0.42;
+  nm.compose(pts[a][b],nq,ns.set(nr2,nr2,nr2));nodes.setMatrixAt(ni++,nm);}
+ nodes.instanceMatrix.needsUpdate=true;nodes.userData.part='lattice';
+ latticeGroup.add(nodes);latticeMesh.push(nodes);
 }
 buildLattice();
 
@@ -370,7 +413,7 @@ for(var fi=0;fi<10;fi++){ /* floor plates tying core to lattice */
  fp.scale.set(16-fi*0.5,1,13-fi*0.4);}
 
 /* glass functional zones inside lattice */
-var glassMat=mat(0xa8cddd,0.18,0.35,{transparent:true,opacity:0.82,emissive:0x0a1a24});glassMat.map=bandTex;
+var glassMat=mat(0xbcd9e8,0.18,0.35,{transparent:true,opacity:0.66,emissive:0x0a1a24});glassMat.map=bandTex;
 var zones=[[2,34,30,22],[84,168,22,16],[352,454,17,13]];
 var zoneMeshes=[];
 zones.forEach(function(z,idx){
@@ -388,6 +431,31 @@ rest.scale.set(17.8,1,13.8);rest.userData.part='restaurant';
 [428,433].forEach(function(h){
  var oh=cyl(1,1,3.4,mat(0xbfe0ee,0.15,0.3,{transparent:true,opacity:0.9,emissive:0x10222e}),3,h,-3,glassGroup,36);
  oh.scale.set(17.6,1,13.6);oh.userData.part='obs';});
+/* vertical mullions around an elliptical glass level */
+function ellipseMullions(cx,cz,rx,rz,y,h,count,parent,material,part){
+ var im=new THREE.InstancedMesh(new THREE.BoxGeometry(0.55,h,0.55),material,count);
+ var m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),sc=new THREE.Vector3(1,1,1);
+ for(var i=0;i<count;i++){var a=i/count*Math.PI*2;
+  e.set(0,-a,0);q.setFromEuler(e);
+  m4.compose(new THREE.Vector3(cx+Math.cos(a)*rx,y,cz+Math.sin(a)*rz),q,sc);
+  im.setMatrixAt(i,m4);}
+ im.instanceMatrix.needsUpdate=true;if(part)im.userData.part=part;
+ (parent||scene).add(im);return im;}
+function ellipseRail(cx,cz,rx,rz,y,parent,material,tubeR){
+ var rail=new THREE.Mesh(new THREE.TorusGeometry(1,tubeR||0.035,5,72),material);
+ rail.rotation.x=Math.PI/2;rail.scale.set(rx,rz,1);rail.position.set(cx,y,cz);
+ (parent||scene).add(rail);return rail;}
+/* rotating restaurant: warm window band, mullions, turntable ring */
+ellipseMullions(3,-3,18.1,14.1,422.8,9,44,glassGroup,mat(0x8a6a4a,0.45,0.4),'restaurant');
+ellipseRail(3,-3,18.4,14.4,418.6,glassGroup,mat(0xe8b07a,0.4,0.3,{emissive:0x3a2008}),0.05);
+ellipseRail(3,-3,18.4,14.4,427,glassGroup,mat(0xd8dee2,0.4,0.5),0.045);
+/* observation halls: mullions + glass-walkway arc on the 433 m level */
+ellipseMullions(3,-3,17.9,13.9,430.5,8.6,44,glassGroup,mat(0x5d7d8e,0.4,0.45),'obs');
+var glassWalk=new THREE.Mesh(new THREE.TorusGeometry(1,0.028,4,64,Math.PI*0.85),
+ nightMat(0xbfe6f7,0.12,0.2,0x2a5a74,0.7,{transparent:true,opacity:0.75}));
+glassWalk.rotation.x=Math.PI/2;glassWalk.rotation.z=0.4;
+glassWalk.scale.set(19.2,15.2,1);glassWalk.position.set(3,431.4,-3);
+glassWalk.userData.part='obs';glassGroup.add(glassWalk);
 /* skywalk spiral 168-334.4 m */
 (function(){
  var pts=[];for(var i=0;i<=90;i++){var t=i/90,h=168+t*(334.4-168);
@@ -395,25 +463,102 @@ rest.scale.set(17.8,1,13.8);rest.userData.part='restaurant';
   p.multiplyScalar(0.82);p.y=h;pts.push(p);}
  var tube=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),120,0.85,6),
    mat(0xe8734a,0.5,0.2));
- tube.userData.part='skywalk';glassGroup.add(tube);})();
+ tube.userData.part='skywalk';glassGroup.add(tube);
+ var railPts=pts.map(function(q){return new THREE.Vector3(q.x*1.04,q.y+1.15,q.z*1.04);});
+ var handrail=new THREE.Mesh(new THREE.TubeGeometry(
+   new THREE.CatmullRomCurve3(railPts),120,0.16,5),mat(0xd8dee2,0.4,0.55));
+ handrail.userData.part='skywalk';glassGroup.add(handrail);
+ for(var pi2=6;pi2<90;pi2+=12){
+  var pp2=pts[pi2];
+  var plat=cyl(3.4,3.4,0.7,mat(0xc9a06a,0.7,0.15),pp2.x,pp2.y-0.6,pp2.z,glassGroup,14);
+  plat.userData.part='skywalk';}})();
 
-/* podium + plaza */
-var podium=cyl(1,1,14,mat(0xd9d2c4,0.8),0,7,6,foundGroup,40);
-podium.scale.set(78,1,56);podium.userData.part='podium';
-var podium2=cyl(1,1,9,mat(0xcabfa8,0.8),0,18,4,foundGroup,40);
-podium2.scale.set(58,1,42);
-var plaza=cyl(1,1,1.2,mat(0xb7b0a0,0.9),0,0.6,26,foundGroup,40);
-plaza.scale.set(120,1,86);
-var podiumGlass=cyl(1,1,6.5,glassMat,0,10.5,5,foundGroup,40);
-podiumGlass.scale.set(59,1,43);
-[104,88,72].forEach(function(r,i){
- var ring=new THREE.Mesh(new THREE.TorusGeometry(1,0.008,5,64),mat(i%2?0x9aa48e:0xcac2ac,0.95));
- ring.rotation.x=Math.PI/2;ring.scale.set(r,r*0.72,1);ring.position.set(0,1.35,26);
- foundGroup.add(ring);});
-for(var st=0;st<4;st++)box(64-st*7,1.1,5,mat(0xc9c2ae,0.9),0,0.6+st*1.05,86-st*4.6,foundGroup);
-/* entrance canopy south */
-box(46,2,20,mat(0x8fa9b5,0.4,0.4),0,13,58,foundGroup);
-[-20,-10,0,10,20].forEach(function(x){cyl(0.7,0.7,13,0x9fb4bc,x,6.5,66,foundGroup,8);});
+/* podium + entrance plaza: dark glass base under a sloped grey roof deck,
+   wide south stair + escalators, west ticket entrance (per site photos) */
+var podium=cyl(1,1,13,mat(0x4a5158,0.75,0.2),0,6.5,5,foundGroup,44);
+podium.scale.set(80,1,58);podium.userData.part='podium';
+var podiumGlassMat=nightMat(0x1d3442,0.16,0.4,0x6a4a22,0.85,{transparent:true,opacity:0.96});
+podiumGlassMat.map=bandTex;
+var podiumGlass=cyl(1,1,8.6,podiumGlassMat,0,5.2,5,foundGroup,44);
+podiumGlass.scale.set(80.8,1,58.8);podiumGlass.userData.part='entrance';
+var roofDeck=cyl(0.84,1,5.2,mat(0x9aa4aa,0.65,0.3),0,15.4,5,foundGroup,44);
+roofDeck.scale.set(85,1,62);roofDeck.userData.part='podium';
+var terrace=cyl(1,1,1.6,mat(0xcac2ac,0.9),0,18.4,4,foundGroup,44);
+terrace.scale.set(63,1,46);terrace.userData.part='podium';
+ellipseRail(0,4,62,45,19.6,foundGroup,mat(0xd8dee2,0.4,0.55),0.03);
+ellipseMullions(0,4,62,45,19.1,1.1,56,foundGroup,mat(0x9fb4bc,0.45,0.5),'podium');
+var plazaMat=mat(0xffffff,0.95);plazaMat.map=paveTex;
+var plaza=cyl(1,1,1.1,plazaMat,0,0.55,34,foundGroup,44);
+plaza.scale.set(132,1,96);plaza.userData.part='entrance';plaza.castShadow=false;
+[112,92,72].forEach(function(r,i){
+ var ring=new THREE.Mesh(new THREE.TorusGeometry(1,0.012,4,72),
+   mat(i%2?0x8a9a7c:0xd8d2be,0.95));
+ ring.rotation.x=Math.PI/2;ring.scale.set(r,r*0.72,1);ring.position.set(0,1.18,34);
+ ring.castShadow=false;foundGroup.add(ring);});
+/* segmented entrance facade along the south-west arc of the podium */
+(function(){
+ var doorMat=nightMat(0x2e5f74,0.14,0.35,0x8a5a28,1.0);
+ var frameMat=mat(0xd8dee2,0.4,0.55);
+ for(var i=0;i<13;i++){
+  var a=(52+i*9.5)*Math.PI/180;
+  var x=Math.cos(a)*80.5,z=5+Math.sin(a)*58.5;
+  var isDoor=(i===4||i===8||i===11);
+  var panel=box(12.6,9.4,1.1,isDoor?doorMat:podiumGlassMat,x,5.4,z,foundGroup);
+  panel.rotation.y=Math.PI/2-a;panel.userData.part='entrance';
+  var head=box(12.6,0.9,1.5,frameMat,x,10.4,z,foundGroup);
+  head.rotation.y=Math.PI/2-a;
+  if(isDoor)for(var d=0;d<4;d++){
+   var off=(d-1.5)*2.9;
+   var dx=x+Math.cos(a)*0.9-Math.sin(a)*off,dz=z+Math.sin(a)*0.9+Math.cos(a)*off;
+   var leaf=box(2.5,7.6,0.35,mat(0x101e28,0.2,0.4,{emissive:0x2a1c0c}),dx,4.4,dz,foundGroup);
+   leaf.rotation.y=Math.PI/2-a;leaf.userData.part='entrance';}}
+ /* canopies over south and west entrances */
+ var canopyMat=mat(0xb9c6cc,0.45,0.4);
+ box(56,1.3,19,canopyMat,0,12.2,68,foundGroup).userData.part='entrance';
+ box(19,1.3,52,canopyMat,-84,12.2,20,foundGroup).userData.part='entrance';
+ [-24,-12,0,12,24].forEach(function(x){cyl(0.55,0.55,12.2,0x9fb4bc,x,6.1,75,foundGroup,8);});
+ [-2,12,26,40].forEach(function(z){cyl(0.55,0.55,12.2,0x9fb4bc,-91,6.1,z,foundGroup,8);});
+ signPlane(44,8.2,'广州塔','CANTON TOWER',0,13.8,68.5,foundGroup,0);
+ signPlane(40,7.5,'西登塔入口','售票大厅 · 游客中心',-84.5,13.6,20,foundGroup,-Math.PI/2);
+ signPlane(26,4.9,'登塔入口','ENTRANCE',34,11.8,60,foundGroup,0.5);
+ /* ticket machines + information desk silhouettes inside the west hall glow */
+ for(var tm=0;tm<5;tm++){
+  var machine=box(1.5,2.6,0.9,mat(0xe8b13a,0.5,0.2),-76,1.9,2+tm*5.2,foundGroup);
+  machine.rotation.y=-Math.PI/2;machine.userData.part='entrance';
+  var screen=box(0.25,1.1,1.05,nightMat(0xbfe6f7,0.15,0.2,0x3a7a9e,1.1),-76.9,2.5,2+tm*5.2,foundGroup);
+  screen.userData.part='entrance';}
+})();
+/* wide south stair, twin escalators and side ramps up to the roof deck */
+(function(){
+ var stepMat=mat(0xc9c2ae,0.9),sideMat=mat(0x8a97a0,0.7,0.3);
+ for(var i=0;i<16;i++){
+  var st=box(44,0.95,2.6,stepMat,0,0.7+i*0.88,102-i*2.35,foundGroup);
+  st.userData.part='entrance';}
+ var slope=Math.atan2(14,38);
+ [-29,29].forEach(function(x){ /* escalators */
+  var bed=box(7.5,1.1,41,mat(0x3c454c,0.6,0.4),x,7.2,84,foundGroup);
+  bed.rotation.x=slope;bed.userData.part='entrance';
+  [-3.9,3.9].forEach(function(off){
+   var bal=box(0.35,2.2,41,nightMat(0x9fc6dd,0.15,0.3,0x1d3a4a,0.4,{transparent:true,opacity:0.55}),
+     x+off,8.4,84,foundGroup);
+   bal.rotation.x=slope;
+   var hand=box(0.5,0.4,41,mat(0x22282e,0.6,0.3),x+off,9.6,84,foundGroup);
+   hand.rotation.x=slope;});
+  for(var t2=0;t2<12;t2++){
+   var tread=box(6.6,0.32,1.7,mat(0x9aa4aa,0.55,0.45),x,1.6+t2*1.12,100-t2*3,foundGroup);
+   tread.userData.part='entrance';}});
+ [-42,42].forEach(function(x){ /* accessible ramps with rails */
+  var ramp=box(9,0.9,42,mat(0xb7b0a0,0.9),x,6.8,84,foundGroup);
+  ramp.rotation.x=slope;ramp.userData.part='entrance';
+  [-4.2,4.2].forEach(function(off){
+   var rail2=box(0.35,0.35,42,mat(0xd8dee2,0.4,0.55),x+off,8.6,84,foundGroup);
+   rail2.rotation.x=slope;});});
+ /* hedge planters flanking the stair */
+ [-52,52].forEach(function(x){
+  box(16,1.6,34,mat(0x9a8f78,0.9),x,1.3,86,foundGroup);
+  var hedge=box(14.5,1.7,32,mat(0x4d7a44,1),x,2.8,86,foundGroup);
+  hedge.castShadow=false;});
+})();
 
 /* foundations: 24 piles dia ~4 m */
 for(var pi=0;pi<24;pi++){
@@ -422,25 +567,63 @@ for(var pi=0;pi<24;pi++){
  pile.userData.part='piles';}
 var raft=cyl(1,1,5,mat(0xa8a198,0.9),0,-3,0,foundGroup,36);raft.scale.set(50,1,38);
 
-/* top deck + ferris wheel (16 cabins) 450-454 m */
-var deck=cyl(1,1,4,mat(0xe8edf0,0.45,0.35),6,452,-4,topGroup,40);
+/* top deck + Bubble Tram: 16 orange-white cabins on an inclined elliptical
+   track around the 450 m outdoor deck (per official-site photos) */
+var deck=cyl(1,1,4,mat(0xe8edf0,0.45,0.35),6,452,-4,topGroup,44);
 deck.scale.set(33,1,25);deck.userData.part='deck';
-var rail=new THREE.Mesh(new THREE.TorusGeometry(1,0.035,6,72),mat(0xd7dee2,0.35,0.65));
-rail.rotation.x=Math.PI/2;rail.scale.set(31.5,23.5,1);rail.position.set(6,455.2,-4);topGroup.add(rail);
-var cabins=[];
-var cabinMat=mat(0xbfe6f7,0.12,0.2,{transparent:true,opacity:0.94,emissive:0x1a4258});
-var cabinTrim=mat(0xe8734a,0.45,0.25,{emissive:0x2a1206});
-for(var ci=0;ci<16;ci++){
- var cab=new THREE.Group();
- var ball=new THREE.Mesh(new THREE.SphereGeometry(3.05,18,14),cabinMat);
- ball.userData.part='ferris';cab.add(ball);
- var trim=new THREE.Mesh(new THREE.TorusGeometry(3.05,0.3,6,24),cabinTrim);
- trim.rotation.x=Math.PI/2;trim.userData.part='ferris';cab.add(trim);
- var capTop=cyl(0.8,1.3,1.1,cabinTrim,0,3.2,0,cab,10);
- capTop.userData.part='ferris';
- topGroup.add(cab);cabins.push(cab);}
+var deckWood=cyl(1,1,0.7,mat(0xc98a4a,0.8,0.05),6,454.2,-4,topGroup,44);
+deckWood.scale.set(27,1,19.5);deckWood.userData.part='deck';
+ellipseRail(6,-4,32,24,455.6,topGroup,mat(0xd7dee2,0.35,0.65),0.04);
+ellipseRail(6,-4,32,24,454.7,topGroup,mat(0xd7dee2,0.35,0.65),0.03);
+ellipseMullions(6,-4,32,24,455.1,1.15,64,topGroup,mat(0x9fb4bc,0.4,0.55),'deck');
+/* inclined track + support columns */
+var track=new THREE.Mesh(new THREE.TorusGeometry(1,0.045,6,80),
+  mat(0x6d7a80,0.45,0.6));
+track.rotation.x=Math.PI/2+0.085;track.scale.set(34.5,26.5,1);
+track.position.set(6,453.4,-4);track.userData.part='ferris';topGroup.add(track);
+var trackBed=new THREE.Mesh(new THREE.TorusGeometry(1,0.09,4,80),
+  mat(0x4a5158,0.6,0.45));
+trackBed.rotation.x=Math.PI/2+0.085;trackBed.scale.set(34.5,26.5,1);
+trackBed.position.set(6,452.7,-4);trackBed.userData.part='ferris';topGroup.add(trackBed);
+for(var sup=0;sup<16;sup++){
+ var sa=sup/16*Math.PI*2;
+ var sx=6+Math.cos(sa)*34.5,sz=-4+Math.sin(sa)*26.5;
+ var sy=453.4-Math.sin(sa)*26.5*Math.tan(0.085);
+ var col=cyl(0.55,0.75,sy-446,mat(0xd8dee2,0.4,0.55),sx,(sy+446)/2,sz,topGroup,8);
+ col.userData.part='ferris';}
+var cabinGlass=nightMat(0x9fd0e4,0.1,0.25,0x7a4a1e,0.55,{transparent:true,opacity:0.82});
+var cabinOrange=mat(0xe8732a,0.42,0.2,{emissive:0x2a1206});
+var cabinWhite=mat(0xf4f2ec,0.5,0.1);
+var cabinGeo=new THREE.SphereGeometry(3.05,14,10);
+var cabinCapGeo=new THREE.SphereGeometry(3.12,14,6,0,Math.PI*2,0,Math.PI*0.42);
+var cabinBaseGeo=new THREE.SphereGeometry(3.12,14,6,0,Math.PI*2,Math.PI*0.62,Math.PI*0.38);
+var cabinParts=[];
+function cabinPart(geo,material,dy,rx,ry){
+ var im=new THREE.InstancedMesh(geo,material,16);
+ im.userData.part='ferris';topGroup.add(im);
+ cabinParts.push({im:im,dy:dy||0,rx:rx||0,ry:ry||0});return im;}
+cabinPart(cabinGeo,cabinGlass,0);
+cabinPart(cabinCapGeo,cabinWhite,0.32);
+cabinPart(cabinBaseGeo,cabinOrange,-0.32);
+cabinPart(new THREE.TorusGeometry(3.08,0.34,6,26),cabinOrange,1.55,Math.PI/2);
+cabinPart(new THREE.TorusGeometry(3.08,0.3,6,26),cabinOrange,-1.6,Math.PI/2);
+cabinPart(new THREE.TorusGeometry(3.07,0.11,5,26),mat(0x8a97a0,0.4,0.55),0,0,0);
+cabinPart(new THREE.TorusGeometry(3.07,0.11,5,26),mat(0x8a97a0,0.4,0.55),0,0,Math.PI/2);
+cabinPart(new THREE.BoxGeometry(2.6,0.9,1.6),mat(0x3c454c,0.55,0.45),-3.5);
+var _cm=new THREE.Matrix4(),_cq=new THREE.Quaternion(),_ce=new THREE.Euler(),
+    _cs=new THREE.Vector3(1,1,1),_cp=new THREE.Vector3();
+function updateCabins(t){
+ for(var i=0;i<16;i++){
+  var a=t*0.052+i/16*Math.PI*2;
+  var x=6+Math.cos(a)*34.5,y=456.6-Math.sin(a)*2.25,z=-4+Math.sin(a)*26.5;
+  cabinParts.forEach(function(part){
+   _ce.set(part.rx,part.ry,0);_cq.setFromEuler(_ce);
+   _cm.compose(_cp.set(x,y+part.dy,z),_cq,_cs);
+   part.im.setMatrixAt(i,_cm);});}
+ cabinParts.forEach(function(part){part.im.instanceMatrix.needsUpdate=true;});}
+updateCabins(0);
 
-/* antenna mast 454-600 m: tapered lattice + sky drop */
+/* antenna mast 454-600 m: tapered lattice, 488 m platform, sky drop */
 (function(){
  beamList=[];
  var levels=12;
@@ -450,21 +633,39 @@ for(var ci=0;ci<16;ci++){
   var a=i/6*Math.PI*2+t*0.9;
   return new THREE.Vector3(6+r*Math.cos(a),h,-4+r*Math.sin(a)*0.8);}
  for(var i=0;i<6;i++)for(var j=0;j<levels;j++){
-  beam(mastPt(i,j),mastPt(i,j+1),0.52-(j/levels)*0.3);
-  beam(mastPt(i,j),mastPt((i+1)%6,j),0.22);
-  beam(mastPt(i,j),mastPt((i+1)%6,j+1),0.18);}
+  beam(mastPt(i,j),mastPt(i,j+1),0.56-(j/levels)*0.32);
+  beam(mastPt(i,j),mastPt((i+1)%6,j),0.24);
+  beam(mastPt(i,j),mastPt((i+1)%6,j+1),0.2);}
  var mastMat=ledMat.clone();mastMat.userData.band=1;var mm=buildBeams(beamList,mastMat);mm.userData.part='mast';mastGroup.add(mm);
- var spine=cyl(0.32,1.65,MAST_H,mat(0xd8dee2,0.4,0.6),6,TOWER_H+MAST_H/2,-4,mastGroup,10);
+ var spine=cyl(0.3,1.6,MAST_H,mat(0xd8dee2,0.4,0.6),6,TOWER_H+MAST_H/2,-4,mastGroup,10);
  spine.userData.part='mast';
- /* 488 m outdoor platform */
- var pf=cyl(6.2,6.2,1.6,mat(0xe8edf0,0.5,0.3),6,488,-4,mastGroup,24);
+ /* maintenance rings + cable ladder up the mast */
+ [500,532,562].forEach(function(h){
+  var ring=cyl(3.6-(h-500)*0.022,3.6-(h-500)*0.022,0.8,mat(0xb9c2c6,0.55,0.4),6,h,-4,mastGroup,18);
+  ring.userData.part='mast';});
+ box(0.5,120,0.5,mat(0x8a97a0,0.5,0.5),8.2,522,-4,mastGroup).userData.part='mast';
+ /* 488 m outdoor platform with railing */
+ var pf=cyl(7.5,7.5,1.6,mat(0xe8edf0,0.5,0.3),6,488,-4,mastGroup,28);
  pf.userData.part='platform488';
- /* sky drop rails 455-485 */
- [-3.6,3.6].forEach(function(off){
-  box(1.1,32,1.1,mat(0xe8734a,0.5,0.3),6+off,470,4.5,mastGroup);});
+ ellipseRail(6,-4,7.2,7.2,490,mastGroup,mat(0xd7dee2,0.35,0.65),0.05);
+ ellipseMullions(6,-4,7.2,7.2,489.4,1.2,28,mastGroup,mat(0x9fb4bc,0.4,0.55),'platform488');
+ /* sky drop: twin rails, top beam, seated + standing cars */
+ [-4.6,-1.6,1.6,4.6].forEach(function(off){
+  box(0.85,32,0.85,mat(0xe8734a,0.5,0.3),6+off,470,4.5,mastGroup).userData.part='skydrop';});
+ box(12.5,1.6,2.2,mat(0x8a97a0,0.5,0.45),6,486.5,4.5,mastGroup).userData.part='skydrop';
+ box(12.5,1.2,2.6,mat(0x6d7a80,0.55,0.4),6,454.6,4.5,mastGroup).userData.part='skydrop';
 })();
-var dropSeat=box(9,2.4,3,mat(0xe8734a,0.5,0.2),6,456,4.5,mastGroup);
-dropSeat.userData.part='skydrop';
+var dropSeat=new THREE.Group();
+[-3.1,3.1].forEach(function(off,idx){
+ var car=new THREE.Group();
+ box(4.6,0.9,3,mat(0xe8734a,0.5,0.2),0,0,0,car);
+ box(4.6,3.4,0.7,mat(0xb5502e,0.55,0.2),0,2,-1.25,car);
+ box(4.2,0.55,0.55,mat(0x22282e,0.6,0.3),0,2.5,0.9,car);
+ if(idx===0)box(4.4,0.7,2.2,mat(0x3c454c,0.6,0.3),0,0.8,0.2,car);
+ car.position.x=off;
+ car.traverse(function(o){o.userData.part='skydrop';});
+ dropSeat.add(car);});
+dropSeat.position.set(6,456,4.5);mastGroup.add(dropSeat);
 var beacons=[];
 [600,540,488].forEach(function(h){
  var b=new THREE.Mesh(new THREE.SphereGeometry(h===600?1.7:1.2,12,10),
@@ -479,7 +680,8 @@ var riverMat=mat(0x6f9db2,0.15,0.55,{emissive:0x06202e});riverMat.map=waterTex;
 var river=box(3400,1.4,330,riverMat,0,-0.6,-225,cityGroup);river.castShadow=false;river.userData.part='river';
 var promenade=box(3400,1,34,mat(0xcac2ac,0.95),0,0.3,-44,cityGroup);promenade.castShadow=false;
 var northProm=box(3400,1,30,mat(0xcac2ac,0.95),0,0.3,-404,cityGroup);northProm.castShadow=false;
-var plazaPave=cyl(1,1,1,mat(0xbfb8a4,0.95),0,0.25,120,cityGroup,40);
+var plazaPaveMat=mat(0xffffff,0.95);plazaPaveMat.map=paveTex;
+var plazaPave=cyl(1,1,1,plazaPaveMat,0,0.25,120,cityGroup,44);
 plazaPave.scale.set(250,1,165);plazaPave.castShadow=false;
 [[-190,190],[190,190],[-230,60],[230,60]].forEach(function(pt){
  var lawn=cyl(1,1,1.1,mat(0x6f9a5f,1),pt[0],0.35,pt[1],cityGroup,24);
@@ -509,7 +711,7 @@ for(var ax=0;ax<9;ax++){box(120,1.3,3,mat(0xd8d2be,0.95),0,0.65,-470-ax*58,cityG
    mat(0x8fc3d8,0.15,0.35,{transparent:true,opacity:0.85,emissive:0x0c2432}));
  cone.position.set(pt[0],7,pt[1]);cone.castShadow=true;cityGroup.add(cone);});
 /* Haixinsha island */
-var island=cyl(1,1,3,mat(0x7ba468,1),0,0.8,-300,cityGroup,36);
+var island=cyl(1,1,3,mat(0x7ba468,1),-24,0.8,-300,cityGroup,40);
 island.scale.set(190,1,62);island.userData.city='haixinsha';
 var stands=cyl(1,1,10,mat(0xd9c9a8,0.85),-40,5,-300,cityGroup,28);
 stands.scale.set(72,1,34);stands.userData.city='haixinsha';
@@ -521,22 +723,47 @@ var canopy=new THREE.Mesh(new THREE.CylinderGeometry(52,52,30,24,1,true,Math.PI*
  mat(0xe9e4d8,0.55,0.2,{side:THREE.DoubleSide}));
 canopy.position.set(28,17,-300);canopy.scale.set(1,1,0.62);canopy.castShadow=true;
 canopy.userData.city='haixinsha';cityGroup.add(canopy);
-/* Haixin Bridge: curved pedestrian arch tower -> island -> north bank */
+/* island paths, lawns and waterfront steps */
+box(300,0.7,16,mat(0xd8d2be,0.95),-24,2.6,-300,cityGroup).castShadow=false;
+box(18,0.7,92,mat(0xd8d2be,0.95),-24,2.6,-300,cityGroup).castShadow=false;
+[[-130,-272],[86,-272],[-130,-330],[86,-330]].forEach(function(pt){
+ var lawn2=cyl(1,1,0.8,mat(0x5d8a52,1),pt[0],2.5,pt[1],cityGroup,20);
+ lawn2.scale.set(44,1,20);lawn2.castShadow=false;});
+for(var hs=0;hs<4;hs++)box(150-hs*16,0.8,5,mat(0xcac2ac,0.95),-24,1.8-hs*0.55,-244+hs*4.4,cityGroup);
+/* Ersha Island: green north landing of Haixin Bridge */
+var ersha=cyl(1,1,3,mat(0x6f9a5f,1),-300,0.8,-372,cityGroup,36);
+ersha.scale.set(230,1,52);ersha.userData.city='haixinbridge';
+box(360,0.7,14,mat(0xd8d2be,0.95),-300,2.6,-372,cityGroup).castShadow=false;
+/* Haixin Bridge: curved pedestrian deck WEST of the tower, south bank ->
+   Haixinsha west tip -> Ersha Island (488 m, inclined arch) */
 (function(){
- var pts=[];for(var i=0;i<=40;i++){var t=i/40;
-  pts.push(new THREE.Vector3(Math.sin(t*Math.PI)*36,6+Math.sin(t*Math.PI)*16,-52-t*330));}
- var deckT=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),60,3.4,8),
+ var pts=[];for(var i=0;i<=44;i++){var t=i/44;
+  pts.push(new THREE.Vector3(-158+Math.sin(t*Math.PI)*34+t*38,
+    7+Math.sin(t*Math.PI)*13,-46-t*330));}
+ var deckT=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),72,4.6,8),
    mat(0xe6e2d8,0.6,0.2));
- deckT.scale.y=0.32;deckT.userData.city='haixinbridge';cityGroup.add(deckT);
- var archPts=[];for(var j=0;j<=40;j++){var t2=j/40;
-  archPts.push(new THREE.Vector3(14+Math.sin(t2*Math.PI)*30,4+Math.sin(t2*Math.PI)*52,-70-t2*290));}
- var arch=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(archPts),60,1.5,8),
+ deckT.scale.y=0.3;deckT.userData.city='haixinbridge';cityGroup.add(deckT);
+ var walk=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(
+   pts.map(function(q){return new THREE.Vector3(q.x,q.y+1.5,q.z);})),72,3.4,8),
+   mat(0xc9a06a,0.85,0.05));
+ walk.scale.y=0.16;walk.userData.city='haixinbridge';cityGroup.add(walk);
+ var archPts=[];for(var j=0;j<=44;j++){var t2=j/44;
+  archPts.push(new THREE.Vector3(-140+Math.sin(t2*Math.PI)*30+t2*34,
+    5+Math.sin(t2*Math.PI)*54,-66-t2*292));}
+ var arch=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(archPts),72,2.4,8),
    mat(0xf0ece2,0.45,0.35));
  arch.userData.city='haixinbridge';cityGroup.add(arch);
  beamList=[];
- for(var k=2;k<38;k+=3){
-  beam(archPts[k],new THREE.Vector3(pts[k].x,pts[k].y,pts[k].z),0.16);}
- cityGroup.add(buildBeams(beamList,mat(0xd8dee2,0.4,0.6)));})();
+ for(var k=2;k<42;k+=2){
+  beam(archPts[k],new THREE.Vector3(pts[k].x,pts[k].y+1,pts[k].z),0.17);}
+ var stays=buildBeams(beamList,mat(0xd8dee2,0.4,0.6));
+ stays.userData.city='haixinbridge';cityGroup.add(stays);
+ /* south landing plaza + sign near metro exit A */
+ var land=cyl(1,1,1.2,plazaPaveMat,-158,0.8,-34,cityGroup,28);
+ land.scale.set(42,1,30);land.userData.city='haixinbridge';
+ signPlane(30,5.6,'海心桥','HAIXIN BRIDGE',-158,7.5,-16,cityGroup,0.25);
+ [-176,-140].forEach(function(x){cyl(0.5,0.5,7.5,0x9fb4bc,x,3.7,-18,cityGroup,8);});
+})();
 
 /* twin towers + cultural buildings (north bank) */
 function towerBlock(x,z,w,d,h,tex,ry){
@@ -545,9 +772,9 @@ function towerBlock(x,z,w,d,h,tex,ry){
 /* West Tower IFC ~441 m: tapered, curved shoulders */
 (function(){
  var m=mat(0xffffff,0.3,0.35);m.map=diagridTex;
- var geo=new THREE.CylinderGeometry(0.62,1,441,4,1);
- var t=new THREE.Mesh(geo,m);t.rotation.y=Math.PI/4;
- t.scale.set(52,1,52);t.position.set(-235,220,-660);t.castShadow=true;
+ var geo=new THREE.CylinderGeometry(0.6,1,441,28,1);
+ var t=new THREE.Mesh(geo,m);
+ t.scale.set(40,1,34);t.position.set(-235,220,-660);t.castShadow=true;
  t.userData.city='west';cityGroup.add(t);
  box(96,26,96,mat(0xb9c2c6,0.7),-235,13,-660,cityGroup);
  var heli=cyl(17,17,2.4,mat(0x4a5158,0.8),-235,442.5,-660,cityGroup,24);
@@ -556,7 +783,7 @@ function towerBlock(x,z,w,d,h,tex,ry){
  crown.userData.city='west';})();
 /* East Tower CTF 530 m: four tapered setback tiers, terracotta fins */
 (function(){
- var m=mat(0xffffff,0.32,0.35);m.map=finTex;
+ var m=mat(0xffffff,0.32,0.35,{flatShading:true});m.map=finTex;
  var tiers=[[0,150,94],[150,285,85],[285,405,76],[405,530,66]];
  tiers.forEach(function(tier,idx){
   var h=tier[1]-tier[0],side=tier[2];
@@ -585,23 +812,39 @@ function towerBlock(x,z,w,d,h,tex,ry){
   b.rotation.z=0.035;b.userData.city='library';}})();
 /* Guangzhou Opera House: twin pebbles (west of axis) */
 (function(){
- [[-150,-478,62,34,44,0x3c4046],[-96,-500,40,24,30,0xd8d5cc]].forEach(function(p){
+ [[-150,-478,62,34,44,0x9aa2a8],[-96,-500,40,24,30,0xf0ece2]].forEach(function(p){
   var om=mat(p[5],0.55,0.25);om.map=facetTex;
   var s=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),om);
   s.scale.set(p[2],p[3],p[4]);s.position.set(p[0],p[3]*0.55,p[1]);
   s.rotation.y=0.5;s.castShadow=true;s.userData.city='opera';cityGroup.add(s);});})();
 /* CBD + south-bank blocks */
 var seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
-for(var bi=0;bi<76;bi++){
- var north=bi<50;
- var x=(rnd()-0.5)*2200,z,h;
- if(north){z=-470-rnd()*620;if(Math.abs(x)<110&&z>-980)continue;
-   h=60+Math.pow(rnd(),2)*240*(Math.abs(x)<420?1.25:0.7);}
- else{z=215+rnd()*330;if(Math.abs(x)<430)continue;h=24+rnd()*72;}
- var w=34+rnd()*44;
- var b=towerBlock(x,z,w,w*(0.7+rnd()*0.6),h,north?officeTex:resTex,(rnd()-0.5)*0.25);
- b.material=mat(0xffffff,0.6,0.15);b.material.map=north?officeTex:resTex;
- b.material.color=new THREE.Color().setHSL(0.55,0.08,0.62+rnd()*0.2);}
+(function(){
+ var defs={north:[],south:[]};
+ for(var bi=0;bi<76;bi++){
+  var north=bi<50;
+  var x=(rnd()-0.5)*2200,z,h;
+  if(north){z=-470-rnd()*620;if(Math.abs(x)<110&&z>-980)continue;
+    h=60+Math.pow(rnd(),2)*240*(Math.abs(x)<420?1.25:0.7);}
+  else{z=400+rnd()*300;if(Math.abs(x)<680)continue;h=16+rnd()*42;}
+  var w=34+rnd()*44;
+  defs[north?'north':'south'].push({x:x,z:z,w:w,d:w*(0.7+rnd()*0.6),h:h,
+   ry:(rnd()-0.5)*0.25,light:0.66+rnd()*0.16});}
+ [['north',officeTex],['south',resTex]].forEach(function(pair){
+  var list=defs[pair[0]];
+  var m=mat(0xffffff,0.6,0.15);m.map=pair[1];
+  var im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),m,list.length);
+  var m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler();
+  list.forEach(function(b,i){
+   e.set(0,b.ry,0);q.setFromEuler(e);
+   m4.compose(new THREE.Vector3(b.x,b.h/2,b.z),q,new THREE.Vector3(b.w,b.h,b.d));
+   im.setMatrixAt(i,m4);
+   im.setColorAt(i,new THREE.Color().setHSL(0.55,0.06,b.light));});
+  im.instanceMatrix.needsUpdate=true;
+  if(im.instanceColor)im.instanceColor.needsUpdate=true;
+  im.receiveShadow=true;cityGroup.add(im);});
+})();
+
 /* bridges: Liede (east, single pylon cable-stayed), Guangzhou Bridge (west) */
 function bridge(x,pylonH,city){
  var deckB=box(26,4,430,mat(0xc9cfd2,0.6,0.3),x,26,-225,cityGroup);
@@ -650,26 +893,123 @@ bridge(560,136,'liede');bridge(-540,0,'gzbridge');
   m4.compose(new THREE.Vector3(x,2*s,z),q,sc.set(s,s,s));trunks.setMatrixAt(i,m4);
   m4.compose(new THREE.Vector3(x,(4+3)*s,z),q,sc.set(s,s*1.15,s));crowns.setMatrixAt(i,m4);}
  cityGroup.add(trunks,crowns);})();
-/* boats + cars */
+/* ---------- Pearl River boats ---------- */
 var boats=[];
-for(var bo=0;bo<4;bo++){
+function makeBoat(docked){
  var g=new THREE.Group();
- box(38,4,9,mat(0xf2f0ea,0.6),0,2,0,g);
- box(26,5,7,mat(0x3a6f8e,0.4,0.2,{emissive:0x0c2432}),0,6,0,g);
- box(18,3.4,6,mat(0xf2f0ea,0.55),-2,10,0,g);
- box(38.4,1.1,9.4,mat(0xffc98a,0.4,0.1,{emissive:0x6a3d10}),0,4.4,0,g);
- var wake=box(52,0.3,13,mat(0xdff2fb,0.2,0,{transparent:true,opacity:0.35}),-42,0.4,0,g);
- wake.castShadow=false;
- g.position.set(-900+bo*480,0,-180-(bo%2)*95);
- g.userData.city='boat';cityGroup.add(g);boats.push(g);}
-var cars=[];
-for(var ca=0;ca<18;ca++){
- var north2=ca%2===0;
- var c=box(7,2.2,3.2,mat(new THREE.Color().setHSL(rnd(),0.45,0.55).getHex(),0.4,0.4),
-   (rnd()-0.5)*2200,1.6,north2?-408-(ca%4)*4:-32-(ca%4)*4,cityGroup);
- c.userData.dir=ca%4<2?1:-1;cars.push(c);}
+ var hull=box(40,4.2,9.5,mat(0xf2f0ea,0.55,0.15),0,2.1,0,g);
+ hull.userData.city='boat';
+ var bow=new THREE.Mesh(new THREE.CylinderGeometry(4.75,4.75,4.2,3,1),
+   mat(0xf2f0ea,0.55,0.15));
+ bow.rotation.y=Math.PI;bow.scale.set(1.5,1,1);bow.position.set(24,2.1,0);
+ bow.castShadow=true;bow.userData.city='boat';g.add(bow);
+ box(40.4,1,9.9,mat(0x2e5f74,0.5,0.25),0,0.7,0,g);
+ var winBand=box(30,3.6,8,mat(0x24485c,0.2,0.35,{emissive:0x0c2432}),-1,6,0,g);
+ winBand.userData.city='boat';
+ var glow=box(30.4,1.15,8.4,nightMat(0xffd9a0,0.4,0.1,0xffb45e,1.5),-1,6.2,0,g);
+ glow.castShadow=false;
+ box(24,3.2,7,mat(0xf2f0ea,0.55,0.1),-3,9.4,0,g);
+ box(20,0.7,7.6,mat(0xe8734a,0.55,0.15),-3,11.3,0,g);
+ box(12,2.2,5.5,nightMat(0x9fd0e4,0.18,0.3,0x8a5a28,0.9),4,9,0,g);
+ cyl(0.22,0.3,7,0x8a97a0,10,13,0,g,6);
+ var lamp=new THREE.Mesh(new THREE.SphereGeometry(0.65,8,6),
+   new THREE.MeshBasicMaterial({color:0xffe2b0}));
+ lamp.position.set(10,16.6,0);lamp.userData.lampF=1.4;g.add(lamp);
+ [-14,-6,2,10].forEach(function(x){
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(0.85,0.28,5,12),
+    mat(0xe8734a,0.6,0.1));
+  ring.position.set(x,4.9,4.95);g.add(ring);});
+ if(!docked){
+  var wakeMat=new THREE.MeshBasicMaterial({color:0xdff2fb,transparent:true,opacity:0.3,depthWrite:false});
+  wakeMat.userData.reflF=0.35;
+  [-1,1].forEach(function(side){
+   var wake=new THREE.Mesh(new THREE.PlaneGeometry(58,3.2),wakeMat);
+   wake.rotation.x=-Math.PI/2;wake.rotation.z=side*0.16;
+   wake.position.set(-48,0.35,side*7);g.add(wake);});
+  var reflMat=new THREE.MeshBasicMaterial({color:0xffc98a,transparent:true,opacity:0,depthWrite:false});
+  reflMat.userData.reflF=0.5;
+  var refl=new THREE.Mesh(new THREE.PlaneGeometry(46,13),reflMat);
+  refl.rotation.x=-Math.PI/2;refl.position.set(0,0.22,0);g.add(refl);}
+ g.traverse(function(o){if(!o.userData.city)o.userData.city='boat';});
+ cityGroup.add(g);boats.push(g);return g;}
+for(var bo=0;bo<4;bo++){
+ var bg=makeBoat(false);
+ bg.position.set(-900+bo*480,0,-168-(bo%2)*105);
+ bg.userData.speed=bo%2?15:-12.5;}
+var dockedBoat=makeBoat(true);
+dockedBoat.position.set(238,0,-104);dockedBoat.rotation.y=0.12;
+dockedBoat.userData.speed=0;
+/* navigation buoys */
+var buoys=[];
+[-620,-260,180,640].forEach(function(x,i){
+ var buoy=new THREE.Group();
+ cyl(1.5,2.1,2.6,mat(i%2?0x3f8f6f:0xc23b2e,0.6,0.2),0,1,0,buoy,10);
+ var bl=new THREE.Mesh(new THREE.SphereGeometry(0.55,8,6),
+   new THREE.MeshBasicMaterial({color:i%2?0x7dffb0:0xff6a5e,transparent:true,opacity:0.9}));
+ bl.position.y=3.4;buoy.add(bl);buoy.userData.light=bl;
+ buoy.position.set(x,0,i%2?-150:-305);cityGroup.add(buoy);buoys.push(buoy);});
+
+/* ---------- vehicles: instanced bodies/cabins/wheels ---------- */
+var vehicleDefs=[];
+function addVehicle(x,y,z,ry,speed,path,color,scale){
+ vehicleDefs.push({x:x,y:y,z:z,ry:ry,speed:speed,path:path,
+  color:color,scale:scale||1,t:Math.random()});}
+var carColors=[0xe8e8e8,0x2e3a44,0x8a97a0,0xc23b2e,0x2e6f8e,0xe8b13a,0x3f8f6f,0xf2f0ea];
+for(var ca=0;ca<16;ca++){ /* Yuejiang / Linjiang avenues */
+ var north2=ca%2===0,dir=ca%4<2?1:-1;
+ addVehicle((rnd()-0.5)*2300,0.65,north2?(-406-(ca%4)*5):(-30-(ca%4)*5),
+  dir>0?0:Math.PI,dir*(24+rnd()*10),'avenue',carColors[ca%8],ca%5===0?1.35:1);}
+for(var cb=0;cb<10;cb++){ /* Liede Bridge traffic, both directions */
+ var bdir=cb%2?1:-1;
+ addVehicle(560+(bdir>0?-6:6),28.6,-420+cb*42,bdir>0?-Math.PI/2:Math.PI/2,
+  bdir*17,'liede',carColors[(cb+3)%8],cb%4===0?1.3:1);}
+for(var cg=0;cg<6;cg++){ /* Guangzhou Bridge traffic */
+ var gdir=cg%2?1:-1;
+ addVehicle(-540+(gdir>0?-5:5),28.6,-400+cg*66,gdir>0?-Math.PI/2:Math.PI/2,
+  gdir*15,'gzbridge',carColors[(cg+5)%8],1);}
+for(var cp=0;cp<14;cp++){ /* parked cars, east parking rows */
+ addVehicle(178+(cp%7)*17,0.65,86+Math.floor(cp/7)*34,Math.PI/2,0,'parked',
+  carColors[(cp+1)%8],1);}
+for(var ct=0;ct<5;ct++){ /* taxis at the drop-off layby */
+ addVehicle(-64+ct*30,0.65,138,0,0,'parked',ct%2?0xe8b13a:0x2e8e6f,1.05);}
+var vehBody=new THREE.InstancedMesh(new THREE.BoxGeometry(7.4,1.7,3.1),
+  mat(0xffffff,0.38,0.35),vehicleDefs.length);
+var vehCabin=new THREE.InstancedMesh(new THREE.BoxGeometry(4.1,1.45,2.8),
+  mat(0x1d3442,0.18,0.4,{emissive:0x0a1a24}),vehicleDefs.length);
+var vehWheel=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.72,0.72,0.5,10),
+  mat(0x1a1e22,0.9),vehicleDefs.length*4);
+vehBody.castShadow=true;
+vehicleDefs.forEach(function(v,i){vehBody.setColorAt(i,new THREE.Color(v.color));});
+if(vehBody.instanceColor)vehBody.instanceColor.needsUpdate=true;
+cityGroup.add(vehBody,vehCabin,vehWheel);
+var _vm=new THREE.Matrix4(),_vq=new THREE.Quaternion(),_ve=new THREE.Euler(),
+    _vs=new THREE.Vector3(),_vp=new THREE.Vector3();
+function updateVehicles(dt){
+ vehicleDefs.forEach(function(v,i){
+  if(v.path==='avenue'){v.x+=v.speed*dt;
+   if(v.x>1450)v.x=-1450;if(v.x<-1450)v.x=1450;}
+  else if(v.path==='liede'||v.path==='gzbridge'){v.z+=v.speed*dt;
+   if(v.z>-16)v.z=-434;if(v.z<-434)v.z=-16;}
+  var bob=v.speed?Math.sin(elapsed*9+i*2.1)*0.03:0;
+  _ve.set(0,v.ry,0);_vq.setFromEuler(_ve);
+  _vs.set(v.scale,v.scale,v.scale);
+  _vm.compose(_vp.set(v.x,v.y+1.05*v.scale+bob,v.z),_vq,_vs);
+  vehBody.setMatrixAt(i,_vm);
+  var cx=v.x-Math.cos(v.ry)*0.3*v.scale,cz=v.z+Math.sin(v.ry)*0.3*v.scale;
+  _vm.compose(_vp.set(cx,v.y+2.35*v.scale+bob,cz),_vq,_vs);
+  vehCabin.setMatrixAt(i,_vm);
+  [[2.45,1.45],[2.45,-1.45],[-2.45,1.45],[-2.45,-1.45]].forEach(function(off,w){
+   var wx=v.x+(Math.cos(v.ry)*off[0]-Math.sin(v.ry)*off[1])*v.scale;
+   var wz=v.z+(-Math.sin(v.ry)*off[0]-Math.cos(v.ry)*off[1])*v.scale;
+   _ve.set(Math.PI/2,0,-v.ry);_vq.setFromEuler(_ve);
+   _vm.compose(_vp.set(wx,v.y+0.72*v.scale,wz),_vq,_vs);
+   vehWheel.setMatrixAt(i*4+w,_vm);});});
+ vehBody.instanceMatrix.needsUpdate=true;
+ vehCabin.instanceMatrix.needsUpdate=true;
+ vehWheel.instanceMatrix.needsUpdate=true;}
 
 /* Haizhu tram along Yuejiang Rd + embankment streetlights */
+var tramGroup=null;
 (function(){
  [-1.6,1.6].forEach(function(off){
   var rail2=box(1500,0.35,0.5,mat(0x9aa4aa,0.4,0.6),480,0.75,-24+off,cityGroup);
@@ -679,16 +1019,19 @@ for(var ca=0;ca<18;ca++){
   box(15,4.6,3.4,mat(0xf0f2ee,0.45,0.25),seg*16-16,3.1,0,tram);
   box(15.2,1.7,3.55,mat(0x2e5f74,0.25,0.3,{emissive:0x0c2432}),seg*16-16,3.9,0,tram);
   box(15.2,0.9,3.55,mat(0x3f8f6f,0.5,0.2),seg*16-16,1.35,0,tram);}
- tram.position.set(360,0.6,-24);tram.userData.city='apm';
+ tram.position.set(360,0.6,-24);tram.userData.city='apm';tramGroup=tram;
  tram.traverse(function(o){o.userData.city='apm';});
  cityGroup.add(tram);
  box(54,1,7,mat(0xd8dee2,0.6,0.3),180,6.4,-24,cityGroup);
+ box(54,0.8,9,mat(0xcac2ac,0.9),180,0.7,-15,cityGroup).castShadow=false;
+ signPlane(34,6.4,'广州塔东','有轨电车 · 海珠线',180,9.6,-19.5,cityGroup,0,'#1d5a44');
  [-24,0,24].forEach(function(off){cyl(0.4,0.4,6.4,0x9fb4bc,180+off,3.2,-24,cityGroup,8);});
  var poleG=new THREE.CylinderGeometry(0.22,0.3,11,6);
  var headG=new THREE.SphereGeometry(0.85,8,6);
  var NP=48,poles=new THREE.InstancedMesh(poleG,mat(0x6d7a80,0.6,0.4),NP),
      heads=new THREE.InstancedMesh(headG,
        new THREE.MeshBasicMaterial({color:0xffe2b0}),NP);
+ heads.material.userData.lampF=1.2;
  var m4=new THREE.Matrix4();
  for(var li=0;li<NP;li++){
   var lx=-1380+li*60,lz=li%2?-392:-56;
@@ -703,9 +1046,164 @@ for(var ca=0;ca<18;ca++){
  box(34,1.6,20,mat(0x2e6f8e,0.5,0.3),0,7.8,0,g);
  box(20,4.6,0.8,mat(0x14303e,0.3,0.3,{emissive:0x0c2432}),0,2.6,8.2,g);
  var sign=box(16,2.6,0.6,mat(0xe8734a,0.5,0.2,{emissive:0x331608}),0,6.2,8.4,g);
+ signPlane(24,4.5,'广州塔站','APM 线 · 3 号线',0,9.8,8.6,g,0,'#14303e');
+ box(18,0.7,7,mat(0x22282e,0.9),0,0.5,11,g).castShadow=false;
  g.position.set(-88,0.8,96);g.rotation.y=0.35;
  g.traverse(function(o){o.userData.city='apm';});
  cityGroup.add(g);})();
+/* ---------- entrance plaza life: furniture, drop-off, parking, pier ---------- */
+var detailGroup=new THREE.Group();cityGroup.add(detailGroup);
+(function(){
+ /* structured tree rows around plaza, promenade and parking */
+ var treePts=[];
+ for(var i=0;i<9;i++){treePts.push([-176+i*44,116]);treePts.push([-176+i*44,-18]);}
+ for(var j=0;j<6;j++){treePts.push([-196,-6+j*34]);treePts.push([196,-6+j*34]);}
+ for(var k=0;k<7;k++)treePts.push([150+k*24,150]);
+ for(var m=0;m<8;m++)treePts.push([-560+m*150,-392]);
+ var NT=treePts.length;
+ var trunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.32,0.48,4.4,6),
+   mat(0x6b5138,1),NT);
+ var crowns=new THREE.InstancedMesh(new THREE.SphereGeometry(3.6,7,5),
+   mat(0x4d7a44,1),NT);
+ var planters=new THREE.InstancedMesh(new THREE.CylinderGeometry(2.5,2.7,0.9,12),
+   mat(0x9a8f78,0.9),NT);
+ var m4=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3();
+ treePts.forEach(function(pt,i){
+  var s2=0.85+((i*37)%10)/22;
+  m4.compose(new THREE.Vector3(pt[0],2.2*s2+0.6,pt[1]),q,sc.set(s2,s2,s2));
+  trunks.setMatrixAt(i,m4);
+  m4.compose(new THREE.Vector3(pt[0],(4.4+3.1)*s2+0.6,pt[1]),q,sc.set(s2,s2*1.12,s2));
+  crowns.setMatrixAt(i,m4);
+  m4.compose(new THREE.Vector3(pt[0],0.95,pt[1]),q,sc.set(1,1,1));
+  planters.setMatrixAt(i,m4);});
+ trunks.castShadow=true;crowns.castShadow=true;
+ detailGroup.add(trunks,crowns,planters);
+ /* benches + lamps + bollards */
+ var benchPts=[];
+ for(var b=0;b<10;b++)benchPts.push([-150+b*33,104,0]);
+ for(var b2=0;b2<8;b2++)benchPts.push([-420+b2*120,-34,Math.PI]);
+ var seats=new THREE.InstancedMesh(new THREE.BoxGeometry(5.4,0.45,1.7),
+   mat(0x8a6a4a,0.85),benchPts.length);
+ var backs=new THREE.InstancedMesh(new THREE.BoxGeometry(5.4,1.5,0.35),
+   mat(0x8a6a4a,0.85),benchPts.length);
+ benchPts.forEach(function(pt,i){
+  var e=new THREE.Euler(0,pt[2],0);q.setFromEuler(e);
+  m4.compose(new THREE.Vector3(pt[0],1.35,pt[1]),q,sc.set(1,1,1));seats.setMatrixAt(i,m4);
+  m4.compose(new THREE.Vector3(pt[0],2.25,pt[1]+(pt[2]?-0.85:0.85)),q,sc.set(1,1,1));
+  backs.setMatrixAt(i,m4);});
+ detailGroup.add(seats,backs);
+ var lampPts=[];
+ for(var l=0;l<11;l++)lampPts.push([-200+l*40,96]);
+ for(var l2=0;l2<9;l2++)lampPts.push([-200+l2*50,-26]);
+ for(var l3=0;l3<6;l3++)lampPts.push([150+l3*28,64]);
+ var poles=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.2,0.3,9.5,6),
+   mat(0x5d6d74,0.55,0.45),lampPts.length);
+ var lampHeadMat=new THREE.MeshBasicMaterial({color:0xffe2b0});
+ lampHeadMat.userData.lampF=1.25;
+ var heads=new THREE.InstancedMesh(new THREE.SphereGeometry(0.72,8,6),
+   lampHeadMat,lampPts.length);
+ lampPts.forEach(function(pt,i){
+  m4.compose(new THREE.Vector3(pt[0],5.3,pt[1]),q.identity(),sc.set(1,1,1));
+  poles.setMatrixAt(i,m4);
+  m4.compose(new THREE.Vector3(pt[0],10.3,pt[1]),q,sc.set(1,1,1));
+  heads.setMatrixAt(i,m4);});
+ detailGroup.add(poles,heads);
+ var bolPts=[];
+ for(var bo2=0;bo2<15;bo2++)bolPts.push([-112+bo2*16,126]);
+ for(var bo3=0;bo3<11;bo3++)bolPts.push([-150+bo3*30,-52]);
+ var bollards=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.42,0.42,1.5,8),
+   mat(0xd8dee2,0.45,0.5),bolPts.length);
+ bolPts.forEach(function(pt,i){
+  m4.compose(new THREE.Vector3(pt[0],1.3,pt[1]),q.identity(),sc.set(1,1,1));
+  bollards.setMatrixAt(i,m4);});
+ detailGroup.add(bollards);
+ /* queue rails + wayfinding totems outside the west ticket entrance */
+ var beltMat=mat(0x2e5f8e,0.7,0.1);
+ for(var qr=0;qr<4;qr++){
+  var qz=4+qr*9;
+  [-108,-96].forEach(function(x){cyl(0.16,0.16,1.7,0xd8dee2,x,1.45,qz,detailGroup,6);});
+  box(12,0.5,0.18,beltMat,-102,2,qz,detailGroup).castShadow=false;}
+ [[-118,58,'广州塔','登塔入口 →'],[118,58,'广州塔财富码头','珠江夜游 →'],
+  [-128,-8,'海心桥','二沙岛方向'],[132,128,'停车场','P · 落客区']].forEach(function(t){
+  box(1.1,7.5,1.1,mat(0x3c454c,0.6,0.35),t[0],4.3,t[1],detailGroup);
+  signPlane(13,2.45,t[2],t[3],t[0],7.6,t[1]+0.65,detailGroup,0);});
+ /* drop-off layby with taxi sign + bus shelter */
+ var laybyMat=mat(0xffffff,0.95);laybyMat.map=asphaltTex;
+ var layby=box(190,0.55,17,laybyMat,0,0.62,140,detailGroup);layby.castShadow=false;
+ for(var dash=0;dash<11;dash++)
+  box(9,0.62,0.8,mat(0xe8e4d8,0.9),-85+dash*17,0.66,132.5,detailGroup).castShadow=false;
+ signPlane(20,3.75,'落客区','出租车 · 网约车',-104,6.4,132,detailGroup,0,'#1d5a44');
+ cyl(0.3,0.3,6.4,0x9fb4bc,-104,3.2,132,detailGroup,6);
+ box(30,0.9,8,mat(0xb9c6cc,0.5,0.35),92,6.6,154,detailGroup);
+ box(30,4.6,0.4,nightMat(0x9fc6dd,0.15,0.3,0x2a4a5e,0.5,{transparent:true,opacity:0.5}),
+   92,3.6,157.5,detailGroup);
+ signPlane(22,4.1,'广州塔站','公交 · 有轨电车',92,8.6,154,detailGroup,0,'#1d5a44');
+ /* east surface parking: bays, barrier, P sign, underground ramp */
+ var parkMat=mat(0xffffff,0.95);parkMat.map=asphaltTex;
+ var park=box(150,0.55,86,parkMat,222,0.6,102,detailGroup);
+ park.castShadow=false;park.userData.city='parking';
+ var bayLines=new THREE.InstancedMesh(new THREE.BoxGeometry(0.55,0.62,15),
+   mat(0xe8e4d8,0.9),16);
+ for(var bl2=0;bl2<16;bl2++){
+  m4.compose(new THREE.Vector3(164+(bl2%8)*17,0.66,86+Math.floor(bl2/8)*34),
+    q.identity(),sc.set(1,1,1));
+  bayLines.setMatrixAt(bl2,m4);}
+ bayLines.castShadow=false;detailGroup.add(bayLines);
+ signPlane(15,15,'P','停车场',150,9,58,detailGroup,0,'#1d5a8e');
+ cyl(0.35,0.35,9,0x9fb4bc,150,4.5,58,detailGroup,6);
+ box(9,1.6,1.6,mat(0xe8e4d8,0.7),158,1.6,62,detailGroup);
+ var barrier=box(13,0.5,0.5,mat(0xe8734a,0.6,0.2),166,3.1,62,detailGroup);
+ barrier.rotation.z=0.32;
+ var ramp=box(34,0.8,15,mat(0x2c3238,0.95),128,0.4,86,detailGroup);
+ ramp.rotation.z=-0.16;ramp.userData.city='parking';
+ signPlane(24,4.5,'地下停车场','入口 ↓',128,7.2,76,detailGroup,0,'#1d5a8e');
+ /* shared-bike row near APM entrance */
+ for(var bk=0;bk<9;bk++){
+  var bx=-126+bk*4.4;
+  box(3.4,0.35,0.35,mat(bk%2?0xe8b13a:0x2e8e6f,0.6,0.25),bx,1.75,112,detailGroup);
+  cyl(0.85,0.85,0.22,0x22282e,bx-1.25,1.15,112,detailGroup,10).rotation.x=Math.PI/2;
+  cyl(0.85,0.85,0.22,0x22282e,bx+1.25,1.15,112,detailGroup,10).rotation.x=Math.PI/2;}
+ /* promenade railings both banks */
+ [-58,-392].forEach(function(z){
+  box(2400,0.35,0.35,mat(0xd8dee2,0.4,0.55),0,2.6,z,detailGroup).castShadow=false;
+  box(2400,0.28,0.28,mat(0xd8dee2,0.4,0.55),0,1.7,z,detailGroup).castShadow=false;});
+ var railPosts=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.16,0.16,2.2,5),
+   mat(0x9fb4bc,0.45,0.5),122);
+ for(var rp=0;rp<122;rp++){
+  m4.compose(new THREE.Vector3(-1200+(rp%61)*40,1.7,rp<61?-58:-392),
+    q.identity(),sc.set(1,1,1));
+  railPosts.setMatrixAt(rp,m4);}
+ detailGroup.add(railPosts);
+ /* Canton Tower Fortune Pier, north-east waterfront */
+ var pier=new THREE.Group();pier.position.set(238,0,-62);detailGroup.add(pier);
+ var pierDeck=box(74,1.6,30,mat(0xcac2ac,0.9),0,1.6,-16,pier);
+ pierDeck.userData.city='pier';
+ for(var pp3=0;pp3<8;pp3++)
+  cyl(0.8,0.9,4.5,0x8a97a0,-32+pp3*9.2,0,-28,pier,8);
+ box(44,7,16,nightMat(0xd9e4e8,0.35,0.3,0x6a4a22,0.8),0,6.2,-8,pier).userData.city='pier';
+ box(48,1.2,20,mat(0x2e6f8e,0.55,0.3),0,10.2,-8,pier);
+ signPlane(36,6.75,'广州塔财富码头','珠江夜游',0,12.6,-8,pier,0);
+ for(var qr2=0;qr2<5;qr2++){
+  cyl(0.16,0.16,1.7,0xd8dee2,-24+qr2*12,3.2,-24,pier,6);
+  if(qr2<4)box(12,0.45,0.18,beltMat,-18+qr2*12,3.7,-24,pier).castShadow=false;}
+ /* bridge lamps: Liede + Guangzhou Bridge */
+ var bridgeLampMat=new THREE.MeshBasicMaterial({color:0xffe2b0});
+ bridgeLampMat.userData.lampF=1.3;
+ var blPts=[];
+ for(var bl3=0;bl3<12;bl3++){blPts.push([548,-420+bl3*36]);blPts.push([572,-420+bl3*36]);}
+ for(var bl4=0;bl4<10;bl4++){blPts.push([-550,-410+bl4*42]);blPts.push([-530,-410+bl4*42]);}
+ var blPoles=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22,0.3,10,5),
+   mat(0x6d7a80,0.55,0.45),blPts.length);
+ var blHeads=new THREE.InstancedMesh(new THREE.SphereGeometry(0.8,8,6),
+   bridgeLampMat,blPts.length);
+ blPts.forEach(function(pt,i){
+  m4.compose(new THREE.Vector3(pt[0],33,pt[1]),q.identity(),sc.set(1,1,1));
+  blPoles.setMatrixAt(i,m4);
+  m4.compose(new THREE.Vector3(pt[0],38.3,pt[1]),q,sc.set(1,1,1));
+  blHeads.setMatrixAt(i,m4);});
+ detailGroup.add(blPoles,blHeads);
+})();
+
 /* people figures 1.7 m */
 var peopleData=[
  {name:'业主方',role:'广州城投 · 委托建设',color:0x2e6f8e,x:-26,z:78,
@@ -742,6 +1240,79 @@ peopleData.forEach(function(p,i){
  var bus=box(11,3.1,2.6,mat(0x3f8f6f,0.5,0.2),-70,2.1,44,scene);
  bus.rotation.y=0.3;})();
 
+/* ---------- pedestrians: instanced walkers on plaza / promenade / bridge ---------- */
+var pedDefs=[];
+function addPed(x1,z1,x2,z2,y,speed,color,phase){
+ pedDefs.push({x1:x1,z1:z1,x2:x2,z2:z2,y:y||1.1,speed:speed,color:color,
+  phase:phase==null?Math.random():phase});}
+for(var pd=0;pd<14;pd++) /* entrance plaza strollers */
+ addPed(-170+pd*24,112,-150+pd*22,58,1.1,0.028+ (pd%4)*0.006,
+  carColors[(pd+2)%8]);
+for(var pd2=0;pd2<10;pd2++) /* south promenade */
+ addPed(-520+pd2*105,-36,520-pd2*96,-36,1.1,0.02+(pd2%3)*0.007,
+  carColors[(pd2+5)%8]);
+for(var pd3=0;pd3<8;pd3++) /* Haixin Bridge walkers, south -> north */
+ addPed(-152+pd3*2,-52,-118+pd3*2,-368,0,0.03+(pd3%3)*0.006,
+  carColors[(pd3+1)%8]);
+for(var pd4=0;pd4<6;pd4++) /* ticket queue, mostly standing */
+ addPed(-104,6+pd4*4.6,-102,6+pd4*4.6,1.1,0.004,carColors[pd4%8],pd4/6);
+for(var pd5=0;pd5<6;pd5++) /* pier + parking */
+ addPed(196+pd5*14,-52,214+pd5*10,-78,1.1,0.024,carColors[(pd5+4)%8]);
+var pedBody=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.24,0.32,1.05,8),
+  mat(0xffffff,0.75),pedDefs.length);
+var pedHead=new THREE.InstancedMesh(new THREE.SphereGeometry(0.19,9,7),
+  mat(0xe8c39a,0.7),pedDefs.length);
+var pedLeg=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.1,0.12,0.55,6),
+  mat(0x3c4147,0.85),pedDefs.length*2);
+pedDefs.forEach(function(v,i){pedBody.setColorAt(i,new THREE.Color(v.color));});
+if(pedBody.instanceColor)pedBody.instanceColor.needsUpdate=true;
+scene.add(pedBody,pedHead,pedLeg);
+function updatePedestrians(){
+ pedDefs.forEach(function(v,i){
+  var t=(elapsed*v.speed+v.phase)%2;
+  var u=t<1?t:2-t;
+  var x=v.x1+(v.x2-v.x1)*u,z=v.z1+(v.z2-v.z1)*u;
+  var y=v.y;
+  if(v.z1===-52&&v.z2===-368) /* bridge deck arc */
+   y=8.6+Math.sin(u*Math.PI)*13;
+  var heading=Math.atan2((v.x2-v.x1)*(t<1?1:-1),(v.z2-v.z1)*(t<1?1:-1));
+  var bob=Math.abs(Math.sin(elapsed*5.2+i*1.7))*0.07;
+  _ve.set(0,heading,0);_vq.setFromEuler(_ve);_vs.set(1,1,1);
+  _vm.compose(_vp.set(x,y+0.85+bob,z),_vq,_vs);pedBody.setMatrixAt(i,_vm);
+  _vm.compose(_vp.set(x,y+1.58+bob,z),_vq,_vs);pedHead.setMatrixAt(i,_vm);
+  var swing=Math.sin(elapsed*5.2+i*1.7)*0.16;
+  [[-0.13,swing],[0.13,-swing]].forEach(function(off,w){
+   _ve.set(off[1],heading,0);_vq.setFromEuler(_ve);
+   _vm.compose(_vp.set(x+Math.cos(heading)*off[0],y+0.28,z-Math.sin(heading)*off[0]),
+     _vq,_vs);
+   pedLeg.setMatrixAt(i*2+w,_vm);});});
+ pedBody.instanceMatrix.needsUpdate=true;
+ pedHead.instanceMatrix.needsUpdate=true;
+ pedLeg.instanceMatrix.needsUpdate=true;}
+
+/* ---------- night sky + river reflections ---------- */
+var starGeo=new THREE.BufferGeometry();
+var starPos=new Float32Array(420*3);
+for(var si=0;si<420;si++){
+ var sa2=Math.random()*Math.PI*2,sr=2400+Math.random()*700,
+     sy2=420+Math.random()*1500;
+ starPos[si*3]=Math.cos(sa2)*sr;starPos[si*3+1]=sy2;starPos[si*3+2]=Math.sin(sa2)*sr;}
+starGeo.setAttribute('position',new THREE.BufferAttribute(starPos,3));
+var starMat=new THREE.PointsMaterial({color:0xdff2fb,size:3.2,transparent:true,
+  opacity:0,depthWrite:false,fog:false});
+scene.add(new THREE.Points(starGeo,starMat));
+var moonBall=new THREE.Mesh(new THREE.SphereGeometry(46,18,14),
+  new THREE.MeshBasicMaterial({color:0xf2ead2,transparent:true,opacity:0,fog:false}));
+moonBall.position.set(-1500,1150,-1900);scene.add(moonBall);
+[[0,-225,150,300,0xffb38f,0.34],[245,-300,90,190,0xffd9a0,0.22],
+ [-235,-300,90,190,0xbfe6f7,0.2],[560,-225,44,330,0xffe2b0,0.26],
+ [-540,-225,40,330,0xffe2b0,0.2],[-128,-225,36,300,0xdff2fb,0.2]].forEach(function(r){
+ var rm=new THREE.MeshBasicMaterial({color:r[4],transparent:true,opacity:0,depthWrite:false});
+ rm.userData.reflF=r[5];
+ var refl=new THREE.Mesh(new THREE.PlaneGeometry(r[2],r[3]),rm);
+ refl.rotation.x=-Math.PI/2;refl.position.set(r[0],0.28,r[1]);
+ cityGroup.add(refl);});
+
 /* wind vortex particles */
 var vortexGeo=new THREE.BufferGeometry();
 var vCount=420,vPos=new Float32Array(vCount*3);
@@ -768,7 +1339,8 @@ var PARTS={
  mast:{n:'天线桅杆',t:'454 m 之上再起 <span class="big">146 m</span> 钢格构桅杆，总高 600 m。桅杆收分细长，顶端航标灯夜间呼吸闪烁。'},
  platform488:{n:'488 m 观景平台',t:'桅杆 <span class="big">488 m</span> 处的户外摄影平台，是游客能到达的最高点。'},
  skydrop:{n:'极速云霄',t:'桅杆 <span class="big">455–485 m</span> 的垂直速降：升到 485 m 后约 30 m 急坠。'},
- podium:{n:'塔基裙房与广场',t:'塔基平台藏着大厅、商业与交通接驳，南侧缓坡广场、北侧亲水台阶把塔与珠江滨江带连起来。'},
+ podium:{n:'塔基裙房与广场',t:'塔基平台藏着大厅、商业与交通接驳，灰色坡屋面平台下是深色玻璃裙房；南侧宽楼梯与扶梯登上平台，广场向北连到珠江滨江带。'},
+ entrance:{n:'入口广场与售票大厅',t:'西登塔入口旁是游客中心与售票大厅，登塔实行分时段实名预约；南侧宽楼梯、扶梯与无障碍坡道通往塔基平台，广场边有落客区、公交与有轨电车站、APM 广州塔站。'},
  piles:{n:'桩基',t:'24 根直径约 <span class="big">4 m</span> 的挖孔桩对应 24 根斜柱，紧邻珠江、受潮汐影响，施工时要治桩底涌水。'},
  river:{n:'珠江',t:'广州塔在珠江南岸海珠区，距江边约 125 m；对岸是海心沙、花城广场与珠江新城，游船在江面往来。'}};
 var CITY={
@@ -778,20 +1350,24 @@ var CITY={
  library:{n:'广州图书馆',t:'2012 年开放，层叠斜置的石材体块像翻开的书页，在博物馆北侧。'},
  opera:{n:'广州大剧院',t:'扎哈·哈迪德设计，2010 年建成，「圆润双砾」一黑一白卧在中轴西侧江边，高约 43 m。'},
  haixinsha:{n:'海心沙',t:'珠江中的沙洲岛，2010 年亚运会开幕式主场，位于花城广场中轴南端江心。'},
- haixinbridge:{n:'海心桥',t:'2021 年开通的曲梁斜拱人行桥，全长约 488 m，从花城广场经海心沙步行直达广州塔。'},
+ haixinbridge:{n:'海心桥',t:'2021 年开通的曲梁斜拱人行桥，全长约 <span class="big">488 m</span>、宽 15 m，在广州塔西侧跨江，南连广州塔与国际媒体港，北接二沙岛钻石公园，步行可达海心沙与花城广场。'},
+ pier:{n:'广州塔财富码头',t:'塔东北侧江边的游船码头，珠江夜游从这里登船，航线往返海心沙、猎德大桥与珠江新城一带。'},
+ parking:{n:'停车与落客区',t:'塔基广场南侧设落客区，东侧有地面停车与地下停车场入口；登塔高峰更推荐地铁 3 号线、APM 线或海珠有轨电车。'},
  liede:{n:'猎德大桥',t:'2009 年通车的独塔双索面自锚式悬索桥，贝壳形桥塔高约 130 多米，在广州塔东侧跨珠江，连接天河与海珠。'},
  gzbridge:{n:'广州大桥',t:'在广州塔西侧跨珠江主、辅航道及二沙岛，连接广州大道南北。'},
- apm:{n:'APM 线广州塔站',t:'APM 线南端终点站就在塔下，站口在塔基广场南侧，往北经海心沙、花城广场到林和西。'},
+ apm:{n:'APM 线广州塔站',t:'APM 线南端终点站就在塔下，与地铁 3 号线换乘；A 出口近阅江西路与海心桥，B 出口离塔底更近，往北经海心沙、花城广场到林和西。'},
  boat:{n:'珠江游船',t:'夜游珠江的游船在塔前江面往来，灯光倒影是广州塔夜景的一部分。'}};
 
 /* labels */
 var labelDefs=[
  ['广州塔 600 m',6,614,-4,1],['东塔 530 m',245,544,-660,1],['西塔 441 m',-235,454,-660,1],
  ['摩天轮 450 m',58,464,-4,1],['腰部 270–300 m',40,288,4,1],
- ['海心桥',26,60,-215,1],['珠江',-330,8,-225,1],
+ ['海心桥',-128,72,-215,1],['珠江',-330,8,-225,1],
  ['花城广场',0,26,-640,0],['广东省博物馆',150,58,-478,0],['广州大剧院',-150,54,-478,0],
  ['海心沙',-40,34,-300,0],['猎德大桥',560,150,-225,0],['广州大桥',-540,44,-225,0],
- ['阅江西路',-260,10,-38,0],['APM 广州塔站',-88,16,96,0]];
+ ['阅江西路',-260,10,-38,0],['APM 广州塔站',-88,16,96,0],
+ ['入口广场',-40,26,86,0],['广州塔财富码头',238,26,-70,0],
+ ['落客区 · 停车场',190,18,120,0]];
 var labelEls=labelDefs.map(function(d){
  var el=document.createElement('div');el.className='lbl';el.textContent=d[0];
  document.getElementById('app').appendChild(el);
@@ -820,9 +1396,20 @@ var explodeT=0,buildT=1,windSpeed=0,nightF=0,clipPlane=new THREE.Plane(new THREE
  g.traverse(function(o){if(o.material){o.material=o.material.clone();
    o.material.clippingPlanes=[clipPlane];}});});
 ledMat=ledMat; /* lattice/mast materials cloned above; fetch live refs below */
-var liveLed=[],liveGlass=[];
+var liveLed=[],liveGlass=[],nightMats=[],lampMats=[],reflMats=[];
+var _seenMat={};
+function collectNight(root){
+ root.traverse(function(o){
+  if(!o.material||_seenMat[o.material.uuid])return;
+  _seenMat[o.material.uuid]=1;
+  if(o.material.userData.nightF!=null)nightMats.push(o.material);
+  if(o.material.userData.lampF!=null)lampMats.push(o.material);
+  if(o.material.userData.reflF!=null)reflMats.push(o.material);});}
 towerGroup.traverse(function(o){if(o.material&&o.material.emissive&&o.isInstancedMesh)liveLed.push(o.material);
- if(o.material&&o.material.transparent&&o.material.opacity===0.82)liveGlass.push(o.material);});
+ if(o.material&&o.material.transparent&&o.material.opacity===0.66)liveGlass.push(o.material);});
+collectNight(towerGroup);collectNight(cityGroup);collectNight(scene);
+cityGroup.traverse(function(o){o.castShadow=false;});
+renderer.shadowMap.needsUpdate=true;
 
 var guideLines=null;
 function applyExplode(){
@@ -854,6 +1441,10 @@ function applyBuild(){
  topGroup.visible=t>0.9;
  peopleMeshes.forEach(function(g,i){
   g.visible=(i===3)?(t>0.05&&t<0.99||t>=0.99):(i===4?t>0.95:true);});
+ var lifeOn=t>0.92;
+ detailGroup.visible=lifeOn;
+ pedBody.visible=pedHead.visible=pedLeg.visible=lifeOn;
+ vehBody.visible=vehCabin.visible=vehWheel.visible=lifeOn;
  var cap=document.getElementById('caption'),bv=document.getElementById('buildV');
  var txt;
  if(t<0.1)txt='2005 · 动工，24 根大直径桩基';
@@ -889,7 +1480,7 @@ function pick(cx,cy){
    o=o.parent;}}}
 
 /* parts chips */
-var partOrder=['lattice','core','glass','skywalk','restaurant','obs','deck','ferris','mast','skydrop','platform488','podium','piles'];
+var partOrder=['lattice','core','glass','skywalk','restaurant','obs','deck','ferris','mast','skydrop','platform488','entrance','podium','piles'];
 var partsEl=document.getElementById('parts');
 partOrder.forEach(function(k){
  var b=document.createElement('button');b.textContent=PARTS[k].n;
@@ -913,11 +1504,11 @@ document.querySelectorAll('#tabs button').forEach(function(b){
 var panelEl=document.getElementById('panel'),panelToggle=document.getElementById('panelToggle');
 function setPanelCollapsed(c){
  panelEl.classList.toggle('collapsed',c);
- panelToggle.textContent=c?'展开 ▴':'收起 ▾';}
+ panelToggle.textContent=c?'拆解菜单 ▴':'收起菜单 ▾';}
 panelToggle.onclick=function(){setPanelCollapsed(!panelEl.classList.contains('collapsed'));};
 document.querySelectorAll('#tabs button').forEach(function(b){
  b.addEventListener('click',function(){setPanelCollapsed(false);});});
-if(window.innerWidth<640)setPanelCollapsed(true);
+setPanelCollapsed(true); /* first screen: whole tower + waist unobstructed */
 document.getElementById('viewsToggle').onclick=function(){
  document.getElementById('views').classList.toggle('open');};
 
@@ -955,18 +1546,22 @@ document.getElementById('playBuild').onclick=function(){
 
 /* views */
 var VIEWS={
- river:{theta:0.14,phi:1.34,dist:1250,tx:0,ty:205,tz:-40},
- foot:{theta:0.42,phi:1.44,dist:360,tx:0,ty:200,tz:0},
- waist:{theta:0.55,phi:1.28,dist:320,tx:0,ty:288,tz:0},
+ river:{theta:0.12,phi:1.36,dist:1320,tx:0,ty:238,tz:-40},
+ entrance:{theta:-0.62,phi:1.42,dist:330,tx:-18,ty:42,tz:52},
+ foot:{theta:0.42,phi:1.44,dist:380,tx:0,ty:200,tz:0},
+ waist:{theta:0.55,phi:1.28,dist:330,tx:0,ty:288,tz:0},
+ deck:{theta:0.72,phi:1.24,dist:250,tx:6,ty:452,tz:-4},
  top:{theta:0.35,phi:0.48,dist:1750,tx:0,ty:40,tz:-300},
- night:{theta:0.22,phi:1.32,dist:1280,tx:0,ty:215,tz:-60}};
+ night:{theta:0.16,phi:1.34,dist:1360,tx:0,ty:240,tz:-60}};
 document.querySelectorAll('#views [data-view]').forEach(function(b){
  b.onclick=function(){
   var v=VIEWS[b.dataset.view];
   if(window.innerWidth<640){
    v=Object.assign({},v);
-   if(b.dataset.view==='river'){v.theta=0.08;v.phi=1.36;v.dist=1350;v.ty=215;}
-   else if(b.dataset.view==='night'){v.theta=0.14;v.phi=1.34;v.dist=1380;v.ty=220;}
+   if(b.dataset.view==='river'){v.theta=0.1;v.phi=1.37;v.dist=1420;v.ty=245;}
+   else if(b.dataset.view==='night'){v.theta=0.14;v.phi=1.35;v.dist=1460;v.ty=248;}
+   else if(b.dataset.view==='entrance'){v.dist=400;}
+   else if(b.dataset.view==='deck'){v.dist=300;}
    else v.dist=v.dist*1.25;}
   flyTo(v.theta,v.phi,v.dist,v.tx,v.ty,v.tz);
   if(b.dataset.view==='night')setHour(20.2);
@@ -1001,7 +1596,7 @@ document.getElementById('revealH').onclick=function(){
   '<span style="display:inline-block;width:75.7%;height:100%;background:#6fa7c4"></span>'+
   '<span style="display:inline-block;width:24.3%;height:100%;background:#e8734a"></span></span> '+
   '塔体 454 m（蓝）+ 桅杆 146 m（橙）≈ 24%';
- flyTo(0.14,1.32,1280,0,250,-40);};
+ flyTo(0.12,1.35,1340,0,255,-40);};
 
 /* people */
 function selectPerson(i,fly){
@@ -1048,7 +1643,7 @@ document.querySelector('#seasons [data-s="80"]').classList.add('on');
 var daySky=new THREE.Color(0x9fc6dd),duskSky=new THREE.Color(0xe8a06a),nightSky=new THREE.Color(0x0a1622);
 var _sky=new THREE.Color();
 function applySun(){
- var lat=23.106*Math.PI/180;
+ var lat=23.109*Math.PI/180;
  var decl=-23.44*Math.cos((dayOfYear+10)/365*2*Math.PI)*Math.PI/180;
  var ha=(hour-12)*15*Math.PI/180;
  var sinAlt=Math.sin(lat)*Math.sin(decl)+Math.cos(lat)*Math.cos(decl)*Math.cos(ha);
@@ -1074,9 +1669,14 @@ function applySun(){
   m.emissive.setHSL(0.08-band*0.22,0.72,0.15*nightF);});
  liveGlass.forEach(function(m){m.emissive.setRGB(0.13*nightF+0.03,0.09*nightF+0.06,0.07*nightF+0.09);});
  riverMat.emissive.setRGB(0.03*nightF+0.01,0.04*nightF+0.05,0.06*nightF+0.08);
+ nightMats.forEach(function(m){m.emissiveIntensity=0.12+m.userData.nightF*nightF;});
+ lampMats.forEach(function(m){
+  var k=0.35+0.65*nightF;m.color.setRGB(k,0.88*k,0.68*k);});
+ reflMats.forEach(function(m){m.opacity=m.userData.reflF*nightF;});
+ starMat.opacity=nightF*0.85;moonBall.material.opacity=nightF*0.95;
  document.getElementById('hourV').textContent=fmtHour(hour);
  document.getElementById('sunInfo').textContent=
-  '广州 23.106°N / 113.324°E · '+fmtHour(hour)+' · 太阳高度角 '+altDeg.toFixed(1)+'°'+
+  '广州 23.109°N / 113.319°E · '+fmtHour(hour)+' · 太阳高度角 '+altDeg.toFixed(1)+'°'+
   (altDeg<=0?' · 已入夜，塔身 LED 与两岸灯光亮起':' · 日影与江面反光随时刻变化');}
 
 /* ---------- output: sketch PNG ---------- */
@@ -1182,7 +1782,7 @@ document.getElementById('recBtn').onclick=function(){
   info.textContent='已保存 '+ext.toUpperCase()+'（'+fmt+'）';
   buildT=1;buildEl.value=100;applyBuild();};
  var saved={theta:cam.theta,phi:cam.phi,dist:cam.dist,tx:cam.tx,ty:cam.ty,tz:cam.tz};
- flyTo(0.14,1.34,1250,0,220,-40);
+ flyTo(0.12,1.36,1320,0,238,-40);
  buildT=0;buildPlaying=false;applyBuild();
  rec.start();
  info.textContent='录制中…（'+(mime&&mime.indexOf('mp4')>=0?'MP4':'WebM')+'）';
@@ -1193,7 +1793,7 @@ document.getElementById('recBtn').onclick=function(){
    cam.theta=saved.theta;cam.phi=saved.phi;cam.dist=saved.dist;
    cam.tx=saved.tx;cam.ty=saved.ty;cam.tz=saved.tz;return;}
   buildT=t;buildEl.value=t*100;applyBuild();
-  cam.theta=0.14+t*0.45;applyCam();
+  cam.theta=0.12+t*0.5;applyCam();
   renderer.render(scene,camera);
   var src=renderer.domElement;
   var sr=src.width/src.height,tr=W/H,sx,sy,sw,sh;
@@ -1214,7 +1814,7 @@ function resize(){
  camera.fov=camera.aspect<0.65?54:(camera.aspect<1?50:48);
  camera.updateProjectionMatrix();}
 window.addEventListener('resize',resize);resize();
-if(window.innerWidth<640){cam.theta=0.08;cam.phi=1.36;cam.dist=1350;cam.ty=215;}
+if(window.innerWidth<640){cam.theta=0.1;cam.phi=1.37;cam.dist=1420;cam.ty=245;}
 applyExplode();applyBuild();applySun();
 var clock=new THREE.Clock(),elapsed=0;
 var lastFrame=0;
@@ -1235,9 +1835,7 @@ function animate(now){
   buildEl.value=buildT*100;applyBuild();}
  if(sunPlaying){hour=(hour+dt*0.55)%24;hourEl.value=hour;applySun();}
  /* ferris cabins */
- cabins.forEach(function(cab,i){
-  var a=elapsed*0.052+i/16*Math.PI*2;
-  cab.position.set(6+Math.cos(a)*31,453.5+Math.sin(a*2)*0.7,-4+Math.sin(a)*23);});
+ updateCabins(elapsed);
  /* sky drop cycle */
  var dropPhase=(elapsed%9)/9;
  var dropY=dropPhase<0.62?456+dropPhase/0.62*27
@@ -1250,15 +1848,22 @@ function animate(now){
   var sc=1+0.35*s*nightF;b.scale.set(sc,sc,sc);});
  /* boats + cars */
  boats.forEach(function(b,i){
-  b.position.x+=dt*(i%2?16:-13);
-  b.rotation.y=i%2?0:Math.PI;
-  if(b.position.x>1500)b.position.x=-1500;
-  if(b.position.x<-1500)b.position.x=1500;
-  b.position.y=Math.sin(elapsed*0.8+i)*0.35;});
- cars.forEach(function(c){
-  c.position.x+=dt*26*c.userData.dir;
-  if(c.position.x>1500)c.position.x=-1500;
-  if(c.position.x<-1500)c.position.x=1500;});
+  if(b.userData.speed){
+   b.position.x+=dt*b.userData.speed;
+   b.rotation.y=b.userData.speed>0?0:Math.PI;
+   if(b.position.x>1500)b.position.x=-1500;
+   if(b.position.x<-1500)b.position.x=1500;}
+  b.position.y=Math.sin(elapsed*0.8+i)*0.32;
+  b.rotation.z=Math.sin(elapsed*0.6+i*1.3)*0.008;});
+ updateVehicles(dt);updatePedestrians();
+ if(tramGroup){
+  tramGroup.position.x=360+Math.sin(elapsed*0.045)*430;
+  tramGroup.rotation.y=Math.cos(elapsed*0.045)>=0?0:Math.PI;}
+ buoys.forEach(function(b,i){
+  b.position.y=Math.sin(elapsed*1.1+i*1.9)*0.3;
+  b.userData.light.material.opacity=
+   (0.25+0.75*nightF)*(0.45+0.55*Math.sin(elapsed*2.2+i*1.6));});
+ waterTex.offset.x=(waterTex.offset.x+dt*0.008)%1;
  /* wind sway (teaching simulation, amplified) */
  var sway=windSpeed>0?Math.sin(elapsed*1.5)*windSpeed*0.00016:0;
  towerGroup.rotation.z=sway;

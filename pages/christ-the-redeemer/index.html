@@ -114,7 +114,7 @@ body.fill #subtitle{bottom:18px}
   <button data-view="front">正面</button><button data-view="side">侧面</button><button data-view="back">背面</button>
  </div>
  <div class="row">
-  <button data-view="top">俯视</button><button data-view="below">山下仰视</button><button data-view="deck">观景台</button>
+  <button data-view="top">俯视</button><button data-view="below">山下仰视</button><button data-view="deck">观景台</button><button data-view="arrival">到达层</button>
  </div>
  <div class="row">
   <button id="btnLabels" class="on">标签</button><button id="btnContext" class="on">配景</button><button id="btnFull">全屏</button>
@@ -242,7 +242,7 @@ body.fill #subtitle{bottom:18px}
       <b>年代</b><span>1922 年奠基，1931 年 10 月 12 日落成</span>
       <b>风格</b><span>装饰艺术（Art Deco），被认为是世界上最大的装饰艺术雕塑</span>
       <b>基座</b><span>内设小教堂，供奉巴西主保圣人阿帕雷西达圣母（Nossa Senhora Aparecida）</span>
-      <b>上山</b><span>1884 年开通的科尔科瓦多齿轨火车穿过蒂茹卡森林登顶</span>
+      <b>上山</b><span>1884 年开通的科尔科瓦多齿轨火车自科斯梅韦柳站出发，3.8 公里穿过蒂茹卡森林登顶；山顶站至观景台有 220 级台阶，并设扶梯与全景电梯</span>
      </div>
     </div>
     <div>
@@ -251,7 +251,8 @@ body.fill #subtitle{bottom:18px}
       <a href="https://www.britannica.com/print/article/1435544" target="_blank" rel="noopener">《大英百科全书》· Christ the Redeemer</a><br>
       <a href="https://WHC.UNESCO.ORG/en/decisions/4813" target="_blank" rel="noopener">UNESCO 世界遗产 · 里约热内卢：山海之间的卡里奥卡景观（2012）</a><br>
       <a href="https://artsandculture.google.com/entity/m03gytw" target="_blank" rel="noopener">Google Arts &amp; Culture · Christ the Redeemer</a><br>
-      <a href="https://artsandculture.google.com/story/_gVRoC5gi9ZV8A" target="_blank" rel="noopener">UNESCO 世界遗产故事 · 里约景观</a>
+      <a href="https://artsandculture.google.com/story/_gVRoC5gi9ZV8A" target="_blank" rel="noopener">UNESCO 世界遗产故事 · 里约景观</a><br>
+      <a href="https://www.riodejaneirotrip.com/guide/tours-experiences/corcovado-train/" target="_blank" rel="noopener">科尔科瓦多齿轨火车 · 线路与车站</a>
      </div>
      <p>2012 年，科尔科瓦多山与基督像所在的整片山海景观被列入世界遗产；2007 年，基督像在公众投票中入选“世界新七大奇迹”。</p>
     </div>
@@ -265,8 +266,8 @@ body.fill #subtitle{bottom:18px}
 /* ===== 基础场景 ===== */
 var stage=document.getElementById('stage');
 var renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.8));
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.84;
 stage.appendChild(renderer.domElement);
 var scene=new THREE.Scene();
@@ -275,7 +276,7 @@ scene.fog=new THREE.Fog(0xa8c9d8,820,2500);
 var camera=new THREE.PerspectiveCamera(46,1,0.5,4000);
 var hemi=new THREE.HemisphereLight(0xcfe8f2,0x4a5d4a,0.75);scene.add(hemi);
 var sun=new THREE.DirectionalLight(0xfff2dd,1.55);sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);
+sun.shadow.mapSize.set(1024,1024);
 sun.shadow.camera.left=-70;sun.shadow.camera.right=70;sun.shadow.camera.top=80;sun.shadow.camera.bottom=-40;sun.shadow.camera.far=900;
 scene.add(sun);scene.add(sun.target);
 var flood=new THREE.SpotLight(0xffe6b8,0,260,0.62,0.55,1.2);flood.position.set(46,4,0);scene.add(flood);scene.add(flood.target);flood.target.position.set(0,26,0);
@@ -283,14 +284,16 @@ var flood2=new THREE.SpotLight(0xd8ecff,0,240,0.7,0.7,1.2);flood2.position.set(-
 
 /* 相机轨道：az=0 自东方正面看，el 仰角 */
 /* 初始机位：西北高空斜侧，雕像完整入画，海湾/糖面包山/湖/海滩在东南背景展开 */
-var cam={target:new THREE.Vector3(20,window.innerWidth<760?-62:-18,10),r:window.innerWidth<760?455:262,az:window.innerWidth<760?-2.85:-3.05,el:window.innerWidth<760?0.54:0.4};
+var cam={target:new THREE.Vector3(window.innerWidth<760?52:30,window.innerWidth<760?-40:-24,window.innerWidth<760?44:20),r:window.innerWidth<760?505:292,az:window.innerWidth<760?-2.78:-3.0,el:window.innerWidth<760?0.6:0.43};
 var camGoal=null;
 function applyCam(){
  var ce=Math.cos(cam.el);
  var x=cam.target.x+cam.r*ce*Math.cos(cam.az),y=cam.target.y+cam.r*Math.sin(cam.el),z=cam.target.z+cam.r*ce*Math.sin(cam.az);
  var hd=Math.hypot(x,z);
- if(y<0){var mr=34+(-y)*1.05;if(hd<mr+14){var s=(mr+14)/Math.max(hd,0.001);x*=s;z*=s;}}
- if(y<1.2&&hd<60)y=1.2;
+ var tmC=Math.max(0,Math.min(1,-y/172));
+ var surfR=25+160*Math.pow(tmC,1.95);
+ if(y<3&&hd<surfR+9&&hd>0.001){var sc2=(surfR+9)/hd;x*=sc2;z*=sc2;hd=surfR+9;}
+ if(y<-170)y=-170;
  camera.position.set(x,y,z);camera.lookAt(cam.target);
 }
 function flyTo(t,r,az,el){camGoal={target:t.clone(),r:r,az:az,el:el,t:0,from:{target:cam.target.clone(),r:cam.r,az:cam.az,el:cam.el}};}
@@ -318,7 +321,7 @@ renderer.domElement.addEventListener('wheel',function(e){e.preventDefault();cam.
 function soapTexture(big){
  var c=document.createElement('canvas');c.width=c.height=256;var g=c.getContext('2d');
  g.fillStyle='#b9c4bb';g.fillRect(0,0,256,256);
- var s=big?64:16;
+ var s=big?64:9;
  for(var y=0;y<256;y+=s)for(var x=0;x<256;x+=s){
   var tones=['#c3cec2','#aebbb0','#bcc8ba','#a7b5a8','#c9d2c6','#b2bfb4'];
   g.fillStyle=tones[(x/s*7+y/s*13)%tones.length];
@@ -329,7 +332,7 @@ function soapTexture(big){
  }
  var t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;return t;
 }
-var soapTex=soapTexture(false);soapTex.repeat.set(6,6);
+var soapTex=soapTexture(false);soapTex.repeat.set(10,10);
 var matSoap=new THREE.MeshStandardMaterial({map:soapTex,color:0xdfe6dc,roughness:0.82,metalness:0.02,side:THREE.DoubleSide});
 var matSoapPlain=new THREE.MeshStandardMaterial({map:soapTex,color:0xe4eae0,roughness:0.85,side:THREE.DoubleSide});
 var matConcrete=new THREE.MeshStandardMaterial({color:0x9aa0a0,roughness:0.95});
@@ -405,6 +408,18 @@ drapeCurve([new THREE.Vector3(0.35,24.0,2.3),new THREE.Vector3(0.15,22.4,2.4),ne
  [-0.3,0,0.3].forEach(function(dx){mesh(new THREE.SphereGeometry(0.17,8,8),matSoap,x+dx,8.22,5.02,robeG).scale.set(1,0.75,1.5);});
  box(1.05,0.14,2.25,matStone,x,8.02,4.0,robeG);
 });
+
+/* 袍面垂褶脊线：正面深褶、背面大块面褶，袖口褶边 */
+for(var fd=-5;fd<=5;fd++){
+ var fx=fd*0.78,fz=2.62-Math.abs(fd)*0.16;
+ drapeCurve([new THREE.Vector3(fx*0.72,29.5,fz-0.25),new THREE.Vector3(fx*0.9,22,fz),new THREE.Vector3(fx*1.12,14,fz+0.35),new THREE.Vector3(fx*1.3,8.6,fz+0.55)],0.09,robeG);
+ drapeCurve([new THREE.Vector3(fx*0.8,30,-(fz-0.3)),new THREE.Vector3(fx,20,-fz),new THREE.Vector3(fx*1.25,9,-(fz+0.4))],0.1,robeG);
+}
+drapeCurve([new THREE.Vector3(-3.4,32.9,1.2),new THREE.Vector3(-1.7,33.6,2.1),new THREE.Vector3(0,33.9,2.3),new THREE.Vector3(1.7,33.6,2.1),new THREE.Vector3(3.4,32.9,1.2)],0.14,robeG); /* 领口 */
+[-1,1].forEach(function(sd){
+ drapeCurve([new THREE.Vector3(sd*3.9,31.5,1.5),new THREE.Vector3(sd*4.5,27,1.35),new THREE.Vector3(sd*4.9,22.5,1.1)],0.12,robeG);
+ drapeCurve([new THREE.Vector3(sd*3.2,30.5,1.9),new THREE.Vector3(sd*3.9,25.5,1.8),new THREE.Vector3(sd*4.3,20.5,1.6)],0.1,robeG);
+});
 regPart('robe','长袍躯干',robeG,new THREE.Vector3(0,0,-1),7,
  '长袍从肩部垂落到脚，竖向褶皱让 30 米的像身不显笨重。装饰艺术的线条把衣纹收成大块面、少细节，站在山下也能读清轮廓。腰带在身前打结，两条带尾垂在袍面上。');
 
@@ -437,6 +452,21 @@ var hair=mesh(new THREE.SphereGeometry(1.34,24,18),matSoap,0,2.3,-0.52,headG);ha
  var ear=mesh(new THREE.SphereGeometry(0.24,10,8),matSoap,s*1.08,1.95,0.05,headG);ear.scale.set(0.45,1,0.7);
 });
 box(0.07,1.1,0.5,matDark,0,3.28,0.55,headG).rotation.x=0.5; /* 中分发缝 */
+
+/* 面部细化：颧骨、眼睑线、发绺与胡须绺 */
+[-0.62,0.62].forEach(function(x){
+ var cheek=mesh(new THREE.SphereGeometry(0.42,12,10),matSoap,x,1.62,0.82,headG);cheek.scale.set(0.8,1.05,0.62);
+ var lid=box(0.44,0.07,0.1,matDark,x*0.68,2.1,1.24,headG);lid.rotation.z=x>0?-0.08:0.08;
+});
+for(var hs=-3;hs<=3;hs++){
+ drapeCurve([new THREE.Vector3(hs*0.3,3.35,0.55-Math.abs(hs)*0.12),new THREE.Vector3(hs*0.42,2.6,0.15),new THREE.Vector3(hs*0.48,1.5,-0.55)],0.045,headG);
+}
+[-1,1].forEach(function(sd){
+ for(var lk=0;lk<3;lk++)
+  drapeCurve([new THREE.Vector3(sd*(0.95+lk*0.16),2.7-lk*0.25,-0.25),new THREE.Vector3(sd*(1.2+lk*0.14),1.4,0.05),new THREE.Vector3(sd*(1.12+lk*0.12),0.05,0.38)],0.07,headG);
+});
+for(var bs=-2;bs<=2;bs++)
+ drapeCurve([new THREE.Vector3(bs*0.24,1.0,1.02),new THREE.Vector3(bs*0.2,0.35,0.92),new THREE.Vector3(bs*0.1,-0.28,0.68)],0.05,headG);
 regPart('head','头部与面部',headG,new THREE.Vector3(0,1,0.15),12,
  '面部由罗马尼亚雕塑家格奥尔基·列昂尼达塑造，头部微低、目光俯向城市。头与双手在巴黎分件制作——头部运抵巴西时是 50 个编号部件，在山顶拼装。');
 
@@ -521,6 +551,17 @@ var doorArch=mesh(new THREE.CylinderGeometry(0.95,0.95,0.24,16,1,false,0,Math.PI
 doorArch.rotation.z=Math.PI/2;
 box(0.16,1.15,0.12,matStone,0,5.35,7.3,chapelG);box(0.72,0.16,0.12,matStone,0,5.5,7.3,chapelG); /* 十字 */
 [-1.55,1.55].forEach(function(x){box(0.34,3.9,0.3,matStone,x,2.1,7.18,chapelG);});
+
+/* 小教堂门廊：拱形凹龛、台阶、暖光窗、铭牌 */
+var chapelGlowMat=new THREE.MeshStandardMaterial({color:0x3a2c1c,emissive:0xffb45e,emissiveIntensity:0.12});
+box(2.7,4.6,0.18,new THREE.MeshStandardMaterial({color:0x2e241a,roughness:0.95}),0,2.3,7.22,chapelG);
+var glowWin=box(0.85,0.85,0.1,chapelGlowMat,0,4.35,7.42,chapelG);
+box(0.08,0.85,0.12,matDark,0,4.35,7.48,chapelG);box(0.85,0.08,0.12,matDark,0,4.35,7.48,chapelG);
+for(var cs=0;cs<3;cs++)box(3.4-cs*0.5,0.22,0.85,matStone,0,0.12+cs*0.2,8.15-cs*0.42,chapelG);
+box(1.5,0.62,0.1,matStone,0,4.85,7.34,chapelG);
+[-2.35,2.35].forEach(function(x){
+ var sw=box(0.55,1.5,0.12,chapelGlowMat,x,3.1,6.72,chapelG);sw.rotation.y=x>0?0.5:-0.5;
+});
 regPart('chapel','基座小教堂',chapelG,new THREE.Vector3(0,0.1,1),10,
  '基座内部是一座小教堂，供奉巴西主保圣人阿帕雷西达圣母。2006 年落成 75 周年之际，这里被祝圣为天主教圣所——雕像脚下不只是观景台，也是一处礼拜空间。');
 
@@ -542,8 +583,34 @@ for(var si=0;si<8;si++){
 }
 /* 台阶（东侧，正面下方） */
 for(var st=0;st<6;st++)box(7,0.34,1.05,matStone,0,-0.2-st*0.34,24.6+st*1.0,deckG);
+
+/* 平台铺装拼缝、长椅、灯柱、望远镜、说明牌 */
+var lampMat=new THREE.MeshStandardMaterial({color:0xfff3d8,emissive:0xffc978,emissiveIntensity:0.05});
+[9.5,14.5,19.5,23].forEach(function(rr){
+ var ring=mesh(new THREE.TorusGeometry(rr,0.07,5,64),new THREE.MeshStandardMaterial({color:0x3f463e,roughness:1}),0,0.06,0,deckG);
+ ring.rotation.x=Math.PI/2;ring.castShadow=false;
+});
+for(var pj=0;pj<16;pj++){
+ var pa=pj/16*Math.PI*2;
+ var joint=box(15,0.05,0.16,new THREE.MeshStandardMaterial({color:0x454d43,roughness:1}),Math.sin(pa)*15.5,0.05,Math.cos(pa)*15.5,deckG);
+ joint.rotation.y=pa+Math.PI/2;joint.castShadow=false;
+}
+for(var bn=0;bn<8;bn++){
+ var ba=bn/8*Math.PI*2+0.39,bx2=Math.sin(ba)*20.6,bz2=Math.cos(ba)*20.6;
+ var bench=box(2.4,0.14,0.62,matStone,bx2,0.5,bz2,deckG);bench.rotation.y=ba+Math.PI/2;
+ [-0.9,0.9].forEach(function(off){box(0.24,0.5,0.55,matStone,bx2+Math.cos(ba)*off,0.25,bz2-Math.sin(ba)*off,deckG);});
+ var lampPost=tube(new THREE.Vector3(Math.sin(ba+0.39)*22.2,0,Math.cos(ba+0.39)*22.2),new THREE.Vector3(Math.sin(ba+0.39)*22.2,3.1,Math.cos(ba+0.39)*22.2),0.06,0.05,matSteel,deckG,6);
+ mesh(new THREE.SphereGeometry(0.21,10,8),lampMat,Math.sin(ba+0.39)*22.2,3.25,Math.cos(ba+0.39)*22.2,deckG).castShadow=false;
+}
+[0.5,1.7,2.9].forEach(function(ta2){
+ var tx2=Math.sin(ta2)*21.6,tz2=Math.cos(ta2)*21.6;
+ tube(new THREE.Vector3(tx2,0,tz2),new THREE.Vector3(tx2,1.25,tz2),0.07,0.07,matSteel,deckG,6);
+ var scope=tube(new THREE.Vector3(tx2-Math.sin(ta2)*0.35,1.3,tz2-Math.cos(ta2)*0.35),new THREE.Vector3(tx2+Math.sin(ta2)*0.55,1.55,tz2+Math.cos(ta2)*0.55),0.13,0.1,matSteel,deckG,8);
+ var plaque=box(1.15,0.75,0.08,matStone,Math.sin(ta2+0.55)*21.8,0.85,Math.cos(ta2+0.55)*21.8,deckG);
+ plaque.rotation.y=ta2+0.55;plaque.rotation.x=-0.35;
+});
 regPart('deck','观景平台',deckG,new THREE.Vector3(0,-1,0),15,
- '八角观景平台环绕基座，栏杆外是整座里约：瓜纳巴拉湾、糖面包山、罗德里戈湖与科帕卡巴纳海滩尽收眼底。游客乘齿轨火车或面包车上山，再走台阶登上平台。');
+ '八角观景平台环绕基座，石材铺装、栏杆、长椅与灯柱齐备。游客乘齿轨火车或官方面包车抵达山顶站，再经 220 级台阶、扶梯与全景电梯登上平台；栏杆外瓜纳巴拉湾、糖面包山、罗德里戈湖与科帕卡巴纳海滩尽收眼底。');
 
 /* 避雷系统 */
 var boltG=new THREE.Group();
@@ -574,7 +641,7 @@ partOrder.forEach(function(id){
  statue.add(line);guides[id]=line;
 });
 var explodeK=0;
-function applyExplode(){
+function applyExplode(){renderer.shadowMap.needsUpdate=true;
  partOrder.forEach(function(id){
   var p=parts[id];
   p.group.position.copy(p.base).addScaledVector(p.dir,p.dist*explodeK);
@@ -673,12 +740,12 @@ function foamLine(pts,y){
 foamLine(bayShore,SEA_Y+2.1);
 foamLine(oceanShore,SEA_Y+1.9);
 /* 糖面包山（东南，守瓜纳巴拉湾口，裸露花岗岩锥峰）与乌尔卡山 */
-var sugar=mesh(mountainGeo(8,62,140,4.1,false),matMount,390,SEA_Y+140,125,context);sugar.castShadow=false;
-var urca=mesh(mountainGeo(15,48,72,2.2,true),matMount,325,SEA_Y+72,82,context);urca.castShadow=false;
+var sugar=mesh(mountainGeo(8,62,140,4.1,false),matMount,438,SEA_Y+140,58,context);sugar.castShadow=false;
+var urca=mesh(mountainGeo(15,48,72,2.2,true),matMount,372,SEA_Y+72,30,context);urca.castShadow=false;
 /* 科帕卡巴纳弧形海滩（正南—东南）：金色沙带贴洋岸弧线 */
 var beachMat=new THREE.MeshStandardMaterial({color:0xe3c078,roughness:1});
 for(var bi=0;bi<30;bi++){
- var bt=bi/29,bx=185+bt*390,bz=352-Math.sin(bt*Math.PI)*14+bt*22;
+ var bt=bi/29,bx=140+bt*430,bz=312-Math.sin(bt*Math.PI)*16+bt*26;
  var seg2=box(32,2.8,27,beachMat,bx,SEA_Y+1.7,bz,context);
  seg2.rotation.y=Math.atan2(22-14*Math.PI*Math.cos(bt*Math.PI),390);seg2.castShadow=false;
 }
@@ -707,19 +774,19 @@ function cityCluster(cx,cz,spreadX,spreadZ,n,hMax){
  }
 }
 /* 城市地面垫：浅灰街区底盘，与雨林绿地分开 */
-[[225,-205,115,135],[265,-25,90,100],[145,128,75,65],[385,300,215,40],[105,-360,140,85]].forEach(function(p){
+[[225,-205,115,135],[265,-25,90,100],[145,128,75,65],[355,272,215,38],[105,-360,140,85]].forEach(function(p){
  var pad=mesh(new THREE.CircleGeometry(1,28),new THREE.MeshStandardMaterial({color:0x77755f,roughness:1}),p[0],SEA_Y+0.7,p[1],context);
  pad.rotation.x=-Math.PI/2;pad.scale.set(p[2],p[3],1);pad.castShadow=false;
 });
 cityCluster(225,-205,92,115,120,40);   /* 市中心/弗拉门戈（东北湾岸） */
 cityCluster(265,-25,70,82,80,34);      /* 博塔福戈（东，湾口内侧） */
 cityCluster(145,128,60,48,44,26);      /* 湖西街区（东南山脚） */
-cityCluster(385,288,200,24,95,36);     /* 科帕卡巴纳沿岸高楼带 */
+cityCluster(355,262,205,22,95,36);     /* 科帕卡巴纳沿岸高楼带 */
 cityCluster(105,-360,120,68,60,30);    /* 北部城区 */
 /* 齿轨铁路：自西南山脚在西坡面之字盘山登顶，浅色路基在深绿雨林中可辨 */
 var railPts=[];
 for(var ri=0;ri<=64;ri++){
- var t=ri/64,ang=2.6+t*1.1+Math.sin(t*9.4)*0.38,y=SEA_Y+3+t*(0-SEA_Y-6);
+ var t=ri/64,ang=-0.7-t*2.44+Math.sin(t*9.4)*0.16,y=SEA_Y+3+t*(0-SEA_Y-9);
  var tm=Math.max(0,Math.min(1,-y/172));
  var r=25+(185-25)*Math.pow(tm,1.95)+9.5;
  railPts.push(new THREE.Vector3(Math.cos(ang)*r,y,Math.sin(ang)*r));
@@ -748,9 +815,19 @@ var railCurve=new THREE.CatmullRomCurve3(railPts);
 var rail=mesh(new THREE.TubeGeometry(railCurve,140,0.5,6),new THREE.MeshStandardMaterial({color:0x3a322a,roughness:0.8}),0,0.95,0,context);
 rail.castShadow=false;
 var train=new THREE.Group();context.add(train);
-box(11,3.6,3.8,new THREE.MeshStandardMaterial({color:0xc23a2c,roughness:0.55}),0,2.2,0,train);
-box(9.3,0.55,3.5,matDark,0,3.7,0,train);
-for(var tw=-3.2;tw<=3.2;tw+=1.6)box(1.1,1.3,3.4,matDark,tw,2.3,0,train);
+var trainLightMat=new THREE.MeshStandardMaterial({color:0xfff6da,emissive:0xffdf9a,emissiveIntensity:0.15});
+[-5.6,5.6].forEach(function(cx3){
+ var carBody=box(10.6,3.5,3.7,new THREE.MeshStandardMaterial({color:0xf0ece2,roughness:0.5}),cx3,2.15,0,train);
+ box(10.65,1.15,3.75,new THREE.MeshStandardMaterial({color:0xc23a2c,roughness:0.5}),cx3,1.05,0,train);
+ box(10.65,0.5,3.75,new THREE.MeshStandardMaterial({color:0xc23a2c,roughness:0.5}),cx3,3.35,0,train);
+ box(9.6,1.25,3.78,matDark,cx3,2.55,0,train);
+ box(8.6,0.4,2.6,new THREE.MeshStandardMaterial({color:0x9fb6bd,roughness:0.35,metalness:0.3}),cx3,4.05,0,train);
+});
+box(0.5,2.6,3.2,matDark,0,2.1,0,train);
+[-1.1,1.1].forEach(function(hz){mesh(new THREE.SphereGeometry(0.3,10,8),trainLightMat,11.05,1.5,hz,train);});
+tube(new THREE.Vector3(3.4,4.25,-1.1),new THREE.Vector3(5.6,5.9,0),0.07,0.07,matSteel,train,5);
+tube(new THREE.Vector3(3.4,4.25,1.1),new THREE.Vector3(5.6,5.9,0),0.07,0.07,matSteel,train,5);
+box(0.24,0.16,2.6,matSteel,5.6,5.95,0,train);
 /* 山坡雨林树冠：深绿团块沿陡坡分布，贴合山体剖面 */
 var treeMats=[0x0f3519,0x17401f,0x0b2a13].map(function(c){
  return new THREE.MeshStandardMaterial({color:c,roughness:1,flatShading:true});});
@@ -762,6 +839,259 @@ for(var ti=0;ti<130;ti++){
  mesh(new THREE.CylinderGeometry(0.24,0.34,1.6,6),trunkMat,tx,ty+0.6,tz,context).castShadow=false;
  var canopy=mesh(new THREE.IcosahedronGeometry(2.7+rnd()*2.2,0),treeMats[ti%3],tx,ty+2.8,tz,context);canopy.scale.y=0.72;canopy.castShadow=false;
 }
+/* ===== 到达序列（首帧后构建，避免阻塞页面打开） ===== */
+var arrivalGroup,liftCabin,escFigures=[];
+function buildArrivalDetail(){
+arrivalGroup=new THREE.Group();context.add(arrivalGroup);
+var concMat=new THREE.MeshStandardMaterial({color:0x8d8d84,roughness:0.95});
+var wallMat=new THREE.MeshStandardMaterial({color:0xd8d2c2,roughness:0.9});
+var roofMat2=new THREE.MeshStandardMaterial({color:0x4d5a52,roughness:0.85});
+var glassMat=new THREE.MeshStandardMaterial({color:0x7fb8a8,roughness:0.18,metalness:0.25,transparent:true,opacity:0.55});
+function visitorAt(x,y,z,ry,armsOut){
+ var g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry||0;
+ var vm=new THREE.MeshStandardMaterial({color:[0xc65a4a,0x4a7dc6,0xe0d6c2,0x57a773,0xd9a441,0x8a5aa0][Math.floor(rnd()*6)],roughness:0.85});
+ mesh(new THREE.CylinderGeometry(0.16,0.23,0.92,8),vm,0,0.76,0,g).castShadow=false;
+ mesh(new THREE.SphereGeometry(0.16,10,8),new THREE.MeshStandardMaterial({color:0xc98d64,roughness:0.7}),0,1.45,0,g).castShadow=false;
+ [-0.11,0.11].forEach(function(lx){mesh(new THREE.CylinderGeometry(0.07,0.08,0.62,6),matDark,lx,0.31,0,g).castShadow=false;});
+ if(armsOut){[-1,1].forEach(function(sd){
+  tube(new THREE.Vector3(sd*0.18,1.12,0),new THREE.Vector3(sd*0.82,1.3,0),0.055,0.045,vm,g,5).castShadow=false;});}
+ arrivalGroup.add(g);return g;
+}
+/* 山顶站（西侧，像后下方）：站台、雨棚、站房 */
+(function(){
+ var st=new THREE.Group();st.position.set(-46,-11.5,0);st.rotation.y=0.12;arrivalGroup.add(st);
+ box(26,1.1,13,concMat,0,0.4,0,st);
+ box(15,5.2,7.5,wallMat,-2,3.6,4.6,st);
+ box(16.4,0.55,9,roofMat2,-2,6.5,4.6,st);
+ for(var wi=0;wi<5;wi++)box(1.9,2.1,0.16,matDark,-8+wi*3,3.7,0.78,st);
+ var canopy=box(24,0.35,5.6,roofMat2,0,5.6,-3.4,st);canopy.rotation.x=0.1;
+ [-10,-5,0,5,10].forEach(function(px){tube(new THREE.Vector3(px,0.9,-5.6),new THREE.Vector3(px,5.5,-5.6),0.09,0.09,matSteel,st,6);});
+ box(24,0.28,0.5,new THREE.MeshStandardMaterial({color:0xe8b34b,roughness:0.8}),0,1.05,-6.2,st);
+ for(var qi=0;qi<7;qi++)visitorAt(-56+qi*2.6,-10.4,3.4+rnd()*2,1.4,false);
+})();
+/* 扶梯双线 + 中央石阶：自山顶站台地升至观景台西缘 */
+escFigures=[];
+[-4.6,4.6].forEach(function(laneZ){
+ var slope=Math.atan2(9.5,17),len=Math.hypot(17,9.5);
+ var bed2=box(len,0.7,2.5,concMat,-31.5,-5.6,laneZ,arrivalGroup);bed2.rotation.z=slope;
+ for(var si3=0;si3<16;si3++){
+  var tt2=si3/15,sx3=-39.5+tt2*16,sy3=-9.6+tt2*8.9;
+  box(1.05,0.22,2.1,matSteel,sx3,sy3,laneZ,arrivalGroup).castShadow=false;
+ }
+ [-1.35,1.35].forEach(function(off){
+  var side=box(len,1.05,0.14,glassMat,-31.5,-4.9,laneZ+off,arrivalGroup);side.rotation.z=slope;side.castShadow=false;
+  var hand2=box(len,0.12,0.2,matDark,-31.5,-4.3,laneZ+off,arrivalGroup);hand2.rotation.z=slope;
+ });
+ for(var fi2=0;fi2<4;fi2++){
+  var ft=0.15+fi2*0.24;
+  var fig=visitorAt(-39.5+ft*16,-9.5+ft*8.9,laneZ,Math.PI/2,false);
+  fig.userData.esc={lane:laneZ,off:ft,dir:laneZ<0?1:-1};escFigures.push(fig);
+ }
+});
+for(var stp=0;stp<18;stp++){
+ var stx=-40+stp*0.95,sty=-10+stp*0.53;
+ box(1.0,0.3,5.6,matStone,stx,sty,0,arrivalGroup);
+}
+[-3,3].forEach(function(rz){
+ tube(new THREE.Vector3(-40.5,-9,rz),new THREE.Vector3(-23.5,0.4,rz),0.06,0.06,matSteel,arrivalGroup,6);
+});
+for(var sv=0;sv<6;sv++)visitorAt(-38.5+sv*2.7,-9.4+sv*1.45,(rnd()-0.5)*3.4,Math.PI/2,false);
+/* 全景电梯：西北侧绿色玻璃井道 + 运行轿厢 */
+(function(){
+ var lift=new THREE.Group();lift.position.set(-25.5,0,-17.5);arrivalGroup.add(lift);
+ box(4.6,17,4.6,glassMat,0,-7.5,0,lift).castShadow=false;
+ [[-2.3,-2.3],[2.3,-2.3],[-2.3,2.3],[2.3,2.3]].forEach(function(c){
+  tube(new THREE.Vector3(c[0],-16,c[1]),new THREE.Vector3(c[0],1.2,c[1]),0.14,0.14,matSteel,lift,6);});
+ box(5.6,0.7,5.6,roofMat2,0,1.5,0,lift);
+ box(7,0.8,6,concMat,0,-16.2,0,lift);
+ liftCabin=box(3.6,3.1,3.6,new THREE.MeshStandardMaterial({color:0xe8e2d2,roughness:0.6,emissive:0xffd9a0,emissiveIntensity:0.08}),0,-6,0,lift);
+ box(3.7,1.1,3.7,matDark,0,0.4,0,liftCabin);
+ var bridge=box(9,0.5,3.2,concMat,4.6,-0.4,2.2,lift);bridge.rotation.y=-0.45;
+ [-1.4,1.4].forEach(function(off){
+  var br=box(9,0.09,0.09,matSteel,4.6,0.55,2.2+off,lift);br.rotation.y=-0.45;});
+})();
+/* 纪念品与餐饮小建筑（南侧台地，绿色遮阳伞露台） */
+(function(){
+ var shop=new THREE.Group();shop.position.set(9,-11.5,36);shop.rotation.y=-0.18;arrivalGroup.add(shop);
+ box(24,1,15,concMat,0,0.4,0,shop);
+ box(19,5.4,9.5,wallMat,0,3.6,1.5,shop);
+ box(20.4,0.6,11,roofMat2,0,6.6,1.5,shop);
+ for(var wi2=0;wi2<6;wi2++)box(2.3,2.5,0.16,matDark,-7.5+wi2*3,3.4,-3.35,shop);
+ var awn=box(19,0.18,3.4,new THREE.MeshStandardMaterial({color:0x2e7d5b,roughness:0.85}),0,5.15,-4.6,shop);awn.rotation.x=0.32;
+ for(var ui=0;ui<6;ui++){
+  var ux=-8.5+ui*3.4;
+  tube(new THREE.Vector3(ux,0.9,-6.2),new THREE.Vector3(ux,3.3,-6.2),0.06,0.06,matSteel,shop,5);
+  var umb=mesh(new THREE.ConeGeometry(1.85,0.75,10),new THREE.MeshStandardMaterial({color:0x2e9d6b,roughness:0.85}),ux,3.55,-6.2,shop);
+  mesh(new THREE.CylinderGeometry(0.55,0.55,0.1,12),wallMat,ux,1.65,-6.2,shop);
+  tube(new THREE.Vector3(ux,0.9,-6.2),new THREE.Vector3(ux,1.6,-6.2),0.06,0.06,matSteel,shop,5);
+ }
+ for(var ci2=0;ci2<8;ci2++)visitorAt(1+ci2*2.3,-10.4,28.5+rnd()*2.5,rnd()*6.28,false);
+})();
+/* 面包车落客环道（西北下方） */
+(function(){
+ var loop=mesh(new THREE.CylinderGeometry(15,15,0.8,26),new THREE.MeshStandardMaterial({color:0x4a4d4c,roughness:1}),-72,-27,-34,arrivalGroup);
+ loop.castShadow=false;
+ for(var vi2=0;vi2<4;vi2++){
+  var va2=vi2/4*Math.PI*2+0.5,vx=-72+Math.cos(va2)*10.5,vz=-34+Math.sin(va2)*10.5;
+  var van=new THREE.Group();van.position.set(vx,-25.9,vz);van.rotation.y=-va2;arrivalGroup.add(van);
+  box(7.5,3.1,3.4,new THREE.MeshStandardMaterial({color:0xf2f0ea,roughness:0.55}),0,1.9,0,van);
+  box(7.55,1.05,3.45,matDark,0,2.5,0,van);
+  [-2.5,2.5].forEach(function(wx){[-1.65,1.65].forEach(function(wz){
+   var wheel=mesh(new THREE.CylinderGeometry(0.62,0.62,0.4,12),matDark,wx,0.62,wz,van);wheel.rotation.x=Math.PI/2;});});
+ }
+})();
+/* 观景台游客：栏杆边眺望、张臂拍照 */
+for(var dv=0;dv<34;dv++){
+ var da=rnd()*Math.PI*2,dr=13.5+rnd()*8.6;
+ visitorAt(Math.cos(da)*dr,0.05,Math.sin(da)*dr,-da+Math.PI/2,dv%5===0);
+}
+/* 齿轨细部：双钢轨、中央齿条、接触网杆与双线 */
+(function(){
+ var railMat2=new THREE.MeshStandardMaterial({color:0x6d6d6d,roughness:0.45,metalness:0.7});
+ [-1.05,1.05].forEach(function(off){
+  var pts=[];
+  for(var i=0;i<=80;i++){
+   var t=i/80,pt=railCurve.getPointAt(t),tg=railCurve.getTangentAt(t);
+   var sx=-tg.z,sz=tg.x,sl=Math.hypot(sx,sz)||1;
+   pts.push(new THREE.Vector3(pt.x+sx/sl*off,pt.y+1.05,pt.z+sz/sl*off));
+  }
+  var r2=mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),120,0.14,5),railMat2,0,0,0,context);
+  r2.castShadow=false;
+ });
+ for(var ti3=0;ti3<=90;ti3++){
+  var t3=ti3/90,p3=railCurve.getPointAt(t3),g3=railCurve.getTangentAt(t3);
+  var tooth=box(0.55,0.5,1.15,railMat2,p3.x,p3.y+0.95,p3.z,context);
+  tooth.rotation.y=Math.atan2(-g3.z,g3.x);tooth.castShadow=false;
+ }
+ var wirePts=[[],[]];
+ for(var pi2=0;pi2<=16;pi2++){
+  var t4=pi2/16,p4=railCurve.getPointAt(t4),g4=railCurve.getTangentAt(t4);
+  var sx4=-g4.z,sz4=g4.x,sl4=Math.hypot(sx4,sz4)||1;sx4/=sl4;sz4/=sl4;
+  tube(new THREE.Vector3(p4.x+sx4*4.4,p4.y,p4.z+sz4*4.4),new THREE.Vector3(p4.x+sx4*4.4,p4.y+8.6,p4.z+sz4*4.4),0.13,0.11,matSteel,context,5).castShadow=false;
+  tube(new THREE.Vector3(p4.x+sx4*4.4,p4.y+8.4,p4.z+sz4*4.4),new THREE.Vector3(p4.x,p4.y+8.4,p4.z),0.07,0.07,matSteel,context,5).castShadow=false;
+  wirePts[0].push(new THREE.Vector3(p4.x+sx4*0.85,p4.y+8.25,p4.z+sz4*0.85));
+  wirePts[1].push(new THREE.Vector3(p4.x-sx4*0.85,p4.y+8.25,p4.z-sz4*0.85));
+ }
+ wirePts.forEach(function(wp){
+  var w=mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(wp),100,0.05,4),matDark,0,0,0,context);
+  w.castShadow=false;
+ });
+ /* 中途站（帕伊内拉斯）与西尔维斯特高架桥 */
+ [0.52].forEach(function(t5){
+  var p5=railCurve.getPointAt(t5),g5=railCurve.getTangentAt(t5);
+  var sx5=-g5.z,sz5=g5.x,sl5=Math.hypot(sx5,sz5)||1;sx5/=sl5;sz5/=sl5;
+  var mid=new THREE.Group();mid.position.set(p5.x+sx5*9,p5.y-0.5,p5.z+sz5*9);
+  mid.rotation.y=Math.atan2(-g5.z,g5.x);context.add(mid);
+  box(20,1,9,concMat,0,0.4,0,mid);
+  box(12,4.6,6.5,wallMat,0,3.1,1,mid);
+  box(13.4,0.5,8,roofMat2,0,5.7,1,mid);
+  for(var wi3=0;wi3<4;wi3++)box(1.8,1.9,0.16,matDark,-4.5+wi3*3,3.2,-2.35,mid);
+ });
+ [0.16,0.2,0.24].forEach(function(t6){
+  var p6=railCurve.getPointAt(t6);
+  [-2.6,2.6].forEach(function(off){
+   tube(new THREE.Vector3(p6.x+off,p6.y-19,p6.z),new THREE.Vector3(p6.x+off,p6.y+0.2,p6.z),0.32,0.32,matSteel,context,6).castShadow=false;
+  });
+  tube(new THREE.Vector3(p6.x-2.6,p6.y-17,p6.z),new THREE.Vector3(p6.x+2.6,p6.y-2,p6.z),0.14,0.14,matSteel,context,5).castShadow=false;
+  tube(new THREE.Vector3(p6.x+2.6,p6.y-17,p6.z),new THREE.Vector3(p6.x-2.6,p6.y-2,p6.z),0.14,0.14,matSteel,context,5).castShadow=false;
+ });
+ /* 科斯梅韦柳下站（东北山脚） */
+ var p0=railCurve.getPointAt(0),g0=railCurve.getTangentAt(0);
+ var low=new THREE.Group();low.position.set(p0.x+13,p0.y-1,p0.z-6);
+ low.rotation.y=Math.atan2(-g0.z,g0.x);context.add(low);
+ box(34,1.2,20,concMat,0,0.5,0,low);
+ box(22,7.5,11,wallMat,0,4.8,3,low);
+ box(24,0.7,13.5,roofMat2,0,9,3,low);
+ for(var wi4=0;wi4<6;wi4++)box(2.4,3,0.18,matDark,-8.5+wi4*3.4,4.6,-2.6,low);
+ box(30,0.4,6,roofMat2,0,7.2,-6.5,low);
+ [-13,-6.5,0,6.5,13].forEach(function(px2){tube(new THREE.Vector3(px2,1,-9),new THREE.Vector3(px2,7,-9),0.12,0.12,matSteel,low,6);});
+ box(10,2.2,0.4,new THREE.MeshStandardMaterial({color:0xc23a2c,roughness:0.7}),0,7.6,-2.7,low);
+})();
+/* 蒂茹卡森林层次：实例化树冠（山坡密林 + 山脚林地 + 露头大树） */
+(function(){
+ var count=640;
+ var canopyGeo=new THREE.IcosahedronGeometry(1,0);
+ var canopyMat=new THREE.MeshStandardMaterial({roughness:1,flatShading:true});
+ var inst=new THREE.InstancedMesh(canopyGeo,canopyMat,count);
+ var dummy=new THREE.Object3D(),colTmp=new THREE.Color();
+ var greens=[0x0d2f16,0x14401f,0x1b5228,0x256b32,0x0a2611];
+ for(var i=0;i<count;i++){
+  var x,y,z,sc3;
+  if(i<430){
+   var ta3=rnd()*Math.PI*2,tm3=0.06+Math.pow(rnd(),0.8)*0.9;
+   var tr3=25+160*Math.pow(tm3,1.95)+2.2;
+   x=Math.cos(ta3)*tr3;z=Math.sin(ta3)*tr3;y=-tm3*172+2.4;sc3=2.6+rnd()*3.4;
+  }else{
+   x=-420+rnd()*620;z=-430+rnd()*780;
+   if(inWater(x,z)||Math.hypot(x,z)<205){x=-260-rnd()*160;z=-200+rnd()*420;}
+   y=SEA_Y+3.2;sc3=4+rnd()*5.5;
+  }
+  dummy.position.set(x,y,z);
+  dummy.scale.set(sc3,sc3*0.68,sc3);
+  dummy.rotation.y=rnd()*6.28;
+  dummy.updateMatrix();
+  inst.setMatrixAt(i,dummy.matrix);
+  inst.setColorAt(i,colTmp.setHex(greens[i%greens.length]));
+ }
+ inst.castShadow=false;inst.receiveShadow=true;context.add(inst);
+ /* 山顶周边露头树与灌木 */
+ for(var ei=0;ei<26;ei++){
+  var ea=rnd()*Math.PI*2,er=30+rnd()*26;
+  var ex=Math.cos(ea)*er,ez=Math.sin(ea)*er;
+  var et=Math.max(0,Math.min(1,(er-25)/160)),ey=-172*Math.pow(et,1/1.95)*0.92-3;
+  tube(new THREE.Vector3(ex,ey,ez),new THREE.Vector3(ex,ey+4.6,ez),0.22,0.3,trunkMat,context,6).castShadow=false;
+  var crown=mesh(new THREE.IcosahedronGeometry(3+rnd()*1.8,0),treeMats[ei%3],ex,ey+6,ez,context);
+  crown.scale.y=0.66;crown.castShadow=false;
+ }
+})();
+/* 海湾与海滩细部：帆船、轮船、沙滩伞、滨海步道 */
+(function(){
+ var sailMat=new THREE.MeshStandardMaterial({color:0xf4f1e8,roughness:0.8,side:THREE.DoubleSide});
+ for(var bi2=0;bi2<26;bi2++){
+  var bx3=385+rnd()*150,bz3=-210+rnd()*230;
+  var boat=new THREE.Group();boat.position.set(bx3,SEA_Y+2.4,bz3);boat.rotation.y=rnd()*6.28;context.add(boat);
+  box(4.6,0.8,1.5,wallMat,0,0.3,0,boat).castShadow=false;
+  var sail=mesh(new THREE.ConeGeometry(1.9,5.6,3),sailMat,0.2,3.4,0,boat);
+  sail.scale.set(1,1,0.16);sail.castShadow=false;
+ }
+ [[560,-120,0.4],[640,470,-0.3]].forEach(function(sh){
+  var ship=new THREE.Group();ship.position.set(sh[0],SEA_Y+3,sh[1]);ship.rotation.y=sh[2];context.add(ship);
+  box(42,5,9,new THREE.MeshStandardMaterial({color:0x37424a,roughness:0.8}),0,1.5,0,ship).castShadow=false;
+  box(11,7,8,wallMat,-11,6.5,0,ship).castShadow=false;
+  box(16,3.4,7.6,new THREE.MeshStandardMaterial({color:0xb0563a,roughness:0.85}),7,5.6,0,ship).castShadow=false;
+ });
+ var umbInst=new THREE.InstancedMesh(new THREE.ConeGeometry(1.7,0.8,8),
+  new THREE.MeshStandardMaterial({roughness:0.9}),90);
+ var d2=new THREE.Object3D(),c2=new THREE.Color();
+ var umbCols=[0xe8e2d2,0xc65a4a,0x4a7dc6,0xe8b34b,0x57a773];
+ for(var ui2=0;ui2<90;ui2++){
+  var ut=rnd(),ux2=155+ut*400,uz2=306-Math.sin(ut*Math.PI)*15+ut*24+(rnd()-0.5)*13;
+  d2.position.set(ux2,SEA_Y+4.6,uz2);d2.rotation.y=rnd()*6.28;d2.updateMatrix();
+  umbInst.setMatrixAt(ui2,d2.matrix);
+  umbInst.setColorAt(ui2,c2.setHex(umbCols[ui2%umbCols.length]));
+ }
+ umbInst.castShadow=false;context.add(umbInst);
+ for(var pi3=0;pi3<26;pi3++){
+  var pt2=pi3/25,px3=145+pt2*420,pz3=288-Math.sin(pt2*Math.PI)*14+pt2*24;
+  var prom=box(19,1.1,6.5,new THREE.MeshStandardMaterial({color:pi3%2?0xd9d2c0:0x3d3d3d,roughness:1}),px3,SEA_Y+2.2,pz3,context);
+  prom.rotation.y=Math.atan2(24-14*Math.PI*Math.cos(pt2*Math.PI),420);prom.castShadow=false;
+ }
+ /* 糖面包山缆车：乌尔卡—峰顶两段索道 */
+ var cableMat=new THREE.LineBasicMaterial({color:0x2c3436,transparent:true,opacity:0.75});
+ [[372,SEA_Y+72,30,438,SEA_Y+138,58],[318,SEA_Y+8,8,372,SEA_Y+70,30]].forEach(function(seg3){
+  var a3=new THREE.Vector3(seg3[0],seg3[1],seg3[2]),b3=new THREE.Vector3(seg3[3],seg3[4],seg3[5]);
+  var mid3=a3.clone().lerp(b3,0.5);mid3.y-=7;
+  var curve3=new THREE.QuadraticBezierCurve3(a3,mid3,b3);
+  var line3=new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve3.getPoints(24)),cableMat);
+  context.add(line3);
+  var cab3=box(4.2,3.6,4.2,new THREE.MeshStandardMaterial({color:0xd84a3a,roughness:0.6}),
+   mid3.x,mid3.y-3.4,mid3.z,context);
+  cab3.castShadow=false;
+ });
+})();
+
+}
+setTimeout(buildArrivalDetail,60);
 /* 星空 */
 var starGeo=new THREE.BufferGeometry();var starPos=[];
 for(var si2=0;si2<700;si2++){
@@ -812,11 +1142,13 @@ var labelDefs=[
  {text:'观景平台',pos:new THREE.Vector3(20,2,14),mob:false},
  {text:'科尔科瓦多山 · 蒂茹卡森林',pos:new THREE.Vector3(-58,-72,-30)},
  {text:'齿轨火车',pos:new THREE.Vector3(120,-95,60),dyn:'train'},
- {text:'糖面包山',pos:new THREE.Vector3(390,-26,125)},
+ {text:'糖面包山',pos:new THREE.Vector3(438,-26,58)},
  {text:'瓜纳巴拉湾',pos:new THREE.Vector3(435,-166,-165)},
  {text:'罗德里戈湖',pos:new THREE.Vector3(165,-164,185)},
- {text:'科帕卡巴纳海滩',pos:new THREE.Vector3(300,-164,350),mob:false},
- {text:'里约城区',pos:new THREE.Vector3(225,-124,-205),mob:false}
+ {text:'科帕卡巴纳海滩',pos:new THREE.Vector3(320,-162,306)},
+ {text:'里约城区',pos:new THREE.Vector3(225,-124,-205),mob:false},
+ {text:'山顶站 · 扶梯与全景电梯',pos:new THREE.Vector3(-40,-1,0),mob:false},
+ {text:'科斯梅韦柳站',pos:new THREE.Vector3(150,-158,-128),mob:false}
 ];
 var labelsEl=document.getElementById('labels'),labelsOn=true;
 labelDefs.forEach(function(l){
@@ -921,7 +1253,8 @@ var views={
  back:{t:[0,20,0],r:112,az:Math.PI,el:0.14},
  top:{t:[0,8,0],r:150,az:0.6,el:1.25},
  below:{t:[0,16,0],r:430,az:0.5,el:-0.24},
- deck:{t:[6,12,0],r:44,az:0.35,el:0.02}
+ deck:{t:[6,12,0],r:48,az:0.35,el:0.04},
+ arrival:{t:[-16,2,0],r:104,az:2.72,el:0.2}
 };
 document.querySelectorAll('[data-view]').forEach(function(b){
  b.addEventListener('click',function(){
@@ -979,7 +1312,7 @@ function applySun(){
  var s=solarCalc(seasons[curSeason].doy,curTime);
  var altR=s.alt*Math.PI/180,azR=s.az*Math.PI/180;
  var dir=new THREE.Vector3(Math.cos(altR)*Math.sin(azR),Math.sin(altR),-Math.cos(altR)*Math.cos(azR));
- sun.position.copy(dir).multiplyScalar(420);
+ sun.position.copy(dir).multiplyScalar(420);renderer.shadowMap.needsUpdate=true;
  var dayK=Math.max(0,Math.min(1,(s.alt+2)/14));
  var duskK=Math.max(0,1-Math.abs(s.alt-1)/9);
  sun.intensity=1.3*Math.max(0,Math.min(1,(s.alt+1)/10));
@@ -991,6 +1324,9 @@ function applySun(){
  var nightK=Math.max(0,Math.min(1,(-s.alt-1)/8));
  flood.intensity=nightK*1.9;flood2.intensity=nightK*0.8;
  starMat.opacity=nightK*0.9;winMat.emissiveIntensity=nightK*1.5;
+ if(typeof lampMat!=='undefined')lampMat.emissiveIntensity=0.05+nightK*2.2;
+ if(typeof chapelGlowMat!=='undefined')chapelGlowMat.emissiveIntensity=0.12+nightK*1.6;
+ if(typeof trainLightMat!=='undefined')trainLightMat.emissiveIntensity=0.15+nightK*2.4;
  var azName=['北','东北','东','东南','南','西南','西','西北'][Math.round(((s.az%360)+360)%360/45)%8];
  var noon=solarCalc(seasons[curSeason].doy,12);
  document.getElementById('solarRead').innerHTML=
@@ -1026,7 +1362,7 @@ var buildStages=[
 ];
 var buildK=1,buildPlaying=false,buildCb=null;
 var subtitleEl=document.getElementById('subtitle');
-function applyBuild(k){
+function applyBuild(k){renderer.shadowMap.needsUpdate=true;
  buildK=k;
  var st=buildStages[buildStages.length-1];
  for(var i=0;i<buildStages.length;i++)if(k<buildStages[i].until){st=buildStages[i];break;}
@@ -1061,6 +1397,7 @@ function applyBuild(k){
  });
  deckG.visible=true;boltG.visible=k>0.9;
  peopleGroup.visible=k>0.92;
+ if(typeof arrivalGroup!=='undefined')arrivalGroup.visible=k>0.92;
 }
 var buildSlider=document.getElementById('buildSlider');
 buildSlider.addEventListener('input',function(){buildPlaying=false;document.getElementById('buildPlay').textContent='▶ 播放建造';applyBuild(buildSlider.value/100);});
@@ -1423,6 +1760,11 @@ function animate(now){
  var tp=railCurve.getPointAt(trainT),tt=railCurve.getTangentAt(trainT);
  train.position.copy(tp);train.position.y+=1.8;
  train.rotation.y=Math.atan2(-tt.z,tt.x);
+ if(typeof liftCabin!=='undefined')liftCabin.position.y=-7.5+Math.sin(now*0.00035)*5.2;
+ if(typeof escFigures!=='undefined')escFigures.forEach(function(f){
+  var e=f.userData.esc;e.off=(e.off+dt*0.028*e.dir+1)%1;
+  f.position.x=-39.5+e.off*16;f.position.y=-9.5+e.off*8.9;f.position.z=e.lane;
+ });
  applyCam();
  renderer.render(scene,camera);
  updateLabels();
