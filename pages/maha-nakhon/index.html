@@ -34,6 +34,19 @@ input[type=range]{flex:1;min-width:130px;height:36px;accent-color:#f2a541}
 .task{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;margin:8px 0}
 .task h3{margin:0 0 4px;font-size:15px}.fb{color:#ffd166;font-weight:600}
 a{color:#8fd0ff}.small{font-size:12px;color:#a9bccd}
+#pOut{max-height:min(64vh,620px)}
+#pOut h3{margin:14px 0 4px;font-size:15px}
+#pOut h3:first-of-type{margin-top:10px}
+#pOut p{margin:4px 0}
+#pOut .chips button.on{background:#eef2f5;color:#17202a;border-color:#eef2f5}
+#pOut .chips button:disabled{opacity:.45;cursor:default}
+.primary{display:block;width:100%;min-height:46px;margin:10px 0 4px;border:0;border-radius:12px;background:#dd7a3f;color:#fff;font-size:15px;font-weight:700}
+.primary:disabled{opacity:.55;cursor:default}
+.dlRow{display:flex;gap:8px;margin-top:8px}
+.dlRow button{flex:1;min-height:44px;border-radius:12px;background:rgba(255,255,255,.08)}
+.dlRow button:disabled{opacity:.45;cursor:default}
+#annoPreview{display:none;width:100%;max-height:340px;object-fit:contain;margin-top:10px;border-radius:12px;background:#f6f1e5}
+#recMsg,#annoMsg{display:block;margin-top:6px}
 @media(max-width:640px){.title h1{font-size:16px}.title p{display:none}.title{max-width:54vw;padding:8px 11px}
 .tools{max-width:43vw}.tools button{padding:6px 9px;font-size:12px;min-height:36px}
 .views{top:98px;left:8px;right:8px;flex-direction:row;flex-wrap:wrap}
@@ -57,7 +70,7 @@ a{color:#8fd0ff}.small{font-size:12px;color:#a9bccd}
 <div class="panel">
 <div class="tabs" id="tabs">
 <button data-p="pPart" class="on">🧩 拆解</button><button data-p="pBuild">🏗 建造 2011–2018</button>
-<button data-p="pTask">🎯 三个任务</button><button data-p="pPeople">👥 人物</button><button data-p="pSun">☀️ 太阳四季</button><button data-p="pOut">💾 输出保存</button>
+<button data-p="pTask">🎯 三个任务</button><button data-p="pPeople">👥 人物</button><button data-p="pSun">☀️ 太阳四季</button><button data-p="pOut">💾 输出 / 保存</button>
 </div>
 
 <section class="page on" id="pPart">
@@ -105,8 +118,24 @@ a{color:#8fd0ff}.small{font-size:12px;color:#a9bccd}
 <p id="sunTxt" style="margin:4px 0"></p></section>
 
 <section class="page" id="pOut">
-<div class="row"><button id="recVideo">🎬 录制建造视频（约 12 秒）</button><span id="recMsg" class="small"></span></div>
-<div class="row"><button id="drawBtn">✏️ 生成手绘尺寸标注图 PNG</button><span class="small">数字与档案一致：314.2 m / 玻璃托盘 310 m · 4.5×17.5 m / 77+78 层</span></div>
+<h3 style="margin-top:2px;font-size:17px">输出 / 保存</h3>
+<p class="small">导出不会改变你当前的视角与进度，完成后自动恢复。手绘标注只画建筑本体（不含配景与人物），为纸面图纸、默认昼景；建造视频跟随工具栏的配景与夜景开关（开着夜景录的就是夜景建造）。</p>
+<h3>1 · 建造过程视频</h3>
+<p class="small">2011 → 2018 建造过程，镜头环绕，带阶段字幕。保存格式：<b id="fmtMsg" style="color:#ffd166">检测中…</b></p>
+<div class="row"><div class="chips" id="vidDur">
+<button data-d="15" class="on">15 秒</button><button data-d="30">30 秒</button><button data-d="60">60 秒</button></div></div>
+<div class="row"><div class="chips" id="vidRatio">
+<button data-r="9:16" class="on">竖屏 9:16</button><button data-r="16:9">横屏 16:9</button><button data-r="1:1">方形 1:1</button></div></div>
+<button class="primary" id="recVideo">录制并保存视频</button>
+<span id="recMsg" class="small"></span>
+<h3>2 · 手绘尺寸标注图</h3>
+<p class="small">米白纸面墨线淡彩，手抖尺寸线 + 手绘箭头 + 引线注名。标注尺寸：314.2 m、77 + 78 层、玻璃托盘 310 m · 4.5×17.5 m、像素切口深约 5 m、地下连续墙板 130 块 · 深 65 m。</p>
+<div class="row"><div class="chips" id="annoOpts">
+<button data-o="overall" class="on">总体尺寸</button><button data-o="layers" class="on">分层标高</button><button data-o="parts">部件引注</button><button data-o="material">材料年代</button></div></div>
+<button class="primary" id="drawBtn">生成手绘标注图</button>
+<span id="annoMsg" class="small"></span>
+<img id="annoPreview" alt="生成的手绘尺寸标注图预览">
+<div class="dlRow"><button id="dlPng" disabled>下载 PNG（3200px）</button><button id="dlPdf" disabled>下载 PDF（A3）</button></div>
 <p class="small">官方与权威来源：<a href="https://www.buro-os.com/projects/mahanakhon" target="_blank" rel="noopener">Büro Ole Scheeren 项目页</a> ·
 <a href="https://www.bouygues-construction.com/en/sectors/luxury/luxury-residences/mahanakhon-tower" target="_blank" rel="noopener">Bouygues Construction</a> ·
 <a href="https://kingpowermahanakhon.co.th/location" target="_blank" rel="noopener">King Power Mahanakhon 官方</a> ·
@@ -737,60 +766,310 @@ function updateLabels(){var w=innerWidth,h=innerHeight;
     L.el.style.display=vis?"":"none";
     if(vis){L.el.style.left=((v.x*0.5+0.5)*w)+"px";L.el.style.top=((-v.y*0.5+0.5)*h-14)+"px";}});}
 
-/* ---------- output ---------- */
+/* ---------- output / save ---------- */
+function saveBlob(blob,name){
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+}
+/* --- video: duration / ratio / format detection --- */
+var vidDur=15,vidRatio="9:16",recording=false;
+var RATIO_SPEC={"9:16":{w:720,h:1280,r:60,phi:1.17,fov:55,ty:13.8},
+  "16:9":{w:1280,h:720,r:76,phi:1.2,fov:46,ty:13.2},
+  "1:1":{w:960,h:960,r:66,phi:1.18,fov:50,ty:13.5}};
+function pickMime(){
+  if(!canvas.captureStream||typeof MediaRecorder==="undefined")return null;
+  var list=["video/mp4;codecs=avc1.640028","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
+  for(var i=0;i<list.length;i++){try{if(MediaRecorder.isTypeSupported(list[i]))return list[i];}catch(e){}}
+  return "";
+}
+(function detectFormat(){
+  var m=pickMime();
+  $("fmtMsg").textContent=m===null?"此浏览器不支持录制，请用手绘标注图"
+    :(m.indexOf("mp4")>=0?"MP4":"WebM")+"（含阶段字幕，无声）";
+  if(m===null)$("recVideo").disabled=true;
+})();
+$("vidDur").addEventListener("click",function(e){var b=e.target.closest("button");if(!b||recording)return;
+  vidDur=parseInt(b.dataset.d,10);
+  document.querySelectorAll("#vidDur button").forEach(function(x){x.classList.toggle("on",x===b);});});
+$("vidRatio").addEventListener("click",function(e){var b=e.target.closest("button");if(!b||recording)return;
+  vidRatio=b.dataset.r;
+  document.querySelectorAll("#vidRatio button").forEach(function(x){x.classList.toggle("on",x===b);});});
 $("recVideo").onclick=function(){
-  if(!canvas.captureStream||typeof MediaRecorder==="undefined"){$("recMsg").textContent="此浏览器不支持录制，请用手绘标注图。";return;}
-  var mime=["video/mp4","video/webm;codecs=vp9","video/webm"].filter(function(m){try{return MediaRecorder.isTypeSupported(m);}catch(e){return false;}})[0];
-  var rec=new MediaRecorder(canvas.captureStream(30),mime?{mimeType:mime}:undefined),chunks=[];
+  if(recording)return;
+  var mime=pickMime();
+  if(mime===null){$("recMsg").textContent="此浏览器不支持录制，请用手绘标注图。";return;}
+  var spec=RATIO_SPEC[vidRatio],durMs=vidDur*1000;
+  var saved={tx:target.x,ty:target.y,tz:target.z,r:sph.r,th:sph.theta,ph:sph.phi,
+    build:parseFloat($("buildT").value),caption:$("caption").textContent,
+    labels:$("labels").style.display};
+  recording=true;camAnim=null;playing=false;$("playBuild").textContent="▶ 播放建造";
+  var btn=$("recVideo");btn.disabled=true;
+  document.querySelectorAll("#vidDur button,#vidRatio button").forEach(function(x){x.disabled=true;});
+  $("labels").style.display="none";$("caption").style.visibility="hidden";
+  /* letterbox the WebGL canvas at the exact output aspect */
+  renderer.setSize(spec.w,spec.h,false);
+  camera.aspect=spec.w/spec.h;camera.fov=spec.fov;camera.updateProjectionMatrix();
+  var fit=Math.min(innerWidth/spec.w,innerHeight/spec.h);
+  canvas.style.width=Math.round(spec.w*fit)+"px";canvas.style.height=Math.round(spec.h*fit)+"px";
+  canvas.style.left=Math.round((innerWidth-spec.w*fit)/2)+"px";
+  canvas.style.top=Math.round((innerHeight-spec.h*fit)/2)+"px";
+  canvas.style.right="auto";canvas.style.bottom="auto";
+  /* composite canvas: 3D frame + burned-in stage subtitle */
+  var comp=document.createElement("canvas");comp.width=spec.w;comp.height=spec.h;
+  var cg=comp.getContext("2d");
+  var rec,chunks=[];
+  try{rec=new MediaRecorder(comp.captureStream(30),
+    {mimeType:mime||undefined,videoBitsPerSecond:spec.w*spec.h>900000?9000000:8000000});}
+  catch(e){rec=new MediaRecorder(comp.captureStream(30));}
   rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data);};
-  rec.onstop=function(){var blob=new Blob(chunks,{type:mime||"video/webm"});
-    var a=document.createElement("a");a.href=URL.createObjectURL(blob);
-    a.download="mahanakhon-build."+(mime&&mime.indexOf("mp4")>=0?"mp4":"webm");a.click();
-    $("recMsg").textContent="已保存 "+(mime&&mime.indexOf("mp4")>=0?"MP4":"WebM")+" 建造视频。";setBuild(1);};
-  $("recMsg").textContent="录制中…正在播放 2011–2018 建造（约 12 秒）";
-  setBuild(0);rec.start();var t0=performance.now();
-  (function step(){var t=(performance.now()-t0)/12000;if(t>=1){setBuild(1);rec.stop();return;}
-    setBuild(t);flyTo([0.8,12.6,0.8],70,0.72+t*0.9,1.16);requestAnimationFrame(step);})();
+  function restore(){
+    recording=false;btn.disabled=false;btn.textContent="录制并保存视频";
+    document.querySelectorAll("#vidDur button,#vidRatio button").forEach(function(x){x.disabled=false;});
+    canvas.style.cssText="";resize();
+    target.set(saved.tx,saved.ty,saved.tz);sph.r=saved.r;sph.theta=saved.th;sph.phi=saved.ph;applyCam();
+    setBuild(saved.build/1000);$("caption").textContent=saved.caption;
+    $("caption").style.visibility="";$("labels").style.display=saved.labels;dirty=true;
+  }
+  rec.onerror=function(){restore();$("recMsg").textContent="录制失败，请换浏览器再试，或用手绘标注图。";};
+  rec.onstop=function(){
+    var ext=(mime&&mime.indexOf("mp4")>=0)?"mp4":"webm";
+    saveBlob(new Blob(chunks,{type:mime||"video/webm"}),
+      "mahanakhon-build-"+vidDur+"s-"+vidRatio.replace(":","x")+"."+ext);
+    restore();
+    $("recMsg").textContent="已保存 "+ext.toUpperCase()+" 建造视频 · "+vidDur+" 秒 · "+vidRatio+"。视角与进度已恢复。";
+  };
+  function drawFrame(p){
+    var bt=Math.max(0,Math.min(1,(p-0.03)/0.9));
+    setBuild(bt);
+    target.set(0.8,spec.ty,0.8);
+    sph.r=spec.r;sph.theta=0.72+p*2.0;sph.phi=spec.phi+Math.sin(p*Math.PI)*0.05;
+    applyCam();renderer.render(scene,camera);
+    cg.drawImage(canvas,0,0,spec.w,spec.h);
+    var fs=Math.round(spec.w*0.034),pad=Math.round(spec.w*0.045);
+    cg.font="700 "+fs+"px 'PingFang SC','Microsoft YaHei',sans-serif";
+    var title="曼谷像素大厦 · 建造 2011–2018";
+    cg.fillStyle="rgba(10,22,34,.72)";
+    var tw=cg.measureText(title).width+pad*1.4;
+    cg.beginPath();cg.roundRect(pad,pad,tw,fs*1.9,fs*0.5);cg.fill();
+    cg.fillStyle="#fff";cg.textBaseline="middle";cg.fillText(title,pad*1.7,pad+fs*0.98);
+    var stage=$("buildTxt").textContent,year=$("buildYear").textContent;
+    var barH=Math.round(spec.h*0.085)+fs;
+    cg.fillStyle="rgba(10,22,34,.78)";cg.fillRect(0,spec.h-barH,spec.w,barH);
+    cg.fillStyle="#dd7a3f";cg.fillRect(0,spec.h-barH,Math.round(spec.w*p),Math.max(4,fs*0.16));
+    cg.fillStyle="#ffd166";cg.font="800 "+Math.round(fs*1.5)+"px 'PingFang SC',sans-serif";
+    cg.fillText(year,pad,spec.h-barH/2);
+    cg.fillStyle="#fff";cg.font=Math.round(fs*0.92)+"px 'PingFang SC','Microsoft YaHei',sans-serif";
+    var tx=pad+cg.measureText(year).width+pad*2.2,maxW=spec.w-tx-pad,line="",lines=[];
+    for(var i=0;i<stage.length;i++){line+=stage[i];
+      if(cg.measureText(line).width>maxW&&line.length>1){lines.push(line.slice(0,-1));line=stage[i];}}
+    if(line)lines.push(line);
+    lines=lines.slice(0,2);
+    lines.forEach(function(L,i){
+      cg.fillText(L,tx,spec.h-barH/2+(i-(lines.length-1)/2)*fs*1.25);});
+  }
+  drawFrame(0);
+  rec.start(250);
+  var t0=performance.now(),lastSec=-1;
+  (function step(){
+    var el=performance.now()-t0,p=Math.min(1,el/durMs);
+    drawFrame(p);
+    var left=Math.ceil((durMs-el)/1000);
+    if(left!==lastSec){lastSec=left;
+      btn.textContent="录制中…剩余 "+Math.max(0,left)+" 秒";
+      $("recMsg").textContent="正在录制 "+vidDur+" 秒 · "+vidRatio+" 建造视频（镜头环绕，勿切换页面）…";}
+    if(p>=1){drawFrame(1);setTimeout(function(){if(rec.state!=="inactive")rec.stop();},120);return;}
+    requestAnimationFrame(step);
+  })();
 };
+/* --- hand-drawn annotation sheet (A3 portrait, 3200px long edge) --- */
+var annoOpts={overall:true,layers:true,parts:false,material:false};
+var annoCanvas=null;
+$("annoOpts").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+  var o=b.dataset.o;annoOpts[o]=!annoOpts[o];b.classList.toggle("on",annoOpts[o]);
+  if(annoCanvas){annoCanvas=null;$("dlPng").disabled=true;$("dlPdf").disabled=true;
+    $("annoMsg").textContent="标注选项已变，请重新生成。";}});
+function drawAnnotation(opts){
+  var Wd=2263,Ht=3200,cv=document.createElement("canvas");cv.width=Wd;cv.height=Ht;
+  var g=cv.getContext("2d"),seed=7;
+  function jr(){seed=(seed*16807)%2147483647;return seed/2147483647-0.5;}
+  g.fillStyle="#f6f1e5";g.fillRect(0,0,Wd,Ht);
+  for(var i=0;i<2600;i++){g.fillStyle="rgba(120,105,80,"+(0.03+Math.abs(jr())*0.05)+")";
+    g.fillRect(Math.abs(jr())*2*Wd,Math.abs(jr())*2*Ht,3,3);}
+  g.strokeStyle="#2b3a47";g.fillStyle="#2b3a47";g.lineWidth=4;
+  function line(x1,y1,x2,y2,w){g.lineWidth=w||4;g.beginPath();g.moveTo(x1+jr()*5,y1+jr()*5);
+    for(var k=1;k<=8;k++){var t=k/8;g.lineTo(x1+(x2-x1)*t+jr()*7,y1+(y2-y1)*t+jr()*7);}g.stroke();}
+  function rect(x,y,w,h,fill){if(fill){g.fillStyle=fill;g.fillRect(x,y,w,h);}
+    g.strokeStyle="#2b3a47";line(x,y,x+w,y);line(x+w,y,x+w,y+h);line(x+w,y+h,x,y+h);line(x,y+h,x,y);}
+  function arrow(x,y,ang){var s=34;g.lineWidth=4;g.beginPath();
+    g.moveTo(x,y);g.lineTo(x-Math.cos(ang-0.42)*s+jr()*5,y-Math.sin(ang-0.42)*s+jr()*5);
+    g.moveTo(x,y);g.lineTo(x-Math.cos(ang+0.42)*s+jr()*5,y-Math.sin(ang+0.42)*s+jr()*5);g.stroke();}
+  function dimV(x,y1,y2,label){line(x,y1,x,y2,3.5);arrow(x,y1,-Math.PI/2);arrow(x,y2,Math.PI/2);
+    line(x-26,y1,x+26,y1,3);line(x-26,y2,x+26,y2,3);
+    g.save();g.translate(x-42,(y1+y2)/2);g.rotate(-Math.PI/2);
+    g.font="700 52px 'PingFang SC','Microsoft YaHei',sans-serif";g.fillStyle="#2b3a47";
+    g.textAlign="center";g.textBaseline="middle";g.fillText(label,0,0);g.restore();g.textAlign="left";}
+  function leader(x1,y1,x2,y2,text,align){
+    line(x1,y1,x2,y2,3.5);g.beginPath();g.arc(x2,y2,9,0,7);g.fillStyle="#2b3a47";g.fill();
+    g.font="600 46px 'PingFang SC','Microsoft YaHei',sans-serif";g.fillStyle="#2b3a47";
+    g.textAlign=align||"left";g.textBaseline="middle";g.fillText(text,x1,y1-44);g.textAlign="left";}
+  function pill(cx,cy,text){var fs=44;
+    g.font="700 "+fs+"px 'PingFang SC','Microsoft YaHei',sans-serif";
+    while(g.measureText(text).width>412&&fs>26){fs-=2;
+      g.font="700 "+fs+"px 'PingFang SC','Microsoft YaHei',sans-serif";}
+    var w=g.measureText(text).width+56;
+    g.fillStyle="rgba(246,241,229,.92)";g.beginPath();g.roundRect(cx-w/2,cy-40,w,80,40);g.fill();
+    g.strokeStyle="#2b3a47";g.lineWidth=3;g.stroke();
+    g.fillStyle="#2b3a47";g.textAlign="center";g.textBaseline="middle";g.fillText(text,cx,cy+2);g.textAlign="left";}
+  /* sheet frame + title */
+  rect(64,64,Wd-128,Ht-128,null);
+  g.fillStyle="#2b3a47";g.textBaseline="alphabetic";
+  g.font="800 96px 'PingFang SC','Microsoft YaHei',sans-serif";g.fillText("曼谷像素大厦",140,196);
+  g.font="46px 'PingFang SC','Microsoft YaHei',sans-serif";
+  g.fillText("King Power MahaNakhon · 手绘尺寸标注图",144,268);
+  rect(1520,120,600,196,"rgba(255,255,255,.35)");
+  g.font="600 42px 'PingFang SC','Microsoft YaHei',sans-serif";
+  g.fillText("曼谷 · 沙吞 / Naradhiwas",1560,182);
+  g.fillText("奥雷·舍人设计",1560,242);
+  g.fillText("尺寸以标注为准 · 比例示意",1560,302);
+  /* tower elevation */
+  var x0=880,x1=1380,yTop=470,yBot=2480,tw=x1-x0,th=yBot-yTop;
+  g.fillStyle="#a9c3d2";g.fillRect(x0,yTop,tw,th);
+  g.strokeStyle="rgba(43,58,71,.34)";
+  for(var fy=yTop;fy<=yBot;fy+=th/77)line(x0,fy,x1,fy,2);
+  for(var fx=x0;fx<=x1;fx+=42)line(fx,yTop,fx,yBot,2);
+  g.strokeStyle="#2b3a47";
+  if(opts.layers){ /* functional bands,淡彩 */
+    var bands=[[0,20,"rgba(232,176,75,.5)","仕丹德酒店 1–20 层"],
+      [23,73,"rgba(126,178,140,.42)","丽思卡尔顿公寓 23–73 层"],
+      [74,78,"rgba(242,140,90,.55)","SkyWalk 74 / 78 层"]];
+    bands.forEach(function(bd){
+      var yb=yBot-bd[0]/78*th,yt=yBot-bd[1]/78*th;
+      g.fillStyle=bd[2];g.fillRect(x0,yt,tw,yb-yt);
+      line(x0,yt,x1,yt,3.5);
+      pill((x0+x1)/2,(yt+yb)/2,bd[3]);});
+  }
+  /* pixel band: blocks stepping in / out of the silhouette */
+  for(var bi=0;bi<64;bi++){var t=bi/64,yy=yBot-30-t*(th-190);
+    var cx=x0+((0.8+t*5.2)%1)*tw,band=70+150*Math.sin(Math.PI*Math.min(1,0.05+t*0.95));
+    for(var k=-1;k<=1;k++){var xx=cx+k*band*0.66;
+      var s=44+52*Math.sin(Math.PI*t)*(0.7+Math.abs(jr())*0.7);
+      var fill=(bi+k)%4===0?"#6f9a5e":((bi+k)%2?"#39505f":"#d7e7ef");
+      rect(xx-s/2,yy-s/2,s,s*0.84,fill);}}
+  rect(x0,yTop,tw,th,null);
+  rect(x0-26,yTop-34,tw+52,34,"#39434c");                 /* roof overhang */
+  rect(x0+90,yTop-118,240,84,"#7fa8bd");                  /* rooftop pavilion */
+  var trayY=yBot-(310/314.2)*th;
+  rect(x1-8,trayY-14,196,28,"#cfe8f2");                   /* glass tray */
+  line(x1+188,trayY-14,x1+188,trayY-86,4);                /* tray rail */
+  /* Cube podium + Hill terraces */
+  rect(1470,2180,440,300,"#b7c9d4");
+  g.strokeStyle="rgba(43,58,71,.45)";
+  for(var ci=0;ci<7;ci++)line(1470+ci*64,2480,1470+ci*64+150,2180,2.5);
+  for(var cj=0;cj<4;cj++)line(1470,2180+cj*76,1910,2180+cj*76,2.5);
+  g.strokeStyle="#2b3a47";
+  for(var hs=0;hs<4;hs++)rect(500+hs*70,yBot-52-hs*62,420-hs*60,52,hs%2?"#8fae7e":"#a8bf96");
+  /* ground + foundation */
+  line(170,yBot,2100,yBot,5);
+  for(var hi=0;hi<26;hi++)line(210+hi*72,yBot+6,176+hi*72,yBot+52,3);
+  g.save();g.setLineDash([22,16]);g.strokeStyle="rgba(43,58,71,.75)";g.lineWidth=4;
+  for(var pi=0;pi<7;pi++){var px=x0+36+pi*(tw-72)/6;
+    g.beginPath();g.moveTo(px,yBot);g.lineTo(px,yBot+250);g.stroke();}
+  g.beginPath();g.moveTo(x0-30,yBot+250);g.lineTo(x1+30,yBot+250);g.stroke();g.restore();
+  if(opts.overall){
+    dimV(700,yTop-34,yBot,"314.2 m");
+    leader(1450,trayY-120,x1+150,trayY-10,"玻璃托盘 310 m · 4.5×17.5 m");
+    leader(250,1420,930,1330,"像素带 · 切口深约 5 m");
+    leader(250,yBot+330,x0+60,yBot+240,"地下连续墙板 130 块 · 深 65 m");
+    g.font="700 50px 'PingFang SC','Microsoft YaHei',sans-serif";g.fillStyle="#2b3a47";
+    g.fillText("77 层 + 78 层屋顶观景",1450,560);
+    line(1450,596,1980,596,3.5);
+  }
+  if(opts.layers){
+    g.font="600 44px 'PingFang SC','Microsoft YaHei',sans-serif";g.fillStyle="#2b3a47";
+    line(x1+230,trayY,x1+330,trayY,3.5);g.fillText("310 m",x1+348,trayY+16);
+    line(x1+230,yTop-34,x1+330,yTop-34,3.5);g.fillText("314.2 m 塔顶",x1+348,yTop-18);
+    line(560,yBot,660,yBot,3.5);g.fillText("±0 地面",330,yBot+16);
+    g.fillText("The Peak 314 m",1450,470);
+  }
+  if(opts.parts){
+    leader(250,1080,1010,1010,"玻璃盒子 skybox");
+    leader(250,1760,980,1690,"露台 · 空中花园");
+    leader(1520,2100,1690,2190,"Cube 裙楼 · 零售与售票");
+    leader(250,2240,640,2310,"Hill 台地 · 入口广场");
+    g.save();g.setLineDash([26,18]);g.strokeStyle="rgba(43,58,71,.8)";g.lineWidth=4;
+    g.beginPath();g.moveTo((x0+x1)/2,yTop+30);g.lineTo((x0+x1)/2,yBot-30);g.stroke();g.restore();
+    leader(250,1980,(x0+x1)/2,1920,"混凝土核心筒");
+    leader(1520,760,x1+120,trayY-40,"78 层屋顶观景");
+  }
+  if(opts.material){
+    rect(140,2830,Wd-280,250,"rgba(255,255,255,.35)");
+    g.font="700 46px 'PingFang SC','Microsoft YaHei',sans-serif";g.fillStyle="#2b3a47";
+    g.fillText("材料",190,2912);
+    g.font="44px 'PingFang SC','Microsoft YaHei',sans-serif";
+    g.fillText("深蓝灰玻璃幕墙 · 竖肋密布",190,2984);
+    g.fillText("混凝土核心筒 + 12 柱 · 三道伸臂桁架",190,3052);
+    g.font="700 46px 'PingFang SC','Microsoft YaHei',sans-serif";g.fillText("年代",1230,2912);
+    var years=[["2008","委托"],["2011","动工"],["2013","Cube"],["2015","封顶"],["2016","竣工"],["2018","SkyWalk"]];
+    line(1240,3006,2060,3006,3.5);
+    years.forEach(function(yy,i){var xx=1270+i*146;
+      g.beginPath();g.arc(xx,3006,13,0,7);g.fillStyle="#dd7a3f";g.fill();
+      g.strokeStyle="#2b3a47";g.lineWidth=3;g.stroke();
+      g.font="700 36px 'PingFang SC','Microsoft YaHei',sans-serif";g.fillStyle="#2b3a47";
+      g.textAlign="center";g.fillText(yy[0],xx,2966);
+      g.font="34px 'PingFang SC','Microsoft YaHei',sans-serif";g.fillText(yy[1],xx,3068);});
+    g.textAlign="left";
+  }else{
+    g.font="44px 'PingFang SC','Microsoft YaHei',sans-serif";g.fillStyle="#2b3a47";
+    g.fillText("2011.6 动工 → 2015.4 封顶 → 2016 竣工 → 2018 SkyWalk 开放",430,2960);
+  }
+  return cv;
+}
+function makePdfBlob(jpegUrl,imgW,imgH){
+  var b64=jpegUrl.split(",")[1],bin=atob(b64),jpg=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)jpg[i]=bin.charCodeAt(i);
+  var enc=new TextEncoder(),parts=[],offsets=[],len=0;
+  function push(x){var u=typeof x==="string"?enc.encode(x):x;parts.push(u);len+=u.length;}
+  function obj(n,body){offsets[n]=len;push(n+" 0 obj\n"+body+"\nendobj\n");}
+  push("%PDF-1.4\n");
+  obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2,"<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  obj(3,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 841.89 1190.55] "+
+    "/Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>");
+  offsets[4]=len;
+  push("4 0 obj\n<< /Type /XObject /Subtype /Image /Width "+imgW+" /Height "+imgH+
+    " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jpg.length+" >>\nstream\n");
+  push(jpg);push("\nendstream\nendobj\n");
+  var content="q 841.89 0 0 1190.55 0 0 cm /Im1 Do Q";
+  obj(5,"<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream");
+  var xref=len;
+  var table="xref\n0 6\n0000000000 65535 f \n";
+  for(var n=1;n<=5;n++)table+=("0000000000"+offsets[n]).slice(-10)+" 00000 n \n";
+  push(table+"trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF");
+  return new Blob(parts,{type:"application/pdf"});
+}
 $("drawBtn").onclick=function(){
-  var cv=document.createElement("canvas");cv.width=1200;cv.height=1600;var g=cv.getContext("2d");
-  g.fillStyle="#f6f1e5";g.fillRect(0,0,1200,1600);
-  g.strokeStyle="#2b3a47";g.fillStyle="#2b3a47";g.lineWidth=3;
-  function jitter(x1,y1,x2,y2){g.beginPath();g.moveTo(x1,y1);
-    for(var i=1;i<=8;i++){var t=i/8;g.lineTo(x1+(x2-x1)*t+(Math.random()-0.5)*4,y1+(y2-y1)*t+(Math.random()-0.5)*4);}g.stroke();}
-  var x0=450,x1=660,yTop=190,yBot=1380;
-  g.fillStyle="#9db8c6";g.fillRect(x0,yTop,x1-x0,yBot-yTop);
-  for(var fy=yTop;fy<yBot;fy+=24)jitter(x0,fy,x1,fy);
-  for(var fx=x0;fx<=x1;fx+=18)jitter(fx,yTop,fx,yBot);
-  /* pixel band: diagonal swath, blocks stepping in/out of silhouette */
-  for(var i=0;i<52;i++){var t=i/52,yy=yBot-40-t*(yBot-yTop-150);
-    var cx=x0+((0.82+t*5)%1)*(x1-x0),band=34+86*Math.sin(Math.PI*Math.min(1,0.06+t*0.94));
-    for(var k=-1;k<=1;k++){var xx=cx+k*band*0.62,s=20+26*Math.sin(Math.PI*t)*(0.7+rnd(i*3+k)*0.6);
-      g.fillStyle=(i+k)%4===0?"#5d8a52":((i+k)%2?"#39505f":"#c7dbe6");
-      g.fillRect(xx-s/2,yy-s/2,s,s*0.82);g.strokeRect(xx-s/2,yy-s/2,s,s*0.82);}}
-  g.fillStyle="#d9e6ec";g.fillRect(x1-6,yTop+30,110,13);g.strokeRect(x1-6,yTop+30,110,13); /* glass tray */
-  jitter(x0-14,yTop-8,x1+14,yTop-8); /* roof overhang */
-  g.fillStyle="#b7c9d4";g.fillRect(x1+44,yBot-170,200,170);g.strokeRect(x1+44,yBot-170,200,170); /* cube */
-  for(var hs2=0;hs2<4;hs2++){g.fillStyle="#8fae7e";g.fillRect(x0-70+hs2*16,yBot-14-hs2*26,300-hs2*32,14);
-    g.strokeRect(x0-70+hs2*16,yBot-14-hs2*26,300-hs2*32,14);} /* hill terraces */
-  jitter(x0,yTop,x1,yTop);jitter(x0,yBot,x1,yBot);jitter(x0,yTop,x0,yBot);jitter(x1,yTop,x1,yBot);
-  jitter(330,yTop,330,yBot);jitter(310,yTop,350,yTop);jitter(310,yBot,350,yBot);
-  g.font="700 44px 'PingFang SC',sans-serif";g.fillStyle="#2b3a47";
-  g.fillText("曼谷像素大厦",400,96);g.font="30px 'PingFang SC',sans-serif";
-  g.fillText("King Power MahaNakhon",410,142);
-  g.save();g.translate(292,(yTop+yBot)/2);g.rotate(-Math.PI/2);g.fillText("314.2 m · 77 层 + 78 层屋顶",-200,0);g.restore();
-  g.font="28px 'PingFang SC',sans-serif";
-  g.fillText("玻璃托盘 310 m · 4.5×17.5 m",800,yTop+44);jitter(790,yTop+36,x1+104,yTop+36);
-  g.fillText("像素带 · 切口深约 5 m",96,720);jitter(392,712,470,690);
-  g.fillText("Cube 裙楼 2013",730,yBot-70);
-  g.fillText("Hill 台地",150,yBot-60);
-  g.fillText("2011.6 动工 → 2015.4 封顶 → 2016 竣工 → 2018 SkyWalk",240,1486);
-  g.fillText("奥雷·舍人设计 · 沙吞 / Naradhiwas · BTS 钟农西站旁",230,1536);
-  var a=document.createElement("a");a.href=cv.toDataURL("image/png");a.download="mahanakhon-annotation.png";a.click();
+  if(!annoOpts.overall&&!annoOpts.layers&&!annoOpts.parts&&!annoOpts.material){
+    $("annoMsg").textContent="至少选一类标注（总体尺寸 / 分层标高 / 部件引注 / 材料年代）。";return;}
+  annoCanvas=drawAnnotation(annoOpts);
+  var prev=$("annoPreview");
+  prev.src=annoCanvas.toDataURL("image/png");prev.style.display="block";
+  $("dlPng").disabled=false;$("dlPdf").disabled=false;
+  var names=[];if(annoOpts.overall)names.push("总体尺寸");if(annoOpts.layers)names.push("分层标高");
+  if(annoOpts.parts)names.push("部件引注");if(annoOpts.material)names.push("材料年代");
+  $("annoMsg").textContent="已生成手绘标注图（"+names.join(" + ")+"）· 2263×3200 px，可下载 PNG 或 A3 PDF。";
 };
+$("dlPng").onclick=function(){if(!annoCanvas)return;
+  annoCanvas.toBlob(function(b){saveBlob(b,"mahanakhon-annotation-3200.png");
+    $("annoMsg").textContent="已下载 PNG（3200px）。";},"image/png");};
+$("dlPdf").onclick=function(){if(!annoCanvas)return;
+  saveBlob(makePdfBlob(annoCanvas.toDataURL("image/jpeg",0.92),annoCanvas.width,annoCanvas.height),
+    "mahanakhon-annotation-A3.pdf");
+  $("annoMsg").textContent="已下载 PDF（A3 竖版）。";};
+
 
 /* ---------- resize + loop ---------- */
-function resize(){dirty=true;var w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);
+function resize(){if(recording)return;dirty=true;var w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);
   camera.aspect=w/h;camera.fov=w<640?57:46;camera.updateProjectionMatrix();}
 addEventListener("resize",resize);resize();
 if(innerWidth<640)sph.r=86;
