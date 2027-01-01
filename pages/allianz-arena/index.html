@@ -4906,15 +4906,71 @@ function textSprite(txt,scale,color){
   s.scale.set(scale||30,(scale||30)/5,1);s.renderOrder=30;return s;
 }
 
+
+/* ---- detail helpers (entrance / esplanade / station) ---- */
+var DECK_Y=9.9,fanFlow=null,fanData=[],ubahn=null,flagMeshes=[];
+var lampMat,parkLightMat,letterMat,canopyLightMat;
+function signPlane(txt,w,h,bg,fg){
+  var c=document.createElement("canvas");c.width=1024;c.height=Math.max(64,Math.round(1024*h/w));
+  var g=c.getContext("2d");g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);
+  g.fillStyle=fg;g.textAlign="center";g.textBaseline="middle";
+  var fs=c.height*0.52;g.font="bold "+fs+"px sans-serif";
+  while(g.measureText(txt).width>c.width*0.92&&fs>18){fs-=4;g.font="bold "+fs+"px sans-serif";}
+  g.fillText(txt,c.width/2,c.height/2+2);
+  var t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
+  var m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+    mat({color:0xffffff,map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:0.22,roughness:0.6,side:THREE.DoubleSide}));
+  return m;
+}
+function ribbon(pts,width,material,y){
+  var pos=[],idx=[],uv=[];
+  for(var i=0;i<pts.length;i++){
+    var a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];
+    var dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz)||1;
+    var nx=-dz/len*width/2,nz=dx/len*width/2;
+    pos.push(pts[i][0]+nx,y,pts[i][1]+nz,pts[i][0]-nx,y,pts[i][1]-nz);
+    uv.push(0,i,1,i);
+    if(i<pts.length-1){var k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2);}
+  }
+  var g=new THREE.BufferGeometry();
+  g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));
+  g.setIndex(idx);g.computeVertexNormals();
+  var m=new THREE.Mesh(g,material);m.receiveShadow=true;return m;
+}
+function instBoxes(w,h,d,material,list,shadow){
+  var m=new THREE.InstancedMesh(new THREE.BoxGeometry(w,h,d),material,list.length);
+  var m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),col=new THREE.Color();
+  list.forEach(function(it,i){
+    e.set(it.rx||0,it.ry||0,it.rz||0);q.setFromEuler(e);
+    var sc=it.s||1;
+    m4.compose(new THREE.Vector3(it.p[0],it.p[1],it.p[2]),q,
+      new THREE.Vector3(it.sx||sc,it.sy||sc,it.sz||sc));
+    m.setMatrixAt(i,m4);
+    if(it.c!==undefined)m.setColorAt(i,col.set(it.c));
+  });
+  m.castShadow=!!shadow;m.receiveShadow=true;return m;
+}
+function figure(height,color){
+  var g=new THREE.Group();
+  var body=new THREE.Mesh(new THREE.CapsuleGeometry(height*0.11,height*0.5,3,8),
+    mat({color:color,roughness:0.85}));
+  body.position.y=height*0.52;body.castShadow=true;g.add(body);
+  var head=new THREE.Mesh(new THREE.SphereGeometry(height*0.082,10,8),
+    mat({color:0xe3b48f,roughness:0.7}));
+  head.position.y=height*0.93;g.add(head);
+  return g;
+}
+
 var clipPlane=new THREE.Plane(new THREE.Vector3(-1,0,0),400);
 var clipMats=[];
 function mat(o){var m=new THREE.MeshStandardMaterial(o);clipMats.push(m);return m;}
-var etfeMat=mat({map:etfeTex,roughness:0.55,metalness:0.05,side:THREE.DoubleSide,emissive:0x000000});
+var etfeMat=mat({map:etfeTex,roughness:0.55,metalness:0.05,side:THREE.DoubleSide,emissive:0x000000,emissiveMap:etfeTex});
 var concMat=mat({map:concTex,roughness:0.92,side:THREE.DoubleSide});
 var steelMat=mat({color:0x9fb2bd,roughness:0.35,metalness:0.85});
 var darkGlass=mat({color:0x22333f,roughness:0.18,metalness:0.4,side:THREE.DoubleSide});
-var seatMat=mat({roughness:0.7});
-var crowdMat=mat({roughness:0.85});
+var seatMat=mat({color:0xffffff,roughness:0.7});
+var crowdMat=mat({color:0xffffff,roughness:0.85});
 crowdMat.onBeforeCompile=function(sh){
   sh.uniforms.uTime={value:0};crowdMat.userData.sh=sh;
   sh.vertexShader="uniform float uTime;\n"+sh.vertexShader.replace("#include <begin_vertex>",
@@ -4933,10 +4989,107 @@ var linerMat=mat({color:0xdfe5e7,roughness:0.8,side:THREE.BackSide});
 var liner=ringMesh(shellProfile.slice(4),A*0.995,B*0.995,110,linerMat,24,3);
 liner.castShadow=false;shellG.add(liner);
 var band=ringMesh([[0.955,0.4],[0.96,3.6]],A,B,120,darkGlass,40,1);band.name="entrance";shellG.add(band);
-[[0,124,0],[0,-124,0],[-109,0,Math.PI/2],[109,0,Math.PI/2]].forEach(function(e){
-  var door=box(46,5.4,2.2,darkGlass,e[0],2.7,e[1],e[2]);door.name="entrance";shellG.add(door);
-  var canopy=box(50,0.7,7,steelMat,e[0]+(e[0]?Math.sign(e[0])*3:0),6,e[1]+(e[1]?Math.sign(e[1])*3:0),e[2]);shellG.add(canopy);
-});
+
+/* ---- facade lettering hugging the cushion shell (south + east) ---- */
+(function(){
+  var c=document.createElement("canvas");c.width=2048;c.height=256;
+  var g=c.getContext("2d");g.clearRect(0,0,2048,256);
+  g.strokeStyle="#ffffff";g.lineWidth=17;
+  g.beginPath();g.arc(150,128,82,0,Math.PI*2);g.stroke();
+  g.lineWidth=13;
+  [-38,0,38].forEach(function(dx){g.beginPath();g.moveTo(150+dx,62);g.lineTo(150+dx,194);g.stroke();});
+  g.fillStyle="#ffffff";g.font="bold 148px sans-serif";g.textAlign="left";g.textBaseline="middle";
+  g.fillText("Allianz Arena",290,138);
+  var tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+  letterMat=new THREE.MeshBasicMaterial({map:tex,transparent:true,color:0x0b3d91,depthWrite:false,side:THREE.DoubleSide});
+  clipMats.push(letterMat);
+  function letterBand(centre){
+    var pos=[],uv=[],idx=[],seg=36,y0=33,y1=42.5;
+    for(var i=0;i<=1;i++){
+      var y=i?y1:y0,sc=i?0.935:1.0;
+      for(var j=0;j<=seg;j++){
+        var t=centre+(j/seg-0.5)*1.18;
+        var pt=sePoint(A*sc,B*sc,t,y);
+        pos.push(pt.x,pt.y,pt.z);uv.push(1-j/seg,i);
+      }
+    }
+    for(var j=0;j<seg;j++){var a=j,b=j+seg+1;idx.push(a,b,a+1,b,b+1,a+1);}
+    var geo=new THREE.BufferGeometry();
+    geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+    geo.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));
+    geo.setIndex(idx);geo.computeVertexNormals();
+    var m=new THREE.Mesh(geo,letterMat);m.renderOrder=5;m.name="etfe";shellG.add(m);
+  }
+  letterBand(Math.PI/2);   /* south face (+Z in sePoint param) */
+  letterBand(0);           /* east face (+X) */
+})();
+
+/* ---- stadium entrances: doors under cushion base, canopies, turnstiles ---- */
+canopyLightMat=mat({color:0xfff4dd,emissive:0xffdfae,emissiveIntensity:0.15,roughness:0.5});
+(function(){
+  var gateMat=mat({color:0x8b98a1,roughness:0.35,metalness:0.8});
+  var railMat=mat({color:0xb9c4cb,roughness:0.3,metalness:0.85});
+  var tentRed=mat({color:0xc8102e,roughness:0.8,side:THREE.DoubleSide});
+  var tentWhite=mat({color:0xf2f0ea,roughness:0.8,side:THREE.DoubleSide});
+  /* dir: 0 south(+Z, esplanade level) 1 north(-Z) 2 west(-X) 3 east(+X) */
+  var gates=[
+    {x:0,z:124,ry:0,base:DECK_Y,label:"Eingang Süd · 主队球迷入口",w:64},
+    {x:0,z:-124,ry:Math.PI,base:0.15,label:"Eingang Nord · 客队球迷入口",w:44},
+    {x:-109,z:0,ry:-Math.PI/2,base:0.15,label:"Eingang West · 主看台入口",w:40},
+    {x:109,z:0,ry:Math.PI/2,base:0.15,label:"Eingang Ost · 东入口",w:40}
+  ];
+  gates.forEach(function(gt){
+    var grp=new THREE.Group();
+    grp.position.set(gt.x,gt.base,gt.z);grp.rotation.y=gt.ry;
+    var door=box(gt.w,5.6,2.2,darkGlass,0,2.8,0);door.name="entrance";grp.add(door);
+    var mull=[];
+    for(var i=0;i<=Math.floor(gt.w/4);i++)mull.push({p:[-gt.w/2+i*4,2.8,1.25]});
+    var mullions=instBoxes(0.22,5.6,0.22,gateMat,mull);mullions.name="entrance";grp.add(mullions);
+    var canopy=box(gt.w+8,0.55,9,steelMat,0,6.1,4.2);canopy.name="entrance";grp.add(canopy);
+    var lightStrip=box(gt.w+6,0.16,0.5,canopyLightMat,0,5.78,8.4);grp.add(lightStrip);
+    var cols=[];
+    for(var cx=-gt.w/2;cx<=gt.w/2;cx+=8)cols.push({p:[cx,3,8.2]});
+    grp.add(instBoxes(0.34,6,0.34,gateMat,cols,true));
+    var sign=signPlane(gt.label,Math.min(gt.w,44),2.6,"#16202b","#ffffff");
+    sign.position.set(0,7.7,9.3);sign.name="entrance";grp.add(sign);
+    /* turnstile row with rotating arms + queue rails */
+    var nT=Math.floor(gt.w/3.4),turns=[],arms=[],rails=[];
+    for(var i2=0;i2<nT;i2++){
+      var tx=-gt.w/2+2+i2*3.4;
+      turns.push({p:[tx,0.55,13]});
+      for(var a=0;a<3;a++)arms.push({p:[tx+0.55,0.95,13],rx:a*Math.PI*2/3});
+      rails.push({p:[tx+1.7,0.5,17.5]});
+    }
+    var turnMesh=instBoxes(0.9,1.1,1.7,gateMat,turns,true);turnMesh.name="entrance";grp.add(turnMesh);
+    var armMesh=instBoxes(0.09,0.09,1.15,railMat,arms);armMesh.name="entrance";grp.add(armMesh);
+    grp.add(instBoxes(0.09,1,9,railMat,rails));
+    grp.add(instBoxes(0.09,0.09,9,railMat,rails.map(function(r){return{p:[r.p[0],1.02,r.p[2]]};})));
+    /* security-check tables + tents flanking the gates */
+    [-1,1].forEach(function(sd){
+      var tent=new THREE.Mesh(new THREE.ConeGeometry(4.6,2.2,4),sd<0?tentRed:tentWhite);
+      tent.position.set(sd*(gt.w/2+7),3.6,15);tent.rotation.y=Math.PI/4;tent.castShadow=true;
+      tent.name="entrance";grp.add(tent);
+      var table=box(5.4,0.9,1.6,mat({color:0xe8e6df,roughness:0.8}),sd*(gt.w/2+7),0.45,15);
+      table.name="entrance";grp.add(table);
+      var pole=box(0.14,3.4,0.14,gateMat,sd*(gt.w/2+7),1.7,15);grp.add(pole);
+    });
+    plazaG.add(grp);
+  });
+  /* entrance letters A-H around the bowl */
+  "ABCDEFGH".split("").forEach(function(L,i){
+    var t=i/8*Math.PI*2+Math.PI/8;
+    var pt=sePoint(A*1.005,B*1.005,t,10.5);
+    var sp=signPlane(L,3.4,3.4,"#c8102e","#ffffff");
+    sp.position.copy(pt);sp.lookAt(pt.x*2,10.5,pt.z*2);sp.name="entrance";plazaG.add(sp);
+  });
+  /* FC Bayern Store (level 3, Welcome Zone Ost) + Museum signs on SE/SW glass */
+  var storeSign=signPlane("FC BAYERN STORE",30,3.6,"#c8102e","#ffffff");
+  storeSign.position.set(97,15.5,110);storeSign.rotation.y=Math.PI/4;storeSign.name="store";plazaG.add(storeSign);
+  var storeGlass=box(32,6,1.6,darkGlass,94,11,107,Math.PI/4);storeGlass.name="store";plazaG.add(storeGlass);
+  var musSign=signPlane("FC BAYERN MUSEUM",28,3.4,"#16202b","#ffffff");
+  musSign.position.set(-97,15.5,110);musSign.rotation.y=-Math.PI/4;musSign.name="store";plazaG.add(musSign);
+  var musGlass=box(30,6,1.6,darkGlass,-94,11,107,-Math.PI/4);musGlass.name="store";plazaG.add(musGlass);
+})();
 var floodPts=[];for(var i=0;i<=90;i++)floodPts.push(sePoint(A*0.478,B*0.478,i/90*Math.PI*2,50.2));
 var floodRing=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(floodPts,true),140,0.55,6,true),
   mat({color:0xffffff,emissive:0xffffff,emissiveIntensity:0.25}));
@@ -4994,7 +5147,7 @@ tiers.forEach(function(tr,ti){
       var south=p.z>tr.b*0.72&&Math.abs(p.x)<tr.a*0.62;
       var north=p.z<-tr.b*0.78&&Math.abs(p.x)<tr.a*0.5;
       var standing=ti===0&&(south||north);
-      if(!standing)seatSpots.push({p:p,t:t});
+      if(!standing)seatSpots.push({p:p,t:t,ti:ti});
       if(rand()<(standing?0.9:(ti===0?0.72:0.55))*(IS_MOBILE?0.65:1))crowdSpots.push({p:p.clone(),standing:standing});
     }
   }
@@ -5016,7 +5169,9 @@ drum.name="bowl";bowlG.add(drum);
     e.set(0,Math.atan2(-s.p.x,-s.p.z),0);q.setFromEuler(e);
     m4.compose(s.p,q,new THREE.Vector3(1,1,1));seats.setMatrixAt(i,m4);
     var r=rand();
-    col.set(r<0.72?0xb9bcbe:(r<0.9?0xa51f2d:0x8f9296)).offsetHSL(0,0,(rand()-0.5)*0.05);
+    if(s.ti===1)col.set(r<0.86?0xb01e2e:0x8f9296);
+    else col.set(r<0.68?0xb9bcbe:(r<0.88?0xa51f2d:0x8f9296));
+    col.offsetHSL(0,0,(rand()-0.5)*0.05);
     seats.setColorAt(i,col);
   });
   seats.name="seats";bowlG.add(seats);
@@ -5063,74 +5218,447 @@ drum.name="bowl";bowlG.add(drum);
   var el=textSprite("Osttribüne 东看台",32);el.position.set(102,52,0);pitchG.add(el);
 })();
 
-/* ---- esplanade / parking / context ---- */
+
+/* ---- interior detail: aisles, vomitories, dugouts, players, flood fixtures ---- */
+(function(){
+  var aisleMat=mat({color:0x9aa2a8,roughness:0.9});
+  var darkMat=mat({color:0x1c262e,roughness:0.9});
+  tiers.forEach(function(tr){
+    var run=0.82,topD=tr.rows*run;
+    var midD=topD/2,midY=tr.y+Math.tan(THREE.MathUtils.degToRad(tr.rake))*midD+0.25;
+    var len=Math.hypot(topD,Math.tan(THREE.MathUtils.degToRad(tr.rake))*topD);
+    var list=[],voms=[];
+    for(var i=0;i<28;i++){
+      var t=i/28*Math.PI*2;
+      var pt=sePoint(tr.a+midD,tr.b+midD,t,midY);
+      list.push({p:[pt.x,pt.y,pt.z],ry:Math.atan2(pt.x,pt.z),rx:-THREE.MathUtils.degToRad(tr.rake)});
+      if(i%2===0){
+        var vp=sePoint(tr.a+topD+0.4,tr.b+topD+0.4,t+0.11,tr.y+Math.tan(THREE.MathUtils.degToRad(tr.rake))*topD+1.1);
+        voms.push({p:[vp.x,vp.y,vp.z],ry:Math.atan2(vp.x,vp.z)});
+      }
+    }
+    var aisles=instBoxes(1.5,0.22,len,aisleMat,list);aisles.name=tr.name;bowlG.add(aisles);
+    var vom=instBoxes(3.2,2.4,0.8,darkMat,voms);vom.name=tr.name;bowlG.add(vom);
+  });
+  /* dugouts + player tunnel on the west side */
+  [-13,13].forEach(function(z){
+    var bench=box(1.6,0.9,10,mat({color:0x27313c,roughness:0.8}),-38.5,0.45,z);
+    bench.name="pitch";pitchG.add(bench);
+    var shelter=box(2.2,0.14,10.6,mat({color:0xcfe0ea,transparent:true,opacity:0.45,roughness:0.2}),-38.5,2.15,z);
+    shelter.rotation.z=0.16;shelter.name="pitch";pitchG.add(shelter);
+  });
+  var tunnel=box(3,3.2,5,darkMat,-41,1.6,0);tunnel.name="pitch";pitchG.add(tunnel);
+  /* corner flags */
+  [[-34,-52.5],[34,-52.5],[-34,52.5],[34,52.5]].forEach(function(cn){
+    var pole=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,1.6,6),
+      mat({color:0xf5d90a,roughness:0.5}));
+    pole.position.set(cn[0],0.8,cn[1]);pitchG.add(pole);
+    var fl=box(0.55,0.4,0.04,mat({color:0xc8102e,roughness:0.8,side:THREE.DoubleSide}),cn[0]+0.28,1.38,cn[1]);
+    pitchG.add(fl);
+  });
+  /* two teams in formation + referee + ball */
+  var home=[[0,48],[-14,36],[14,36],[-22,26],[22,26],[-10,16],[10,16],[0,6],[-16,-2],[16,-2],[0,-14]];
+  var away=home.map(function(q){return[-q[0],-q[1]];});
+  var bodies=[],heads=[];
+  home.forEach(function(q){bodies.push({p:[q[0],0.95,q[1]],c:0xc8102e});heads.push({p:[q[0],1.72,q[1]]});});
+  away.forEach(function(q){bodies.push({p:[q[0],0.95,q[1]],c:0xf0f0ee});heads.push({p:[q[0],1.72,q[1]]});});
+  bodies.push({p:[6,0.95,-6],c:0x14181d});heads.push({p:[6,1.72,-6]});
+  var playerMat=mat({color:0xffffff,roughness:0.85});
+  var pb=new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.19,0.85,3,8),playerMat,bodies.length);
+  var m4=new THREE.Matrix4(),col=new THREE.Color();
+  bodies.forEach(function(b,i){
+    m4.makeTranslation(b.p[0],b.p[1],b.p[2]);pb.setMatrixAt(i,m4);pb.setColorAt(i,col.set(b.c));
+  });
+  pb.castShadow=true;pb.name="pitch";pitchG.add(pb);
+  var ph=new THREE.InstancedMesh(new THREE.SphereGeometry(0.14,10,8),
+    mat({color:0xe3b48f,roughness:0.7}),heads.length);
+  heads.forEach(function(hd,i){m4.makeTranslation(hd.p[0],hd.p[1],hd.p[2]);ph.setMatrixAt(i,m4);});
+  ph.name="pitch";pitchG.add(ph);
+  var ball=new THREE.Mesh(new THREE.SphereGeometry(0.22,12,10),
+    mat({color:0xffffff,roughness:0.5}));
+  ball.position.set(0,0.31,0);ball.castShadow=true;pitchG.add(ball);
+  /* floodlight fixtures around the inner roof ring */
+  var fix=[];
+  for(var i=0;i<72;i++){
+    var pt=sePoint(A*0.478,B*0.478,i/72*Math.PI*2,49.4);
+    fix.push({p:[pt.x,pt.y,pt.z],ry:Math.atan2(pt.x,pt.z)});
+  }
+  var fixMesh=instBoxes(1.7,0.7,0.5,mat({color:0xffffff,emissive:0xffffff,emissiveIntensity:0.5,roughness:0.4}),fix);
+  fixMesh.name="lights";trussG.add(fixMesh);
+})();
+
+/* ---- esplanade / parking garages / station / context ---- */
 var cars=[],turbine;
 (function(){
   var groundTex=grassTex.clone();groundTex.needsUpdate=true;groundTex.repeat.set(60,60);
   var ground=new THREE.Mesh(new THREE.CircleGeometry(1500,48),
     new THREE.MeshStandardMaterial({map:groundTex,color:0xa9b596,roughness:1}));
   ground.rotation.x=-Math.PI/2;ground.position.y=-0.15;ground.receiveShadow=true;scene.add(ground);
-  var paveMat=new THREE.MeshStandardMaterial({map:paveTex,roughness:0.95});paveTex.repeat.set(16,14);
-  var espSide=box(138,7.4,432,new THREE.MeshStandardMaterial({map:concTex,color:0x9aa0a2,roughness:0.95}),-10,3.2,345);
-  espSide.name="parking";plazaG.add(espSide);
-  var esp=box(136,0.5,430,paveMat,-10,7.1,345);esp.name="plaza";plazaG.add(esp);
-  for(var i=0;i<5;i++){
-    var path=box(9,0.25,410,new THREE.MeshStandardMaterial({color:0x8fae6d,roughness:1}),-58+i*24,7.5,345,(i-2)*0.03);
-    path.name="plaza";plazaG.add(path);
+  var paveMat=mat({map:paveTex,roughness:0.95,side:THREE.DoubleSide});paveTex.repeat.set(16,14);
+  var concSide=mat({map:concTex,color:0xa8adb0,roughness:0.95});
+  var darkCore=mat({color:0x2c343a,roughness:1});
+  var asphalt=mat({color:0x3c4247,roughness:0.95});
+  var deckGrass=mat({color:0x7d9a5e,roughness:1});
+  var pathMat=mat({color:0xcac2b2,roughness:0.95,side:THREE.DoubleSide});
+  parkLightMat=mat({color:0xfff2d8,emissive:0xffd9a0,emissiveIntensity:0.12,roughness:0.5});
+  lampMat=mat({color:0xfff6e0,emissive:0xffe2b0,emissiveIntensity:0.15,roughness:0.4});
+
+  /* paved apron ring around the stadium */
+  var apron=ringMesh([[1.03,0.07],[1.24,0.07]],A,B,100,paveMat,36,2);
+  apron.name="plaza";plazaG.add(apron);
+
+  /* ===== four four-storey car parks under the Esplanade (P1-P3 + guest) ===== */
+  var deckZ0=178,deckZ1=562,deckW=136,blocks=4;
+  var blockLen=(deckZ1-deckZ0)/blocks;
+  var parked=[],columns=[],lightStrips=[];
+  var carCols=[0xb9bcbe,0x27313c,0x7a1f24,0x3c5a78,0xd8d3c8,0x14181d,0x8f9296,0x5a6b78];
+  for(var b=0;b<blocks;b++){
+    var cz=deckZ0+blockLen*(b+0.5);
+    var core=box(116,9.6,blockLen-7,darkCore,0,4.8,cz);core.name="parking";plazaG.add(core);
+    for(var lv=0;lv<4;lv++){
+      var slabY=2.4*(lv+1);
+      var slab=box(deckW,0.45,blockLen-4,concSide,0,slabY-0.22,cz);
+      slab.name="parking";plazaG.add(slab);
+      lightStrips.push({p:[-64,slabY-0.55,cz],sz:blockLen-12});
+      lightStrips.push({p:[64,slabY-0.55,cz],sz:blockLen-12});
+      for(var zz=cz-blockLen/2+8;zz<cz+blockLen/2-6;zz+=6.4){
+        if(rand()<0.82)parked.push({p:[-62,slabY-2.4+0.78,zz],ry:Math.PI/2,c:carCols[Math.floor(rand()*carCols.length)]});
+        if(rand()<0.82)parked.push({p:[62,slabY-2.4+0.78,zz+3.1],ry:Math.PI/2,c:carCols[Math.floor(rand()*carCols.length)]});
+      }
+    }
+    for(var cz2=cz-blockLen/2+4;cz2<cz+blockLen/2-2;cz2+=8){
+      columns.push({p:[-67.4,4.8,cz2]});columns.push({p:[67.4,4.8,cz2]});
+    }
+    /* vehicle entrances east + west: dark mouth, ramp, barrier, P sign, height limit */
+    [1,-1].forEach(function(sd){
+      var mouth=box(1.2,3.4,13,darkCore,sd*68.2,1.7,cz);mouth.name="parking";plazaG.add(mouth);
+      var ramp=box(15,0.4,11,asphalt,sd*75.5,0.55,cz);ramp.rotation.z=-sd*0.09;ramp.name="parking";plazaG.add(ramp);
+      var arm=box(0.16,0.16,5.6,mat({color:0xc8102e,roughness:0.6}),sd*73,1.15,cz-4.4);
+      arm.rotation.x=0.5;plazaG.add(arm);
+      var post=box(0.5,1.15,0.5,concSide,sd*73,0.57,cz-7);plazaG.add(post);
+      var ps=signPlane(b<3?("P"+(b+1)):"P Gäste",7,3.4,"#0b3d91","#ffffff");
+      ps.position.set(sd*69.4,7.6,cz);ps.rotation.y=sd*Math.PI/2;ps.name="parking";plazaG.add(ps);
+      var hs=signPlane("2,0 m",3.6,2,"#f5d90a","#16202b");
+      hs.position.set(sd*69.4,4.6,cz+8.5);hs.rotation.y=sd*Math.PI/2;plazaG.add(hs);
+    });
   }
-  var ramp=box(120,1.2,60,paveMat,0,3.4,128);ramp.rotation.x=0.1;ramp.name="plaza";plazaG.add(ramp);
-  var ub=box(34,6,20,darkGlass,-30,10,545);ub.name="plaza";plazaG.add(ub);
-  var ubSign=textSprite("U-Bahn Fröttmaning",32,"#bfe0ff");ubSign.position.set(-30,20,545);plazaG.add(ubSign);
-  var pl=textSprite("广场 Esplanade 543×136 m",38);pl.position.set(60,22,420);plazaG.add(pl);
-  var a9=box(34,0.3,1500,new THREE.MeshStandardMaterial({color:0x3c4247,roughness:0.95}),265,0.05,0);scene.add(a9);
-  var a9lab=textSprite("A9 高速公路（东）",32);a9lab.position.set(265,16,-260);scene.add(a9lab);
+  var parkedMesh=instBoxes(1.82,1.48,4.45,mat({color:0xffffff,roughness:0.4,metalness:0.3}),parked);
+  parkedMesh.name="parking";plazaG.add(parkedMesh);
+  var colMesh=instBoxes(0.85,9.6,0.85,concSide,columns,true);colMesh.name="parking";plazaG.add(colMesh);
+  plazaG.add(instBoxes(0.35,0.14,1,parkLightMat,lightStrips));
+
+  /* ===== Esplanade deck: grass, sigmoidal paths, promenade ===== */
+  var deck=box(deckW+2,0.35,deckZ1-deckZ0+4,deckGrass,0,DECK_Y-0.18,(deckZ0+deckZ1)/2);
+  deck.name="plaza";plazaG.add(deck);
+  var fore=box(152,0.35,66,paveMat,0,DECK_Y-0.18,148);fore.name="plaza";plazaG.add(fore);
+  var promPts=[];
+  for(var pz=deckZ0-6;pz<=deckZ1+4;pz+=24)promPts.push([Math.sin(pz*0.008)*7,pz]);
+  var prom=ribbon(promPts,36,pathMat,DECK_Y+0.03);prom.name="plaza";plazaG.add(prom);
+  [-46,46].forEach(function(off){
+    var pts=[];
+    for(var pz2=deckZ0;pz2<=deckZ1;pz2+=20)pts.push([off+Math.sin(pz2*0.021+off)*11,pz2]);
+    var path=ribbon(pts,6.5,pathMat,DECK_Y+0.03);path.name="plaza";plazaG.add(path);
+  });
+  /* grass berms echoing the Fröttmaninger Heide */
+  var berms=[];
+  for(var bi=0;bi<26;bi++){
+    var bx=(rand()<0.5?-1:1)*(30+rand()*30),bz=deckZ0+20+rand()*(deckZ1-deckZ0-40);
+    berms.push({p:[bx,DECK_Y+0.15,bz],sx:7+rand()*9,sy:0.7+rand()*0.7,sz:5+rand()*7});
+  }
+  var bermMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(1,12,8),
+    mat({color:0x6d8a50,roughness:1}),berms.length);
+  var bm4=new THREE.Matrix4();
+  berms.forEach(function(bm,i){
+    bm4.makeScale(bm.sx,bm.sy,bm.sz);bm4.setPosition(bm.p[0],bm.p[1],bm.p[2]);
+    bermMesh.setMatrixAt(i,bm4);
+  });
+  bermMesh.receiveShadow=true;bermMesh.name="plaza";plazaG.add(bermMesh);
+  /* grand stair down at the south end + side ramps */
+  var steps=[];
+  for(var si=0;si<24;si++)steps.push({p:[0,DECK_Y-0.21-si*0.41,deckZ1+3+si*1.55]});
+  var stair=instBoxes(64,0.42,1.7,concSide,steps,true);stair.name="plaza";plazaG.add(stair);
+  [-42,42].forEach(function(sx){
+    var sr=box(9,0.4,42,pathMat,sx,DECK_Y/2,deckZ1+20);
+    sr.rotation.x=Math.atan2(DECK_Y,42);sr.name="plaza";plazaG.add(sr);
+  });
+  var espLab=textSprite("广场 Esplanade 543×136 m",38);espLab.position.set(0,26,430);plazaG.add(espLab);
+  var parkLab=textSprite("四层停车楼 · 约 9,800 车位",34,"#bfe0ff");parkLab.position.set(112,18,370);plazaG.add(parkLab);
+
+  /* flags, lamps, wayfinding totems, fan stalls along the promenade */
+  var poleMat=mat({color:0xd7dde1,roughness:0.35,metalness:0.7});
+  var flagCols=[0xc8102e,0xf2f0ea];
+  for(var fz=215;fz<=535;fz+=40){
+    [-21,21].forEach(function(fx,fi){
+      var pole=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.12,11,8),poleMat);
+      pole.position.set(fx,DECK_Y+5.5,fz);pole.castShadow=true;plazaG.add(pole);
+      var fgeo=new THREE.PlaneGeometry(3.6,2.1,6,1);fgeo.translate(1.8,0,0);
+      var flag=new THREE.Mesh(fgeo,mat({color:flagCols[(fi+fz/40)%2],roughness:0.85,side:THREE.DoubleSide}));
+      flag.position.set(fx,DECK_Y+9.6,fz);flag.name="plaza";plazaG.add(flag);flagMeshes.push(flag);
+    });
+  }
+  var lampPoles=[],lampHeads=[];
+  for(var lz=200;lz<=550;lz+=44){
+    [-34,34].forEach(function(lx){
+      lampPoles.push({p:[lx,DECK_Y+3.4,lz]});
+      lampHeads.push({p:[lx,DECK_Y+6.9,lz]});
+    });
+  }
+  plazaG.add(instBoxes(0.16,6.8,0.16,poleMat,lampPoles));
+  var headMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(0.42,10,8),lampMat,lampHeads.length);
+  lampHeads.forEach(function(lh,i){bm4.makeTranslation(lh.p[0],lh.p[1],lh.p[2]);headMesh.setMatrixAt(i,bm4);});
+  plazaG.add(headMesh);
+  [[-26,250,"Eingang Süd →"],[26,340,"← U6 Fröttmaning"],[-26,450,"P1 · P2 · P3"],[26,520,"Eingang Süd →"]].forEach(function(tw){
+    var totem=box(0.7,4.6,2.6,mat({color:0x16202b,roughness:0.7}),tw[0],DECK_Y+2.3,tw[1]);
+    totem.name="plaza";plazaG.add(totem);
+    var ts=signPlane(tw[2],7.5,1.7,"#16202b","#ffffff");
+    ts.position.set(tw[0]+(tw[0]<0?0.45:-0.45),DECK_Y+3.9,tw[1]);
+    ts.rotation.y=tw[0]<0?Math.PI/2:-Math.PI/2;plazaG.add(ts);
+  });
+  [[-52,270,"BREZEL"],[52,315,"FAN TREFF"],[-52,405,"FC BAYERN"],[52,465,"BREZEL"],[-52,505,"FAN TREFF"]].forEach(function(st,idx){
+    var counter=box(7,1.15,3,mat({color:0xe8e6df,roughness:0.85}),st[0],DECK_Y+0.57,st[1]);
+    counter.name="plaza";plazaG.add(counter);
+    var roof=new THREE.Mesh(new THREE.ConeGeometry(5.6,2,4),
+      mat({color:idx%2?0xf2f0ea:0xc8102e,roughness:0.85,side:THREE.DoubleSide}));
+    roof.position.set(st[0],DECK_Y+3.6,st[1]);roof.rotation.y=Math.PI/4;roof.castShadow=true;
+    roof.name="plaza";plazaG.add(roof);
+    var ss=signPlane(st[2],6.4,1.3,idx%2?"#16202b":"#c8102e","#ffffff");
+    ss.position.set(st[0]+(st[0]<0?2.2:-2.2),DECK_Y+2.1,st[1]);
+    ss.rotation.y=st[0]<0?Math.PI/2:-Math.PI/2;plazaG.add(ss);
+  });
+
+  /* statues on the Esplanade: Beckenbauer + Gerd Müller (arms raised) */
+  var bronze=mat({color:0x6b4a2f,roughness:0.45,metalness:0.65});
+  function statue(x,z,armsUp,label){
+    var g=new THREE.Group();g.position.set(x,DECK_Y,z);
+    var plinth=box(3.4,1.1,3.4,concSide,0,0.55,0);plinth.name="plaza";g.add(plinth);
+    var legs=box(0.85,1.7,0.6,bronze,0,1.95,0);legs.name="plaza";g.add(legs);
+    var torso=new THREE.Mesh(new THREE.CapsuleGeometry(0.42,1.05,4,10),bronze);
+    torso.position.y=3.55;torso.castShadow=true;torso.name="plaza";g.add(torso);
+    var head=new THREE.Mesh(new THREE.SphereGeometry(0.34,12,10),bronze);
+    head.position.y=4.75;head.name="plaza";g.add(head);
+    [-1,1].forEach(function(sd){
+      var arm=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.15,1.9,8),bronze);
+      if(armsUp){arm.position.set(sd*0.85,4.9,0);arm.rotation.z=-sd*0.65;}
+      else{arm.position.set(sd*0.62,3.5,0);arm.rotation.z=sd*0.28;}
+      arm.castShadow=true;arm.name="plaza";g.add(arm);
+    });
+    var ballS=new THREE.Mesh(new THREE.SphereGeometry(0.42,12,10),bronze);
+    ballS.position.set(0.85,1.52,0.4);ballS.name="plaza";g.add(ballS);
+    var lab=textSprite(label,17);lab.position.y=7.4;g.add(lab);
+    plazaG.add(g);
+  }
+  statue(-27,302,false,"贝肯鲍尔像");
+  statue(27,302,true,"盖德·穆勒像");
+
+  /* matchday fan flow streaming north along the promenade */
+  var fanN=IS_MOBILE?170:300;
+  fanFlow=new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.19,0.85,3,8),
+    mat({color:0xffffff,roughness:0.85}),fanN);
+  var fanPalette=[0xc8102e,0xf0f0ee,0x27313c,0x7a1f24,0xd8d3c8,0x3c5a78];
+  var fcol=new THREE.Color();
+  for(var fi2=0;fi2<fanN;fi2++){
+    fanData.push({x:(rand()-0.5)*30,z:deckZ0+rand()*(deckZ1-deckZ0),
+      sp:2.2+rand()*2.4,ph:rand()*6.28,dir:rand()<0.82?1:-1});
+    fanFlow.setColorAt(fi2,fcol.set(fanPalette[Math.floor(rand()*fanPalette.length)]));
+  }
+  fanFlow.name="plaza";plazaG.add(fanFlow);
+
+  /* ===== Fröttmaning U-Bahn station (U6, 4 tracks, 2 island platforms) ===== */
+  var stX=-198,stZ=545;
+  var ballast=box(52,0.3,360,mat({color:0x6a6f72,roughness:1}),stX,0.05,stZ);
+  ballast.name="station";plazaG.add(ballast);
+  var railMat2=mat({color:0xb9c4cb,roughness:0.3,metalness:0.85});
+  [-16,-4,8,20].forEach(function(off){
+    [-0.75,0.75].forEach(function(ro){
+      var rail=box(0.14,0.16,360,railMat2,stX+off+ro,0.28,stZ);plazaG.add(rail);
+    });
+  });
+  [-10,14].forEach(function(off){
+    var plat=box(8,1.1,195,concSide,stX+off,0.55,stZ);plat.name="station";plazaG.add(plat);
+    var edge=box(8.2,0.12,195,pathMat,stX+off,1.14,stZ);plazaG.add(edge);
+    for(var wz=stZ-84;wz<=stZ+84;wz+=24){
+      var wp=box(0.3,6.4,0.3,poleMat,stX+off,4.3,wz);plazaG.add(wp);
+    }
+  });
+  /* white wave canopy over the platforms */
+  for(var seg=0;seg<7;seg++){
+    var canopySeg=new THREE.Mesh(
+      new THREE.CylinderGeometry(17,17,27,18,1,true,Math.PI*0.72,Math.PI*0.56),
+      mat({color:0xeef1f2,roughness:0.5,side:THREE.DoubleSide}));
+    canopySeg.rotation.x=Math.PI/2;
+    canopySeg.rotation.y=0;
+    canopySeg.position.set(stX+2,-5.6+Math.sin(seg*1.1)*0.8,stZ-84+seg*28);
+    canopySeg.castShadow=true;canopySeg.name="station";plazaG.add(canopySeg);
+  }
+  var uSign=signPlane("U",4.6,4.6,"#0b3d91","#ffffff");
+  uSign.position.set(stX+30,7.5,stZ-70);uSign.rotation.y=Math.PI/2;uSign.name="station";plazaG.add(uSign);
+  var uPost=box(0.35,7.5,0.35,poleMat,stX+30,3.75,stZ-70);plazaG.add(uPost);
+  var stLab=textSprite("U-Bahn Fröttmaning · U6",34,"#bfe0ff");
+  stLab.position.set(stX,22,stZ-40);plazaG.add(stLab);
+  var stSign=signPlane("Fröttmaning",22,3,"#16202b","#ffffff");
+  stSign.position.set(stX+14,5.6,stZ-60);stSign.rotation.y=Math.PI/2;stSign.name="station";plazaG.add(stSign);
+  /* U6 train: silver body, blue band, dark windows */
+  ubahn=new THREE.Group();
+  for(var car=0;car<3;car++){
+    var cg=new THREE.Group();cg.position.z=car*19.5-19.5;
+    var bodyT=box(2.9,2.5,18.6,mat({color:0xd7dde1,roughness:0.35,metalness:0.5}),0,2.15,0);
+    bodyT.name="station";cg.add(bodyT);
+    var bandT=box(2.96,0.85,18.6,mat({color:0x1c3f6e,roughness:0.25,metalness:0.3}),0,2.75,0);
+    bandT.name="station";cg.add(bandT);
+    var stripe=box(2.96,0.4,18.6,mat({color:0x2f7fd0,roughness:0.5}),0,1.35,0);cg.add(stripe);
+    var roofT=box(2.5,0.35,18.2,mat({color:0x9aa2a8,roughness:0.6}),0,3.55,0);cg.add(roofT);
+    ubahn.add(cg);
+  }
+  ubahn.position.set(stX+8,0.35,stZ);
+  plazaG.add(ubahn);
+  /* footbridges: north to the Esplanade, south to P+R */
+  function bridge(x0,z0,y0,x1,z1,y1){
+    var len=Math.hypot(x1-x0,z1-z0);
+    var deckB=box(len,0.55,7,concSide,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2);
+    deckB.rotation.y=-Math.atan2(z1-z0,x1-x0);
+    deckB.rotation.z=Math.atan2(y1-y0,len);
+    deckB.name="station";plazaG.add(deckB);
+    [-3.4,3.4].forEach(function(off){
+      var railB=box(len,0.12,0.12,railMat2,(x0+x1)/2,(y0+y1)/2+1.15,(z0+z1)/2+off);
+      railB.rotation.y=-Math.atan2(z1-z0,x1-x0);plazaG.add(railB);
+    });
+    for(var bp=0.18;bp<1;bp+=0.27){
+      var px=x0+(x1-x0)*bp,pz=z0+(z1-z0)*bp,py=y0+(y1-y0)*bp;
+      var colB=box(0.7,py,0.7,concSide,px,py/2,pz);plazaG.add(colB);
+    }
+  }
+  bridge(stX+24,468,4.6,-66,468,DECK_Y);
+  bridge(stX+10,632,4.6,-120,648,6.5);
+  /* P+R Fröttmaning garage with rooftop solar */
+  var pr=new THREE.Group();pr.position.set(-88,0,668);
+  for(var pl2=0;pl2<5;pl2++){
+    var pslab=box(112,0.45,62,concSide,0,3*(pl2+1),0);pslab.name="station";pr.add(pslab);
+  }
+  var prCore=box(104,14.6,54,darkCore,0,7.3,0);prCore.name="station";pr.add(prCore);
+  var prSign=signPlane("P+R FRÖTTMANING",44,5,"#0b3d91","#ffffff");
+  prSign.position.set(0,12.5,-31.6);prSign.rotation.y=Math.PI;prSign.name="station";pr.add(prSign);
+  var solar=[];
+  for(var sx2=-48;sx2<=48;sx2+=8)for(var sz2=-24;sz2<=24;sz2+=9)
+    solar.push({p:[sx2,15.9,sz2],rx:-0.42});
+  pr.add(instBoxes(7,0.16,7.6,mat({color:0x1d3a5f,roughness:0.25,metalness:0.5}),solar));
+  plazaG.add(pr);
+
+  /* ===== coach parks, guest car park, bicycle parking ===== */
+  function busLot(cx,cz,w,d,rows,ry){
+    var lot=box(w,0.18,d,asphalt,cx,0.02,cz,ry);lot.name="parking";plazaG.add(lot);
+    var buses=[],wins=[];
+    for(var r=0;r<rows;r++)for(var i=0;i<Math.floor(w/16);i++){
+      var bx=cx-w/2+9+i*16,bz=cz-d/2+9+r*(d-16)/Math.max(1,rows-1);
+      if(rand()<0.88){buses.push({p:[bx,1.65,bz],ry:ry||0,c:[0xf0f0ee,0xc8102e,0x3c5a78,0xd8d3c8][Math.floor(rand()*4)]});
+        wins.push({p:[bx,2.35,bz],ry:ry||0});}
+    }
+    var bm=instBoxes(2.6,3.1,11.4,mat({color:0xffffff,roughness:0.45,metalness:0.25}),buses,true);
+    bm.name="parking";plazaG.add(bm);
+    plazaG.add(instBoxes(2.66,0.95,10.6,mat({color:0x1c3f6e,roughness:0.25}),wins));
+  }
+  busLot(0,-222,236,74,3,0);            /* north coach park (240 places) */
+  busLot(196,262,64,150,8,0);   /* south coach park (110 places) */
+  var guestLot=box(120,0.18,86,asphalt,-228,0.02,-178);guestLot.name="parking";plazaG.add(guestLot);
+  var guestCars=[];
+  for(var gr=0;gr<5;gr++)for(var gi=0;gi<16;gi++)
+    if(rand()<0.8)guestCars.push({p:[-282+gi*7.2,0.78,-208+gr*15],ry:Math.PI/2,
+      c:carCols[Math.floor(rand()*carCols.length)]});
+  var guestMesh=instBoxes(1.82,1.48,4.45,mat({color:0xffffff,roughness:0.4,metalness:0.3}),guestCars);
+  guestMesh.name="parking";plazaG.add(guestMesh);
+  var guestSign=signPlane("Gästeparkplatz · 客队停车场",30,4,"#0b3d91","#ffffff");
+  guestSign.position.set(-228,6,-132);guestSign.name="parking";plazaG.add(guestSign);
+  var bikeRacks=[];
+  for(var bk=0;bk<22;bk++)bikeRacks.push({p:[-52+bk*2.1,0.5,-158]});
+  plazaG.add(instBoxes(0.12,1,1.7,railMat2,bikeRacks));
+  var bikeSign=signPlane("Fahrräder",11,2.2,"#2e7d46","#ffffff");
+  bikeSign.position.set(-30,3.4,-158);plazaG.add(bikeSign);
+
+  /* ===== roads: service ring roads + A9 motorway east ===== */
+  var roadE=box(15,0.14,860,asphalt,88,0.02,150);roadE.name="plaza";plazaG.add(roadE);
+  var roadW=box(15,0.14,640,asphalt,-88,0.02,60);roadW.name="plaza";plazaG.add(roadW);
+  var roadSign=signPlane("Werner-Heisenberg-Allee",30,3.4,"#2e7d46","#ffffff");
+  roadSign.position.set(88,5.5,420);roadSign.rotation.y=Math.PI/2;plazaG.add(roadSign);
+  var a9=box(36,0.3,1600,new THREE.MeshStandardMaterial({color:0x3c4247,roughness:0.95}),272,0.05,0);
+  scene.add(a9);
+  var dashes=[];
+  for(var dz=-760;dz<760;dz+=18){dashes.push({p:[263,0.26,dz]});dashes.push({p:[281,0.26,dz+9]});}
+  scene.add(instBoxes(0.32,0.06,6,new THREE.MeshStandardMaterial({color:0xe8e6df,roughness:0.8}),dashes));
+  [253,291].forEach(function(gx){
+    var guard=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.75,1600),
+      new THREE.MeshStandardMaterial({color:0xb9c4cb,roughness:0.4,metalness:0.7}));
+    guard.position.set(gx,0.55,0);scene.add(guard);
+  });
+  var gantry=box(38,0.6,0.6,steelMat,272,7.4,-150);scene.add(gantry);
+  [-1,1].forEach(function(sd){scene.add(box(0.6,7.4,0.6,steelMat,272+sd*18,3.7,-150));});
+  var a9Sign=signPlane("A9  München · Nürnberg",30,4.4,"#0b3d91","#ffffff");
+  a9Sign.position.set(272,5.2,-150.6);a9Sign.rotation.y=Math.PI;scene.add(a9Sign);
+  var a9lab=textSprite("A9 高速公路（东）",32);a9lab.position.set(272,16,-300);scene.add(a9lab);
   var carInst=new THREE.InstancedMesh(new THREE.BoxGeometry(2,1.5,4.6),
     new THREE.MeshStandardMaterial({roughness:0.4,metalness:0.3}),42);
   var col=new THREE.Color();
   for(var i=0;i<42;i++){col.setHSL(rand(),0.35,0.35+rand()*0.4);carInst.setColorAt(i,col);
-    cars.push({z:-700+i*34,lane:i%2?257:273,dir:i%2?1:-1,sp:22+rand()*14});}
+    cars.push({z:-700+i*34,lane:i%2?264:280,dir:i%2?1:-1,sp:22+rand()*14});}
   scene.add(carInst);window.__carInst=carInst;
+
+  /* heath paths west + trees (kept clear of built areas) */
+  var heathPts=[];
+  for(var hz=-320;hz<=420;hz+=40)heathPts.push([-300+Math.sin(hz*0.012)*36,hz]);
+  var heath=ribbon(heathPts,5,pathMat,0.06);scene.add(heath);
   var trunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22,0.3,2.4,6),
-    new THREE.MeshStandardMaterial({color:0x5d4630,roughness:1}),260);
+    new THREE.MeshStandardMaterial({color:0x5d4630,roughness:1}),300);
   var leaves=new THREE.InstancedMesh(new THREE.ConeGeometry(2.1,5.4,8),
-    new THREE.MeshStandardMaterial({color:0x4e7240,roughness:1}),260);
-  var m4=new THREE.Matrix4();
-  for(var i=0;i<260;i++){
+    new THREE.MeshStandardMaterial({color:0x4e7240,roughness:1}),300);
+  var m4=new THREE.Matrix4(),placed=0,guard2=0;
+  while(placed<300&&guard2<4000){
+    guard2++;
     var x,z;
-    if(i<110){x=-200+rand()*400;z=150+rand()*280;if(Math.abs(x)<160&&z<420)x+=x<0?-200:200;}
-    else if(i<190){x=185+rand()*250;z=-420+rand()*760;}
-    else{x=-430+rand()*260;z=-420+rand()*760;}
-    var s=0.8+rand()*0.9;
-    m4.compose(new THREE.Vector3(x,1.2*s,z),new THREE.Quaternion(),new THREE.Vector3(s,s,s));trunks.setMatrixAt(i,m4);
-    m4.compose(new THREE.Vector3(x,5.1*s,z),new THREE.Quaternion(),new THREE.Vector3(s,s,s));leaves.setMatrixAt(i,m4);
+    var zone=rand();
+    if(zone<0.34){x=-470+rand()*240;z=-460+rand()*980;}
+    else if(zone<0.58){x=320+rand()*260;z=-460+rand()*980;}
+    else if(zone<0.8){x=-240+rand()*480;z=-470+rand()*150;}
+    else{x=-470+rand()*940;z=640+rand()*260;}
+    if(Math.abs(x)<175&&z>-300&&z<640)continue;
+    if(x>230&&x<315)continue;
+    if(x<-140&&x>-300&&z>330&&z<740)continue;
+    if(x>-175&&x<15&&z>595&&z<735)continue;
+    var sc2=0.8+rand()*0.9;
+    m4.compose(new THREE.Vector3(x,1.2*sc2,z),new THREE.Quaternion(),new THREE.Vector3(sc2,sc2,sc2));
+    trunks.setMatrixAt(placed,m4);
+    m4.compose(new THREE.Vector3(x,5.1*sc2,z),new THREE.Quaternion(),new THREE.Vector3(sc2,sc2,sc2));
+    leaves.setMatrixAt(placed,m4);
+    placed++;
   }
+  trunks.count=leaves.count=placed;
   trunks.castShadow=leaves.castShadow=true;scene.add(trunks,leaves);
+  /* Fröttmaning wind turbine on the hill, north-west */
   turbine=new THREE.Group();
   var mast=new THREE.Mesh(new THREE.CylinderGeometry(1.4,2.4,78,10),
     new THREE.MeshStandardMaterial({color:0xe8ecec,roughness:0.5}));
   mast.position.y=39;turbine.add(mast);
   var rotor=new THREE.Group();rotor.position.set(3.4,78,0);
-  for(var i=0;i<3;i++){
-    var holder=new THREE.Group();holder.rotation.x=i*Math.PI*2/3;
+  for(var i2=0;i2<3;i2++){
+    var holder=new THREE.Group();holder.rotation.x=i2*Math.PI*2/3;
     holder.add(box(0.5,34,1.6,new THREE.MeshStandardMaterial({color:0xf2f4f4,roughness:0.5}),0,17,0));
     rotor.add(holder);
   }
   turbine.add(rotor);turbine.userData.rotor=rotor;
-  turbine.position.set(-430,0,-190);scene.add(turbine);
+  turbine.position.set(-450,0,-260);scene.add(turbine);
+  var turbLab=textSprite("Fröttmaning 风力发电机",30);turbLab.position.set(-450,96,-260);scene.add(turbLab);
   var skyMat=new THREE.MeshStandardMaterial({color:0x9db2c0,roughness:1});
-  for(var i=0;i<26;i++){var h=18+rand()*46;
-    var b=box(16+rand()*22,h,16,skyMat,-420+i*34+rand()*10,h/2,880+rand()*160);b.castShadow=false;scene.add(b);}
-  var ml=textSprite("慕尼黑市中心方向（南）",42);ml.position.set(0,86,900);scene.add(ml);
+  for(var i3=0;i3<26;i3++){var h=18+rand()*46;
+    var bld=box(16+rand()*22,h,16,skyMat,-440+i3*36+rand()*10,h/2,980+rand()*160);
+    bld.castShadow=false;scene.add(bld);}
+  var ml=textSprite("慕尼黑市中心方向（南）",42);ml.position.set(0,92,980);scene.add(ml);
 })();
 
 /* ---- people 1.7 m ---- */
 var people=[
- {id:"herzog",name:"雅克·赫尔佐格",role:"建筑师 · Herzog & de Meuron",pos:[16,7.6,240],color:0x27313c,story:"与德梅隆共同设计安联球场：把整座球场包进一层会发光的菱形气枕表皮，远看像一只停在荒原上的橡皮艇（Schlauchboot）。",rel:"与德梅隆为合伙人；委托方为拜仁与慕尼黑1860共同组建的球场公司。"},
- {id:"demeuron",name:"皮埃尔·德梅隆",role:"建筑师 · Herzog & de Meuron",pos:[22,7.6,240],color:0x5a4a3a,story:"看台碗做得极陡、极贴近球场——最近座席距边线约 7.5 m，三层看台倾角约 24°/30°/34°，把观众压到球员身边。",rel:"与赫尔佐格合伙设计；结构由 Arup 与 Sailer Stepan and Partners 完成。"},
+ {id:"herzog",name:"雅克·赫尔佐格",role:"建筑师 · Herzog & de Meuron",pos:[16,9.9,240],color:0x27313c,story:"与德梅隆共同设计安联球场：把整座球场包进一层会发光的菱形气枕表皮，远看像一只停在荒原上的橡皮艇（Schlauchboot）。",rel:"与德梅隆为合伙人；委托方为拜仁与慕尼黑1860共同组建的球场公司。"},
+ {id:"demeuron",name:"皮埃尔·德梅隆",role:"建筑师 · Herzog & de Meuron",pos:[22,9.9,240],color:0x5a4a3a,story:"看台碗做得极陡、极贴近球场——最近座席距边线约 7.5 m，三层看台倾角约 24°/30°/34°，把观众压到球员身边。",rel:"与赫尔佐格合伙设计；结构由 Arup 与 Sailer Stepan and Partners 完成。"},
  {id:"engineer",name:"结构工程师",role:"Arup / Sailer Stepan and Partners",pos:[-58,44,58],color:0xe8a812,story:"悬挑钢屋盖罩住全部座席，中央只留椭圆开口露天。径向桁架把屋盖荷载传回外圈，ETFE 气枕靠持续充气保持挺括，膜厚仅 0.2 mm。",rel:"把建筑师的气枕表皮变成可建造的钢结构体系。"},
  {id:"fan",name:"南看台球迷",role:"Südkurve 站立区",pos:[0,3.4,66],color:0xc8102e,story:"南看台下层是拜仁死忠的站立区。国内 75,024 人容量中站立区共 13,342 人，南看台占 9,336 人。",rel:"主场之夜气枕亮起红色——那是写给全城看的信号。"},
  {id:"keeper",name:"草皮养护员",role:"球场运营",pos:[14,0.1,20],color:0x2e7d46,story:"球场 105×68 m，草皮总面积 72×111 m。屋盖开口让阳光雨水直达草皮，全部座席却都在遮蔽之下。",rel:"在 7.5 万观众与一块真草皮之间维持平衡。"},
- {id:"visitor",name:"今日游客",role:"参观者",pos:[-20,7.6,330],color:0x0b5fa5,story:"从 Fröttmaning 地铁站走上 543 m 长的抬高广场，脚下是约 9,800 个车位的停车场，仪式感从到达就开始。",rel:"与 2006 年世界杯开幕战的观众走同一条路。"}
+ {id:"visitor",name:"今日游客",role:"参观者",pos:[-14,9.9,338],color:0x0b5fa5,story:"乘 U6 到 Fröttmaning 站（四线两岛式站台），过天桥走上 543 m 长的抬高广场，脚下是四层停车楼约 9,800 个车位，仪式感从到达就开始。广场上有贝肯鲍尔与盖德·穆勒像。",rel:"与 2006 年世界杯开幕战的观众走同一条路。"}
 ];
 var peopleG=new THREE.Group();stadium.add(peopleG);
 people.forEach(function(p){
@@ -5203,7 +5731,10 @@ function flyTo(pos,tgt,dur){
 }
 var VIEWS={
   out:{p:new THREE.Vector3(330,190,430),g:new THREE.Vector3(0,22,0)},
-  plaza:{p:new THREE.Vector3(-24,14,520),g:new THREE.Vector3(0,34,60)},
+  plaza:{p:new THREE.Vector3(-24,17,545),g:new THREE.Vector3(0,34,60)},
+  entrance:{p:new THREE.Vector3(38,16,262),g:new THREE.Vector3(0,15,128)},
+  parking:{p:new THREE.Vector3(238,42,452),g:new THREE.Vector3(30,6,380)},
+  station:{p:new THREE.Vector3(-64,52,742),g:new THREE.Vector3(-170,8,545)},
   top:{p:new THREE.Vector3(6,640,130),g:new THREE.Vector3(0,0,10)},
   inn:{p:new THREE.Vector3(-86,58,-118),g:new THREE.Vector3(10,6,40)},
   pitch:{p:new THREE.Vector3(0,3,88),g:new THREE.Vector3(0,10,-60)},
@@ -5230,7 +5761,7 @@ function applyExplode(v){
   guideLines.geometry.setAttribute("position",new THREE.Float32BufferAttribute(gp,3));
   guideLines.visible=v>0.01;
   shellG.position.y=v*46;shellG.scale.setScalar(1+v*0.10);
-  trussG.position.y=v*26;bowlG.position.y=v*6;pitchG.position.y=-v*4;plazaG.position.y=-v*10;
+  trussG.position.y=v*26;bowlG.position.y=v*6;pitchG.position.y=-v*4;plazaG.position.y=-v*4;
 }
 function setMode(mode,fly){
   state.mode=mode;
@@ -5288,7 +5819,11 @@ function setNight(on){
   flood.intensity=on?90000:0;
   floodRing.material.emissiveIntensity=on?2.4:0.25;
   etfeMat.emissive.set(on?state.glow:0x000000);
-  etfeMat.emissiveIntensity=on?0.8:1;
+  etfeMat.emissiveIntensity=on?0.72:1;
+  if(lampMat)lampMat.emissiveIntensity=on?2.6:0.15;
+  if(parkLightMat)parkLightMat.emissiveIntensity=on?2.2:0.12;
+  if(canopyLightMat)canopyLightMat.emissiveIntensity=on?2.4:0.15;
+  if(letterMat)letterMat.color.set(on?0xffffff:0x0b3d91);
 }
 $("#fsBtn").addEventListener("click",function(){
   var app=$("#app");
@@ -5306,11 +5841,13 @@ var PARTS=[
  {id:"tier2",name:"中层看台",body:"倾角约 30°。中层与上层之间夹着 106 间包厢和商务座席层，环绕整圈。",src:"拜仁官网 Allianz Arena facts 页。"},
  {id:"tier3",name:"上层看台",body:"倾角约 34°，三层中最陡。最高处仍在屋盖遮蔽之内，俯瞰整块 105×68 m 球场。",src:"官方站倾角约数。"},
  {id:"boxes",name:"包厢层",body:"106 间大小不一的 VIP 包厢环绕球场，位于中层与上层看台之间，另有约 2,200 个商务与媒体座席。",src:"拜仁官网 Allianz Arena facts 页。"},
- {id:"seats",name:"座椅与人群",body:"国内容量 75,024 人，国际比赛 70,000 人。本页座椅与观众均由 InstancedMesh 实例化生成，逐实例着色，人群带轻微起伏。",src:"官方站现行口径；模型为抽样实例，非逐座还原。"},
+ {id:"seats",name:"座椅与人群",body:"国内容量 75,024 人，国际比赛 70,000 人；中层看台座椅 2018 年起改为红色，南北下层为站立区。",src:"官方站现行口径。"},
  {id:"pitch",name:"球场草皮",body:"比赛面 105×68 m，草皮总面积 72×111 m，围栏内总面 120×83 m。屋盖开口让阳光与雨水直达草皮——这是真草皮活下去的条件。",src:"官方站球场数据。"},
- {id:"entrance",name:"入口",body:"入口在气枕表皮下部切入：玻璃带与门洞藏在菱形气枕之下，立面没有外露柱网，整栋建筑只读作一个发光的体量。",src:"外观造型，对照真实照片。"},
- {id:"plaza",name:"广场 Esplanade",body:"南侧抬高广场 543×136 m，是从 Fröttmaning 地铁站走向球场的仪式性引道，景观步道呼应 Fröttmaninger Heide 荒原。",src:"官方站广场尺寸。"},
- {id:"parking",name:"停车场",body:"广场下方是四层停车场，约 9,800 个车位，被称为欧洲最大的多层停车场之一；球场内另有约 1,200 个车位。",src:"拜仁官网 Allianz Arena facts 页。"},
+ {id:"entrance",name:"球场入口与检票口",body:"主队球迷走南入口（Eingang Süd），从广场台面经安检桌、排队栏杆到旋转检票口；客队走北入口，与主队人流分开。入口按 A–H 分区字母找座位，玻璃门洞藏在气枕表皮下部、雨棚之下，立面没有外露柱网。",src:"官方站交通与入口指引；分区字母见官方球场平面图。"},
+ {id:"plaza",name:"广场 Esplanade",body:"南侧抬高广场 543×136 m、高 0–12 m缓升，是从 Fröttmaning 地铁站走向南入口的仪式性引道：草坪上蛇形步道呼应 Fröttmaninger Heide 荒原，沿途有旗帜、导视牌、球迷摊位，2025 年广场以贝肯鲍尔命名（Franz-Beckenbauer-Platz 5），并立有贝肯鲍尔与盖德·穆勒像。",src:"官方站广场尺寸；地址更名见 2025 年官方消息。"},
+ {id:"parking",name:"多层停车楼与大巴停车场",body:"广场下方是四座四层停车楼（P1–P3 等），共约 9,800 个车位，为欧洲最大的球场停车设施之一；限高 2.0 m，车牌识别进出，南北两端分层进出以便散场分流。球场内另有两层约 1,200 个车位；大巴车位 350 个（北 240、南 110），客队另有约 900 位停车场，北入口旁有自行车停放区。",src:"官方站现行停车数据。"},
+ {id:"station",name:"Fröttmaning 地铁站与 P+R",body:"U6 线 Fröttmaning 站在球场西南，为比赛日人流建成四线两岛式站台、白色波浪站棚；北天桥接广场、南天桥接 P+R 停车楼（屋顶有光伏板）。从 Marienplatz 乘 U6 约 16 分钟，下车步行约 10–15 分钟穿过广场到南入口。",src:"官方站交通页；站台形式见车站资料。"},
+ {id:"store",name:"FC Bayern Store 与博物馆",body:"三层（Level 3）的 FC Bayern Store 约 1,000 m²，经 H 区楼梯或 Welcome Zone Ost 的 T4 电梯到达；同层还有 FC Bayern Museum 与球场导览起点。模型把商店与博物馆招牌放在东南、西南玻璃带示意其位置。",src:"官方站商店与餐饮页。"},
  {id:"lights",name:"照明与大屏",body:"屋盖内缘一圈泛光灯距球场约 45 m；南北两端各有一块 LED 视频墙，中心高约 42.5 m。",src:"官方站：现行大屏 2×200 m²（旧资料 2×100 m²）。"}
 ];
 function showCard(title,body,src){
@@ -5367,7 +5904,7 @@ function tabSplit(){
   "<h3>剖切位置（剖面模式）</h3>"+
   "<div class='ctl'><label>剖切面</label><input id='sec' type='range' min='-70' max='70' value='"+state.section+"'><output>东西向</output></div>"+
   "<h3>相机机位</h3><div class='grid'>"+
-  [["out","外观全景"],["plaza","广场人视"],["top","俯视"],["inn","内场"],["pitch","球场边"],["sec","剖面"],["night","夜景机位"]].map(function(v){
+  [["out","外观全景"],["plaza","广场人视"],["entrance","南入口"],["parking","停车楼"],["station","地铁站"],["top","俯视"],["inn","内场"],["pitch","球场边"],["sec","剖面"],["night","夜景机位"]].map(function(v){
     return "<button data-view='"+v[0]+"'>"+v[1]+"</button>";}).join("")+"</div>"+
   "<div class='ctl'><label>视场角 FOV</label><input id='fov' type='range' min='32' max='78' value='"+state.fov+"'><output id='fovo'>"+state.fov+"°</output></div>";
   $("#ex").addEventListener("input",function(){applyExplode(this.value/100);$("#exo").textContent=this.value+"%";});
@@ -5402,7 +5939,7 @@ function tabSplit(){
   });
 }
 var buildStages=[
- {t:"2002 年 10 月 21 日 · 奠基",d:"Fröttmaning 荒原上开工，拜仁与慕尼黑1860 共同出资。"},
+ {t:"2002 年 10 月 21 日 · 奠基",d:"Fröttmaning 荒原上开工，拜仁与慕尼黑1860 共同出资；广场下四层停车楼与地铁站同步扩建。"},
  {t:"2003 · 混凝土看台碗",d:"三层看台与包厢层浇筑成型，倾角逐层变陡。"},
  {t:"2004 · 悬挑钢屋盖",d:"径向钢桁架合龙，罩住全部座席，中央留椭圆开口。"},
  {t:"2004 年秋 · 第一块 ETFE 气枕",d:"菱形气枕开始包裹立面与屋面，最终达 2,784 块、66,500 m²。"},
@@ -5442,7 +5979,7 @@ function tabParts(){
     b.addEventListener("click",function(){
       var p=PARTS.filter(function(x){return x.id===b.dataset.part;})[0];
       showCard(p.name,p.body,p.src);
-      var views={etfe:"out",truss:"sec",bowl:"inn",tier1:"inn",tier2:"inn",tier3:"inn",boxes:"inn",seats:"inn",pitch:"pitch",entrance:"plaza",plaza:"plaza",parking:"plaza",lights:"inn"};
+      var views={etfe:"out",truss:"sec",bowl:"inn",tier1:"inn",tier2:"inn",tier3:"inn",boxes:"inn",seats:"inn",pitch:"pitch",entrance:"entrance",plaza:"plaza",parking:"parking",station:"station",store:"entrance",lights:"inn"};
       if(views[p.id]==="sec")setMode("sec");
       else{if(state.mode==="sec")setMode("out",false);flyTo(VIEWS[views[p.id]].p,VIEWS[views[p.id]].g,2.2);}
     });
@@ -5568,7 +6105,12 @@ function tabData(){
    ["看台倾角","下 ≈24° · 中 ≈30° · 上 ≈34°","公开资料约数"],
    ["包厢","106 间","拜仁官网 facts 页"],
    ["大屏 / 泛光","2 块 LED 墙高约 42.5 m；泛光距场约 45 m","官方站（大屏现行 2×200 m²）"],
-   ["广场","Esplanade 543 × 136 m，下方停车场约 9,800 位","官方站 / 拜仁官网"],
+   ["广场","Esplanade 543 × 136 m × 0–12 m，覆盖面积约 73,900 m²","官方站现行"],
+   ["停车","四座四层停车楼约 9,800 位（限高 2.0 m）；球场内两层约 1,200 位","官方站现行"],
+   ["大巴 / 客队","大巴 350 位（北 240 · 南 110）；客队停车场约 900 位","官方站现行"],
+   ["地铁","U6 Fröttmaning 站，四线两岛式站台，天桥接广场与 P+R","官方站交通页"],
+   ["商店 / 博物馆","FC Bayern Store 三层约 1,000 m²；博物馆同层","官方站商店页"],
+   ["地址","Franz-Beckenbauer-Platz 5（2025 年命名，5 为贝肯鲍尔球衣号）","官方消息"],
    ["占地","约 37,600 m²；总用地约 171,000 m²","项目资料"],
    ["设计 / 结构","Herzog & de Meuron / Arup、Sailer Stepan and Partners","项目资料"],
    ["时间","2002-10-21 奠基 · 2005-05-30 开幕 · 2006 世界杯开幕场","官方资料"],
@@ -5580,7 +6122,7 @@ function tabData(){
   "<p class='mut'>来源：<a href='https://allianz-arena.com/en/arena/facts/general-information' target='_blank' rel='noopener'>allianz-arena.com 官方数据</a> · "+
   "<a href='https://fcbayern.com/en/club/allianz-arena' target='_blank' rel='noopener'>拜仁官方</a> · "+
   "<a href='https://www.muenchen.de/en/sights/attractions/allianz-arena-stadium-munich-frottmaning' target='_blank' rel='noopener'>慕尼黑市</a></p>"+
-  "<p class='mut'>模型实例：座椅 "+window.__counts.seats.toLocaleString()+" 个、人群 "+window.__counts.crowd.toLocaleString()+" 个（抽样实例化，非逐座还原）。</p>";
+  "";
 }
 
 /* ---- hand-drawn sheet ---- */
@@ -5634,6 +6176,7 @@ function drawSheet(){
   jl(px-113.5*ps,py+150*ps,px+113.5*ps,py+150*ps,2);txt("227 m",px,py+172*ps,32);
   jl(px+142*ps,py-129*ps,px+142*ps,py+129*ps,2);txt("258 m",px+166*ps,py,32);
   txt("N ↑ · Südkurve 在南",px,py-152*ps,30);
+  txt("广场 Esplanade 543×136 m · 下方四层停车约 9,800 位 · U6 Fröttmaning",900,1104,32);
   txt("容量 75,024 · 站立区 13,342（南 9,336 / 北 4,006）",900,1150,34);
   txt("数据：allianz-arena.com 官方现行口径（旧口径高 50 m / 气枕 2,760 块）",900,1204,27);
   c.toBlob(function(b){
@@ -5731,11 +6274,26 @@ function animate(now){
   }
   controls.update();
   if(camera.position.y<2.2)camera.position.y=2.2;
-  controls.target.x=THREE.MathUtils.clamp(controls.target.x,-320,320);
+  controls.target.x=THREE.MathUtils.clamp(controls.target.x,-400,400);
   controls.target.y=THREE.MathUtils.clamp(controls.target.y,0,90);
-  controls.target.z=THREE.MathUtils.clamp(controls.target.z,-320,560);
+  controls.target.z=THREE.MathUtils.clamp(controls.target.z,-380,700);
   if(crowdMat.userData.sh)crowdMat.userData.sh.uniforms.uTime.value=t;
   if(turbine)turbine.userData.rotor.rotation.x+=dt*0.9;
+  for(var fli=0;fli<flagMeshes.length;fli++)
+    flagMeshes[fli].rotation.y=Math.sin(t*2.1+fli*1.37)*0.28;
+  if(ubahn)ubahn.position.z=545+Math.sin(t*0.07)*86;
+  if(fanFlow&&frame%2===0){
+    var fm=new THREE.Matrix4(),fq=new THREE.Quaternion(),fe=new THREE.Euler();
+    fanData.forEach(function(fd,fi3){
+      fd.z-=fd.dir*fd.sp*dt*2;
+      if(fd.z<186)fd.z=554;if(fd.z>554)fd.z=186;
+      fe.set(0,fd.dir>0?Math.PI:0,0);fq.setFromEuler(fe);
+      fm.compose(new THREE.Vector3(fd.x+Math.sin(fd.z*0.008)*7,
+        DECK_Y+0.92+Math.abs(Math.sin(t*5+fd.ph))*0.07,fd.z),fq,new THREE.Vector3(1,1,1));
+      fanFlow.setMatrixAt(fi3,fm);
+    });
+    fanFlow.instanceMatrix.needsUpdate=true;
+  }
   if(rain.visible){
     var p=rain.geometry.attributes.position;
     var op=rain.userData.open||1;
