@@ -55,6 +55,10 @@ input[type=range]{flex:1;min-height:44px;accent-color:var(--acc);min-width:0}
 .rel{display:flex;flex-direction:column;gap:5px;margin:8px 0}
 .rel button{text-align:left;font-size:12.5px}
 .rel small{opacity:.7}
+.bigbtn{display:block;width:100%;margin:8px 0;color:#fff;background:var(--acc2);border:0;border-radius:11px;padding:13px;font-size:14.5px;min-height:48px;cursor:pointer}
+.bigbtn:disabled{opacity:.45;cursor:default}
+.dlrow{display:flex;gap:8px}.dlrow button{flex:1;min-height:46px}
+.dlrow button:disabled{opacity:.45;cursor:default}
 .dl{display:inline-block;margin:6px 6px 0 0;color:#fff;background:var(--acc2);border-radius:9px;padding:10px 13px;text-decoration:none;font-size:13px;min-height:38px}
 @media(max-width:760px){
  #title{max-width:50vw;padding:6px 9px}#title h1{font-size:15px}#title p{display:none}
@@ -120,11 +124,11 @@ var PARTS={
  tower1:{name:"一号塔（西塔）",desc:"88 层、451.9 米。平面是两个正方形旋转 45° 叠出的伊斯兰八角星，星角之间填入圆弧凸窗；塔身向上六次收分，每次收分处墙面微微外倾。",num:"高 451.9 m · 88 层 · 屋面 378.6 m"},
  tower2:{name:"二号塔（东塔）",desc:"与一号塔完全相同的双子塔。两塔由不同施工联合体建造：一号塔由日本 Hazama 牵头，二号塔由韩国三星物产牵头。",num:"高 451.9 m · 88 层 · 地下 5 层"},
  facade:{name:"不锈钢与玻璃幕墙",desc:"横向不锈钢带与玻璃窗带交替，层层带遮阳构件，抵挡赤道高角度烈日；不锈钢与夹层玻璃柔和反射阳光，塔身随天光变色。",num:"不锈钢 + 夹层玻璃 · 每层设遮阳"},
- crown:{name:"塔冠与尖顶",desc:"塔身收分后转为层层退台的锥形塔冠，再收成细长钢尖顶。尖顶把总高推到 451.9 米，使双子塔在 1996–2004 年间成为世界最高建筑。",num:"尖顶段约 73.3 m · 最高使用层 375 m"},
- annex:{name:"圆形附楼",desc:"每座塔外侧贴着一座 44 层的圆形附楼，补足八角星平面在低层缺少的办公面积，也让塔身下半段多出一道圆弧轮廓。",num:"44 层 · 圆形平面"},
+ crown:{name:"塔冠与尖顶",desc:"塔身在 60、73、82 层斜收，84 层以上转为逐级退台的塔冠，竖向肋与横向不锈钢带一路收进鳍片基座锥、环球与细长钢尖顶。尖顶把总高推到 451.9 米，使双子塔在 1996–2004 年间成为世界最高建筑。",num:"尖顶段约 73.3 m · 最高使用层 375 m"},
+ annex:{name:"圆形附楼",desc:"每座塔朝安邦路（北）一侧贴着一座 44 层的圆形附楼（直径约 21 米），以短颈与塔身相连，补足八角星平面在低层缺少的办公面积，也让塔身下半段多出一道圆弧轮廓。",num:"44 层 · 直径约 21 m · 朝安邦路"},
  bridge:{name:"空中天桥",desc:"双层天桥连接 41–42 层空中大堂，也是两塔之间的疏散通道。天桥不与塔身刚接：它搁在滑动支座上，下方倒 V 形双铰拱腿锚在两塔 29 层，让两塔在风中各自摆动。",num:"长 58.4 m · 高 170 m · 重 750 吨"},
  core:{name:"中央核心筒",desc:"约 23×23 米的方形混凝土核心筒容纳电梯、楼梯与设备井，占平面约 23%。双层高速电梯先把人送到 41–42 层空中大堂，再换乘上行。",num:"核心筒约 23×23 m"},
- columns:{name:"16 根周边巨柱",desc:"16 根高强钢筋混凝土圆柱沿八角星的星角与凹角排成一圈，与每层环梁连成「软筒」；柱径由塔脚约 2.4 米向上收细，并随塔身收分向内倾斜。38–40 层设伸臂桁架把核心筒与外圈柱连紧。",num:"16 根 · 柱径 2.4 m → 约 1.2 m"},
+ columns:{name:"16 根周边巨柱",desc:"16 根高强钢筋混凝土圆柱沿八角星的星角与凹角排成一圈，与每层环梁连成「软筒」；柱径由塔脚约 2.4 米向上收细，并随塔身收分向内倾斜。38–40 层设伸臂桁架把核心筒与外圈柱连紧。",num:"16 根 · 柱径 2.4 m → 1.4 m"},
  foundation:{name:"桩筏基础",desc:"每座塔重约 30 万吨，坐在 4.5 米厚筏板上，筏板下 104 根矩形摩擦桩深 40–105 米，长短不一，为的是在倾斜的石灰岩面上让沉降均匀。",num:"筏板 4.5 m · 104 根桩 · 深 40–105 m"},
  podium:{name:"Suria KLCC 裙楼",desc:"两塔脚下六层购物中心 Suria KLCC，向南朝 KLCC 公园与湖面展开；音乐厅等文化设施也收在裙楼与周边建筑里。",num:"6 层 · 朝公园一侧展开"},
  park:{name:"KLCC 公园与交响湖",desc:"约 20 公顷公园是景观大师布雷·马克思的晚期作品，约 1 万平方米的交响湖正对裙楼，夜间音乐喷泉与双塔灯光同框，是经典机位。",num:"公园约 20 公顷 · 湖面约 1 万 m²"},
@@ -134,7 +138,7 @@ var PARTS={
 var PEOPLE=[
  {id:"pelli",name:"西萨·佩里",role:"建筑师",rel:"设计双子塔",pos:[-54,0,64],color:0x2e5f8a,story:"阿根廷裔美国建筑师。他把两个正方形旋转叠成伊斯兰八角星平面，让超高层塔楼带上马来西亚的文化印记。"},
  {id:"mahathir",name:"马哈蒂尔·穆罕默德",role:"时任总理 · 委托方",rel:"要求「一眼认出是马来西亚」",pos:[-40,0,72],color:0x6b4a2f,story:"KLCC 城市中心计划的推动者。他要求设计要有马来西亚与伊斯兰特色，佩里由此把平面改成八角星。"},
- {id:"engineer",name:"结构工程师",role:"Thornton Tomasetti 等",rel:"混凝土结构与天桥设计",pos:[0,179.7,0],color:0xc8552e,story:"他们用高强混凝土代替钢结构，并为天桥设计滑动支座与双铰拱腿，让 750 吨重的桥能在两塔之间滑动。"},
+ {id:"engineer",name:"结构工程师",role:"Thornton Tomasetti 等",rel:"混凝土结构与天桥设计",pos:[0,170.2,0],scale:0.5,insideBridge:true,color:0xc8552e,story:"他们用高强混凝土代替钢结构，并为天桥设计滑动支座与双铰拱腿，让 750 吨重的桥能在两塔之间滑动。"},
  {id:"workers",name:"施工团队",role:"Hazama / 三星物产联合体",rel:"两塔分别施工",pos:[60,0,58],color:0xd9a441,story:"一号塔与二号塔由两支不同国家的联合体同时施工；1995 年天桥提升就位，1996 年尖顶吊装、双塔建成。"},
  {id:"visitor",name:"今日游客",role:"天桥与 86 层观景台",rel:"使用者",pos:[0,3.9,168],color:0x3f8a5a,story:"游客先乘双层电梯到 170 米高的天桥，再上 86 层观景台（约 370 米），隔空与另一座塔的尖顶对望。"}
 ];
@@ -179,15 +183,17 @@ function facadeTexture(night){
  var g=c.getContext("2d"),floors=4,fh=256/floors;
  for(var f=0;f<floors;f++){
   var y=f*fh;
-  g.fillStyle=night?"#5a6874":"#e3e8ec";g.fillRect(0,y,256,fh*0.34);           /* 不锈钢带 */
+  g.fillStyle=night?"#6b7a86":"#eef1f3";g.fillRect(0,y,256,fh*0.34);           /* 不锈钢带 */
   g.fillStyle=night?"#05070a":"#8f979e";g.fillRect(0,y+fh*0.30,256,3);          /* 遮阳挑板阴影 */
-  g.fillStyle=night?"#26333f":"#5d8296";g.fillRect(0,y+fh*0.34,256,fh*0.66);    /* 玻璃 */
+  g.fillStyle=night?"#26333f":"#42606f";g.fillRect(0,y+fh*0.34,256,fh*0.66);    /* 玻璃 */
   if(night){for(var i=0;i<30;i++){if(Math.random()<0.7){g.fillStyle=Math.random()<0.8?"#ffd98a":"#cfe6ff";
     g.fillRect(4+Math.floor(Math.random()*15)*16,y+fh*0.42+Math.random()*fh*0.42,9,7);}}}
   else{var gr=g.createLinearGradient(0,y+fh*0.34,0,y+fh);gr.addColorStop(0,"rgba(190,220,235,.55)");gr.addColorStop(1,"rgba(40,70,85,.15)");
     g.fillStyle=gr;g.fillRect(0,y+fh*0.34,256,fh*0.66);}
-  g.fillStyle=night?"#000":"rgba(70,80,88,.85)";
-  for(var m=0;m<=16;m++)g.fillRect(m*16-1,y,2,fh);                              /* 竖框 */
+  g.fillStyle=night?"#000":"rgba(52,64,72,.95)";
+  for(var m=0;m<=16;m++)g.fillRect(m*16-1.5,y,3,fh);                            /* 竖向肋/竖框 */
+  g.fillStyle=night?"rgba(255,255,255,.10)":"rgba(255,255,255,.5)";
+  for(var m2=0;m2<16;m2++)g.fillRect(m2*16+2,y,1.5,fh);                         /* 肋侧高光 */
   g.fillStyle=night?"#1c2126":"#e8ecee";g.fillRect(0,y,256,2);
  }
  var t=new THREE.CanvasTexture(c);
@@ -204,7 +210,7 @@ var MAT={
  core:clipMat(new THREE.MeshStandardMaterial({color:0xd8b36a,roughness:0.85})),
  slab:clipMat(new THREE.MeshStandardMaterial({color:0xe4e0d4,roughness:0.9,side:THREE.DoubleSide})),
  glass:clipMat(new THREE.MeshStandardMaterial({color:0x3d6274,roughness:0.18,metalness:0.4,emissive:0x22404e,emissiveIntensity:0.25})),
- bridgeGlass:clipMat(new THREE.MeshStandardMaterial({color:0x7fb2c4,roughness:0.15,metalness:0.3,transparent:true,opacity:0.88,emissive:0xffca7a,emissiveIntensity:0})),
+ bridgeGlass:clipMat(new THREE.MeshStandardMaterial({color:0x7fb2c4,roughness:0.15,metalness:0.3,transparent:true,opacity:0.55,emissive:0xffca7a,emissiveIntensity:0})),
  podium:clipMat(new THREE.MeshStandardMaterial({color:0xd9d4c8,roughness:0.8})),
  podiumGlass:clipMat(new THREE.MeshStandardMaterial({color:0x4a7082,roughness:0.2,metalness:0.35,emissive:0xffca7a,emissiveIntensity:0})),
  pile:clipMat(new THREE.MeshStandardMaterial({color:0x9a8f7c,roughness:0.95}))
@@ -213,8 +219,8 @@ var MAT={
 function starR(theta,R){return R*(0.90+0.10*Math.cos(8*theta))+R*0.010*Math.cos(16*theta)}
 function starPoint(theta,R){var r=starR(theta,R);return [r*Math.cos(theta),r*Math.sin(theta)]}
 /* 塔身收分剖面 [高度, 半径]：六次收分 + 塔冠退台 */
-var PROFILE=[[0,23.6],[46,23.3],[92,22.9],[94,22.2],[140,21.8],[142,21.0],[188,20.5],[190,19.6],[236,19.0],[238,18.0],
- [282,17.3],[284,16.2],[322,15.4],[324,14.2],[348,13.0],[356,11.6],[364,10.0],[371,8.4],[378.6,6.8]];
+var PROFILE=[[0,23.6],[110,23.1],[190,22.4],[243,21.7],[256,20.5],[299,19.7],[312,18.3],
+ [337,17.5],[350,15.9],[357,14.9],[358.5,14.0],[363,12.7],[364.5,11.8],[369,10.5],[370.5,9.6],[375,8.4],[378.6,7.4]];
 function radiusAt(y){
  if(y<=0)return PROFILE[0][1];
  for(var i=1;i<PROFILE.length;i++){if(y<=PROFILE[i][0]){
@@ -238,9 +244,44 @@ function loftTower(y0,y1,seg){
  geo.setIndex(idx);geo.computeVertexNormals();
  return geo;
 }
-function beam(a,b,r,mat,parent){
+/* 竖向肋：沿塔身剖面贴合的窄带（16 道，对应星角与凹角） */
+function ribGeometry(y0,y1){
+ var rings=PROFILE.filter(function(p){return p[0]>=y0-0.01&&p[0]<=y1+0.01});
+ if(rings[0][0]>y0)rings.unshift([y0,radiusAt(y0)]);
+ if(rings[rings.length-1][0]<y1)rings.push([y1,radiusAt(y1)]);
+ var pos=[],idx=[],base=0;
+ for(var k=0;k<16;k++){
+  var th=k/16*Math.PI*2+Math.PI/16;
+  rings.forEach(function(rg){
+   var r=starR(th,rg[1])+0.30,cx=r*Math.cos(th),cz=r*Math.sin(th);
+   var tx=-Math.sin(th)*0.42,tz=Math.cos(th)*0.42;
+   pos.push(cx-tx,rg[0],cz-tz,cx+tx,rg[0],cz+tz);
+  });
+  for(var i=0;i<rings.length-1;i++){var a=base+i*2;idx.push(a,a+2,a+1,a+1,a+2,a+3);}
+  base+=rings.length*2;
+ }
+ var geo=new THREE.BufferGeometry();
+ geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+ geo.setIndex(idx);geo.computeVertexNormals();return geo;
+}
+/* 收分台阶的水平挑檐环（贴合八角星轮廓） */
+function ledgeGeometry(ys){
+ var pos=[],idx=[],base=0,N=96;
+ ys.forEach(function(y){
+  var rOut=radiusAt(y-1.2)+0.34,rIn=radiusAt(y+1.2)+0.05;
+  for(var i=0;i<=N;i++){var th=i/N*Math.PI*2;
+   var po=starPoint(th,rOut),pi=starPoint(th,rIn);
+   pos.push(po[0],y,po[1],pi[0],y+0.55,pi[1]);}
+  for(var i2=0;i2<N;i2++){var a=base+i2*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+  base+=(N+1)*2;
+ });
+ var geo=new THREE.BufferGeometry();
+ geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+ geo.setIndex(idx);geo.computeVertexNormals();return geo;
+}
+function beam(a,b,r,mat,parent,rTop){
  var dir=new THREE.Vector3().subVectors(b,a),len=dir.length();
- var m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,10),mat);
+ var m=new THREE.Mesh(new THREE.CylinderGeometry(rTop===undefined?r:rTop,r,len,10),mat);
  m.position.copy(a).addScaledVector(dir,0.5);
  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());
  m.castShadow=true;if(parent)parent.add(m);return m;
@@ -266,30 +307,32 @@ function buildTower(side){ /* side -1 西塔 / +1 东塔 */
  var id=side<0?"tower1":"tower2";
  /* 幕墙壳 */
  var shell=new THREE.Group();g.add(shell);
- var body=new THREE.Mesh(loftTower(0,348),MAT.facade);body.castShadow=true;body.receiveShadow=true;shell.add(body);
- var crownBody=new THREE.Mesh(loftTower(348,378.6),MAT.facade);crownBody.castShadow=true;shell.add(crownBody);
- /* 收分处不锈钢环带 */
- [93,141,189,237,283,323,348,356,364,371].forEach(function(y){
-  var r=radiusAt(y)+0.28,pts=[];
-  for(var i=0;i<=96;i++){var th=i/96*Math.PI*2,p=starPoint(th,r);pts.push(new THREE.Vector3(p[0],y,p[1]));}
-  var line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
-   new THREE.LineBasicMaterial({color:0xe8edf0}));
-  shell.add(line);
- });
- /* 塔冠退台环 + 尖顶 */
+ var body=new THREE.Mesh(loftTower(0,337),MAT.facade);body.castShadow=true;body.receiveShadow=true;shell.add(body);
+ var crownBody=new THREE.Mesh(loftTower(337,378.6),MAT.facade);crownBody.castShadow=true;crownBody.userData.crownBody=true;
+ /* 竖向肋（上部加密读法）+ 收分挑檐环：60/73/82 层斜收，84 层以上塔冠逐级退台 */
+ var ribMat=clipMat(new THREE.MeshStandardMaterial({color:0xd7dde1,roughness:0.38,metalness:0.55,side:THREE.DoubleSide,emissive:0x9db4c2,emissiveIntensity:0}));
+ var ribsLow=new THREE.Mesh(ribGeometry(150,337),ribMat);ribsLow.castShadow=true;shell.add(ribsLow);
+ var ledgesLow=new THREE.Mesh(ledgeGeometry([256,312]),ribMat);shell.add(ledgesLow);
  var crown=new THREE.Group();g.add(crown);
- [352,360,368,375].forEach(function(y){
-  var r=radiusAt(y);
-  var ring=new THREE.Mesh(new THREE.TorusGeometry(r*0.97,0.45,8,40),MAT.steel);
-  ring.rotation.x=Math.PI/2;ring.position.y=y;ring.castShadow=true;crown.add(ring);
- });
- cyl(6.9,6.9,1.4,MAT.steel,0,378.2,0,crown,32);                 /* 塔冠封口盖 */
- cyl(5.6,6.8,7,MAT.steel,0,382,0,crown,24);                    /* 尖顶基座鼓 */
- cyl(2.6,5.2,26,MAT.steel,0,398,0,crown,20);                   /* 锥形尖顶下段 */
- cyl(1.15,2.6,24,MAT.steel,0,423,0,crown,16);
- var ball=new THREE.Mesh(new THREE.SphereGeometry(1.7,16,12),MAT.steel);
- ball.position.y=437;crown.add(ball);
- cyl(0.16,0.75,16,MAT.steelDark,0,444,0,crown,10);             /* 针尖至 451.9 */
+ crown.add(crownBody);
+ var ribsCrown=new THREE.Mesh(ribGeometry(337,378.6),ribMat);ribsCrown.castShadow=true;crown.add(ribsCrown);
+ var ledgesCrown=new THREE.Mesh(ledgeGeometry([350,358.5,364.5,370.5,375]),ribMat);crown.add(ledgesCrown);
+ /* 尖顶：鳍片基座锥 + 环球 + 桅杆 + 球 + 针尖（总高 451.9） */
+ cyl(7.5,7.5,1.6,MAT.steel,0,378.4,0,crown,32);                 /* 屋面封口盖 */
+ cyl(4.6,6.9,9,MAT.steel,0,383.5,0,crown,24);                  /* 鳍片锥基座 */
+ for(var fi2=0;fi2<12;fi2++){var fa=fi2/12*Math.PI*2;
+  var fin=box(0.35,10.5,2.6,MAT.steel,Math.cos(fa)*5.4,384,Math.sin(fa)*5.4,crown);
+  fin.rotation.y=-fa+Math.PI/2;fin.rotation.x=0;}
+ cyl(3.1,4.6,12,MAT.steel,0,394,0,crown,20);
+ [401.5,404.5,407.5].forEach(function(y,i){                     /* 环球：层叠圆环 */
+  var rr=[2.9,3.5,2.9][i];
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(rr,0.62,8,28),MAT.steel);
+  ring.rotation.x=Math.PI/2;ring.position.y=y;ring.castShadow=true;crown.add(ring);});
+ cyl(1.5,2.7,20,MAT.steel,0,418,0,crown,16);                   /* 桅杆 */
+ cyl(0.85,1.5,13,MAT.steel,0,434.5,0,crown,12);
+ var ball=new THREE.Mesh(new THREE.SphereGeometry(1.55,16,12),MAT.steel);
+ ball.position.y=442.5;crown.add(ball);
+ cyl(0.10,0.55,9.4,MAT.steelDark,0,447.2,0,crown,10);          /* 针尖至 451.9 */
  var beacon=new THREE.Mesh(new THREE.SphereGeometry(0.85,10,8),
   new THREE.MeshBasicMaterial({color:0xff3b30,transparent:true,opacity:0.25}));
  beacon.position.y=450.5;crown.add(beacon);g.userData.beacon=beacon;
@@ -297,13 +340,15 @@ function buildTower(side){ /* side -1 西塔 / +1 东塔 */
  layerGroups.facade.push(shell,crown);
  regExplode(shell,side*46,6,0);regExplode(crown,side*46,74,0);
  /* 圆形附楼（外侧） */
- var annex=new THREE.Group();annex.position.set(side*24,0,6);g.add(annex);
- var anBody=cyl(11.5,12.4,186,MAT.facade,0,93,0,annex,36);
- anBody.geometry.attributes.uv.array.forEach(function(v,i,arr){arr[i]=v*(i%2?186/17.1:6)});
- cyl(9.5,11.5,7,MAT.steel,0,189.5,0,annex,36);
- cyl(6.5,9.5,6,MAT.steel,0,196,0,annex,28);
+ var annex=new THREE.Group();annex.position.set(0,0,-27);g.add(annex);
+ var anBody=cyl(10.8,11.3,184,MAT.facade,0,92,0,annex,36);
+ anBody.geometry.attributes.uv.array.forEach(function(v,i,arr){arr[i]=v*(i%2?184/17.1:6)});
+ box(11,176,15,MAT.glass,0,88,12,annex);                       /* 连接颈 */
+ cyl(11.3,11.3,1.8,MAT.steel,0,184.6,0,annex,36);              /* 平顶挑檐环 */
+ cyl(9.2,10.4,3.2,MAT.steel,0,187,0,annex,32);                 /* 退台鼓座 */
+ cyl(9.2,9.2,1.0,MAT.steelDark,0,189,0,annex,32);              /* 平屋面盖 */
  tagPart(annex,"annex");layerGroups.facade.push(annex);
- regExplode(annex,side*88,0,14);
+ regExplode(annex,side*24,0,-72);
  /* 结构：核心筒 + 16 柱 + 环梁 + 楼板 */
  var struct=new THREE.Group();g.add(struct);
  var core=box(23,280,23,MAT.core,0,140,0,struct);
@@ -312,12 +357,12 @@ function buildTower(side){ /* side -1 西塔 / +1 东塔 */
  tagPart(core,"core");
  for(var k=0;k<16;k++){
   var th=k/16*Math.PI*2+Math.PI/16;
-  var rB=starR(th,23.6)*0.9,rT=starR(th,radiusAt(348))*0.9;
+  var rB=starR(th,23.6)*0.9,rT=starR(th,radiusAt(337))*0.9;
   var col=beam(new THREE.Vector3(rB*Math.cos(th),0,rB*Math.sin(th)),
-               new THREE.Vector3(rT*Math.cos(th),348,rT*Math.sin(th)),1.15,MAT.concrete,struct);
+               new THREE.Vector3(rT*Math.cos(th),337,rT*Math.sin(th)),1.2,MAT.concrete,struct,0.7);
   col.userData.partId="columns";
  }
- [42,84,126,168,210,252,294,336].forEach(function(y){
+ [42,84,126,168,210,252,294,330].forEach(function(y){
   var r=radiusAt(y)*0.92;
   var ring=new THREE.Mesh(new THREE.TorusGeometry(r,0.8,6,44),MAT.concrete);
   ring.rotation.x=Math.PI/2;ring.position.y=y;ring.userData.partId="columns";struct.add(ring);
@@ -361,20 +406,23 @@ var towerL=buildTower(-1),towerR=buildTower(1);
 /* 空中天桥：双层桥身 + 倒 V 双铰拱腿（锚 29 层 ≈124 m） */
 var bridge=new THREE.Group();scene.add(bridge);
 (function(){
- var deck=box(58.4,8.6,5.6,MAT.bridgeGlass,0,174.3,0,bridge);
- box(58.4,1.1,6.6,MAT.steel,0,179.1,0,bridge);
- box(58.4,1.1,6.6,MAT.steel,0,169.5,0,bridge);
- box(58.4,0.7,6.2,MAT.steel,0,174.3,0,bridge);
- for(var i=-6;i<=6;i++)box(0.55,8.6,6.0,MAT.steel,i*4.4,174.3,0,bridge);
- var apex=new THREE.Vector3(0,166,0);
- beam(new THREE.Vector3(-28,124,0),apex,1.35,MAT.steel,bridge);
- beam(new THREE.Vector3(28,124,0),apex,1.35,MAT.steel,bridge);
- beam(new THREE.Vector3(-24.5,124,2.6),new THREE.Vector3(0,166,2.6),0.55,MAT.steelDark,bridge);
- beam(new THREE.Vector3(24.5,124,2.6),new THREE.Vector3(0,166,2.6),0.55,MAT.steelDark,bridge);
- beam(new THREE.Vector3(-24.5,124,-2.6),new THREE.Vector3(0,166,-2.6),0.55,MAT.steelDark,bridge);
- beam(new THREE.Vector3(24.5,124,-2.6),new THREE.Vector3(0,166,-2.6),0.55,MAT.steelDark,bridge);
+ var deck=box(58.4,9.0,5.3,MAT.bridgeGlass,0,174.7,0,bridge);
+ box(58.4,1.0,6.1,MAT.steel,0,179.4,0,bridge);                  /* 上弦 */
+ box(58.4,1.0,6.1,MAT.steel,0,170.0,0,bridge);                  /* 下弦 */
+ box(58.4,0.8,5.9,MAT.steel,0,174.7,0,bridge);                  /* 双层楼板带 */
+ for(var i=-6;i<=6;i++)box(0.5,9.0,5.7,MAT.steel,i*4.4,174.7,0,bridge);
+ var apex=new THREE.Vector3(0,168.6,0);
+ beam(new THREE.Vector3(-27,124,0),apex,0.85,MAT.steel,bridge);
+ beam(new THREE.Vector3(27,124,0),apex,0.85,MAT.steel,bridge);
+ [-2.4,2.4].forEach(function(zo){
+  beam(new THREE.Vector3(-29,124,zo),new THREE.Vector3(0,168.6,zo),0.42,MAT.steelDark,bridge);
+  beam(new THREE.Vector3(29,124,zo),new THREE.Vector3(0,168.6,zo),0.42,MAT.steelDark,bridge);});
+ beam(new THREE.Vector3(0,168.6,0),new THREE.Vector3(0,170.2,0),0.7,MAT.steel,bridge); /* 拱顶铰吊杆 */
+ [-27,27].forEach(function(x){                                  /* 29 层球铰支座 */
+  var kn=new THREE.Mesh(new THREE.SphereGeometry(1.5,14,10),MAT.steelDark);
+  kn.position.set(x,124,0);bridge.add(kn);});
  [-28.5,28.5].forEach(function(x){ /* 滑动支座示意 */
-  var b=box(4.5,2.2,7.5,new THREE.MeshStandardMaterial({color:0xc8552e,roughness:0.6}),x,168.2,0,bridge);
+  var b=box(4.5,2.2,6.8,new THREE.MeshStandardMaterial({color:0xc8552e,roughness:0.6}),x,168.2,0,bridge);
   b.userData.partId="bridge";});
  tagPart(bridge,"bridge");
  layerGroups.structure.push(bridge);layerGroups.facade.push(bridge);
@@ -512,16 +560,18 @@ var peopleGroup=new THREE.Group();scene.add(peopleGroup);
 var peopleMeshes={};
 PEOPLE.forEach(function(p){
  var g=new THREE.Group();g.position.set(p.pos[0],p.pos[1],p.pos[2]);
- var body=cyl(0.85,1.15,3.6,new THREE.MeshStandardMaterial({color:p.color,roughness:0.8}),0,2.4,0,g,12);
+ if(p.scale)g.scale.setScalar(p.scale);
+ var body=cyl(0.85,1.15,3.6,new THREE.MeshStandardMaterial({color:p.color,roughness:0.8}),0,1.8,0,g,12);
  var head=new THREE.Mesh(new THREE.SphereGeometry(0.95,14,10),
   new THREE.MeshStandardMaterial({color:0xe8c39a,roughness:0.8}));
- head.position.y=5.1;g.add(head);
+ head.position.y=4.5;g.add(head);
  var ring=new THREE.Mesh(new THREE.TorusGeometry(2.6,0.22,8,28),
   new THREE.MeshBasicMaterial({color:0xffb03a,transparent:true,opacity:0}));
  ring.rotation.x=Math.PI/2;ring.position.y=0.4;g.add(ring);
  g.userData={person:p,ring:ring};
  g.traverse(function(o){o.userData.personId=p.id});
- peopleGroup.add(g);peopleMeshes[p.id]=g;
+ if(p.insideBridge)bridge.add(g);else peopleGroup.add(g);
+ peopleMeshes[p.id]=g;
 });
 /* 建造塔吊 */
 var cranes=new THREE.Group();cranes.visible=false;scene.add(cranes);
@@ -606,6 +656,8 @@ function applyBuild(){
  updateGround();
  cranes.visible=state.building&&t>0.06&&t<0.97;
  peopleGroup.visible=t>0.96||!state.building;
+ if(typeof peopleMeshes!=="undefined"&&peopleMeshes.engineer)
+  peopleMeshes.engineer.visible=peopleGroup.visible;
  var stage=$("#stage");
  if(state.building){
   var stages=[[0.02,"1993 · 桩基施工：104 根摩擦桩深达 40–105 米"],
@@ -648,8 +700,8 @@ function applySun(){
 }
 /* 标签 */
 var LABELS=[
- {t:"尖顶 451.9 m",p:[47.5,452,0]},{t:"天桥 170 m · 41–42 层",p:[0,184,0]},
- {t:"八角星塔身 · 六次收分",p:[-72,300,0]},{t:"圆形附楼 44 层",p:[82,200,6]},
+ {t:"尖顶 451.9 m",p:[47.5,452,0]},{t:"天桥 170 m · 41–42 层",p:[0,185,0]},
+ {t:"八角星塔身 · 六次收分",p:[-72,300,0]},{t:"圆形附楼 44 层",p:[66,194,-27]},
  {t:"Suria KLCC 裙楼",p:[0,34,52]},{t:"交响湖",p:[0,6,196]},
  {t:"Menara Maxis",p:[168,216,66]},{t:"Menara 3",p:[268,272,196]},
  {t:"Jalan Ampang 安邦路",p:[-150,8,-128]}];
@@ -734,7 +786,9 @@ function selectPerson(id,fly){
  var card=$("#card");
  if(card){card.style.display="block";
   card.innerHTML="<h3>"+p.name+"</h3><p><b>"+p.role+"</b> · "+p.rel+"</p><p>"+p.story+"</p>";}
- if(fly!==false)flyTo({theta:0.5,phi:1.32,r:150,tx:p.pos[0],ty:p.pos[1]+14,tz:p.pos[2]});
+ if(fly!==false)flyTo(p.insideBridge
+  ?{theta:0.62,phi:1.30,r:190,tx:0,ty:172,tz:0}
+  :{theta:0.5,phi:1.32,r:150,tx:p.pos[0],ty:p.pos[1]+14,tz:p.pos[2]});
 }
 /* 预设机位 */
 var VIEWS={
@@ -928,7 +982,7 @@ function renderTask(){
  flyTo({theta:0.62,phi:1.24,r:560,tx:0,ty:160,tz:20});
 }
 function renderPeople(){
- sheet.innerHTML='<h2>人物与关系</h2><p>委托 → 设计 → 建造 → 使用。点任意人物，镜头飞近并在场景中亮起光圈（小人按比例放大示意）。</p>'+
+ sheet.innerHTML='<h2>人物与关系</h2><p>委托 → 设计 → 建造 → 使用。点任意人物，镜头飞近并在场景中亮起光圈（地面小人放大示意；结构工程师站在天桥下层内，透过玻璃可见）。</p>'+
  '<div class="rel">'+PEOPLE.map(function(p){
   return '<button data-person="'+p.id+'"><b>'+p.name+"</b> <small>"+p.role+" · "+p.rel+"</small></button>"}).join("")+"</div>"+
  '<div id="card"></div>'+
@@ -937,18 +991,92 @@ function renderPeople(){
   b.addEventListener("click",function(){selectPerson(b.dataset.person,true)})});
  if(state.person)selectPerson(state.person,false);
 }
+var outDur=15,outAspect="9:16";
+var annoLayers={dim:true,floor:true,part:true,era:true};
+var lastDrawing=null;
+function videoMime(){
+ if(typeof MediaRecorder==="undefined"||!canvas.captureStream)return "";
+ return ["video/mp4","video/webm;codecs=vp9","video/webm"].filter(function(m){
+  return MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m)})[0]||"";
+}
 function renderOut(){
- sheet.innerHTML='<h2>输出保存</h2>'+
- '<h3>建造过程视频</h3><p>录制一段约 10 秒的建造播放（1993–1996，带阶段字幕烧录），格式优先 MP4，不支持时降级 WebM 并明示。</p>'+
- '<div class="seg"><button id="recBtn">录制建造视频</button></div><div id="recOut"></div>'+
- '<h3>手绘尺寸标注图</h3><p>米白纸面墨线风：双塔立面 + 八角星平面，数字全部来自建筑档案。</p>'+
- '<div class="seg" id="annoSeg"><button data-v="all" class="on">全部标注</button><button data-v="dim">只看尺寸</button><button data-v="note">只看引注</button></div>'+
- '<div class="seg"><button id="drawBtn">生成标注图 PNG</button></div><div id="drawOut"></div>'+
- '<div id="card"></div>';
- var annoMode="all";
- wireSeg("annoSeg",function(v){annoMode=v});
+ var mime=videoMime();
+ sheet.innerHTML='<h2>输出 / 保存</h2>'+
+ '<p>导出不会改变你当前的视角与进度，完成后自动恢复。手绘标注只画建筑本体（不含配景与人物），为纸面图纸、默认昼景；建造视频跟随工具栏夜景与配景开关（开着夜景录的就是夜景建造）。</p>'+
+ '<h3>1 · 建造过程视频</h3>'+
+ '<p>1993 → 1996 建造过程，镜头环绕，带阶段字幕。保存格式：<b>'+(mime?(mime.indexOf("mp4")>=0?"MP4":"WebM（本浏览器不支持 MP4 录制，自动降级）"):"当前浏览器不支持画布录制")+'</b></p>'+
+ segHTML("durSeg",[["15","15 秒"],["30","30 秒"],["60","60 秒"]],String(outDur))+
+ segHTML("aspSeg",[["9:16","竖屏 9:16"],["16:9","横屏 16:9"],["1:1","方形 1:1"]],outAspect)+
+ '<button class="bigbtn" id="recBtn">录制并保存视频</button><div id="recOut"></div>'+
+ '<h3>2 · 手绘尺寸标注图</h3>'+
+ '<p>米白纸面墨线淡彩，手抖尺寸线 + 手绘箭头 + 引线注名。标注尺寸：451.9 m 总高、378.6 m 屋面、天桥 58.4 m / 170 m、附楼 44 层、两塔中心距约 95 m。</p>'+
+ '<div class="seg" id="annoSeg">'+
+ [["dim","总体尺寸"],["floor","分层标高"],["part","部件引注"],["era","材料年代"]].map(function(it){
+   return '<button data-v="'+it[0]+'" class="'+(annoLayers[it[0]]?"on":"")+'">'+it[1]+"</button>"}).join("")+"</div>"+
+ '<button class="bigbtn" id="drawBtn">生成手绘标注图</button>'+
+ '<div class="dlrow"><button id="pngBtn" disabled>下载 PNG（3200px）</button>'+
+ '<button id="pdfBtn" disabled>下载 PDF（A3）</button></div>'+
+ '<div id="drawOut"></div><div id="card"></div>';
+ wireSeg("durSeg",function(v){outDur=+v});
+ wireSeg("aspSeg",function(v){outAspect=v});
+ document.querySelectorAll("#annoSeg button").forEach(function(b){
+  b.addEventListener("click",function(){
+   annoLayers[b.dataset.v]=!annoLayers[b.dataset.v];
+   b.classList.toggle("on",annoLayers[b.dataset.v]);});
+ });
  $("#recBtn").addEventListener("click",function(){recordBuild(this)});
- $("#drawBtn").addEventListener("click",function(){makeDrawing(annoMode)});
+ $("#drawBtn").addEventListener("click",function(){makeDrawing()});
+ $("#pngBtn").addEventListener("click",function(){downloadDrawingPNG()});
+ $("#pdfBtn").addEventListener("click",function(){downloadDrawingPDF()});
+ if(lastDrawing){$("#pngBtn").disabled=false;$("#pdfBtn").disabled=false;showDrawingPreview();}
+}
+function showDrawingPreview(){
+ var out=$("#drawOut");if(!out||!lastDrawing)return;
+ out.innerHTML="";
+ var img=document.createElement("img");img.src=lastDrawing.toDataURL("image/png");
+ img.alt="双子塔手绘尺寸标注图";
+ img.style.cssText="width:100%;border-radius:10px;margin-top:8px;border:1px solid var(--line)";
+ out.appendChild(img);
+}
+function downloadDrawingPNG(){
+ if(!lastDrawing)return;
+ lastDrawing.toBlob(function(blob){
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="petronas-annotation.png";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+ },"image/png");
+}
+function downloadDrawingPDF(){
+ if(!lastDrawing)return;
+ var jpeg=lastDrawing.toDataURL("image/jpeg",0.92).split(",")[1];
+ var bin=atob(jpeg),bytes=new Uint8Array(bin.length);
+ for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+ var W=1190.55,H=841.89; /* A3 横向 pt */
+ var objs=[];
+ objs[1]="<< /Type /Catalog /Pages 2 0 R >>";
+ objs[2]="<< /Type /Pages /Kids [3 0 R] /Count 1 >>";
+ objs[3]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+W+" "+H+"] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>";
+ var content="q "+W+" 0 0 "+H+" 0 0 cm /Im1 Do Q";
+ objs[5]="<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream";
+ var parts=[],offsets=[],pos=0;
+ function push(x){parts.push(x);pos+=typeof x==="string"?x.length:x.length}
+ push("%PDF-1.4\n");
+ [1,2,3].forEach(function(n){offsets[n]=pos;push(n+" 0 obj\n"+objs[n]+"\nendobj\n")});
+ offsets[4]=pos;
+ push("4 0 obj\n<< /Type /XObject /Subtype /Image /Width "+lastDrawing.width+
+  " /Height "+lastDrawing.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+
+  bytes.length+" >>\nstream\n");
+ push(bytes);push("\nendstream\nendobj\n");
+ offsets[5]=pos;push("5 0 obj\n"+objs[5]+"\nendobj\n");
+ var xref=pos;
+ var tail="xref\n0 6\n0000000000 65535 f \n";
+ for(var n=1;n<=5;n++)tail+=("0000000000"+offsets[n]).slice(-10)+" 00000 n \n";
+ tail+="trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+ push(tail);
+ var blob=new Blob(parts,{type:"application/pdf"});
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download="petronas-annotation-A3.pdf";a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
 }
 var RENDER={explore:renderExplore,build:renderBuild,task:renderTask,people:renderPeople,out:renderOut};
 document.querySelectorAll("#tabs button").forEach(function(b){
@@ -963,57 +1091,72 @@ document.querySelectorAll("#tabs button").forEach(function(b){
 /* ================= 输出 ================= */
 function recordBuild(btn){
  var out=$("#recOut");
- if(!canvas.captureStream||typeof MediaRecorder==="undefined"){
+ var mime=videoMime();
+ if(!mime){
   out.innerHTML="<p>当前浏览器不支持画布录制，请换 Chrome / Edge 再试；手绘标注图仍可生成。</p>";return;
  }
- var mime=["video/mp4","video/webm;codecs=vp9","video/webm"].filter(function(m){
-  return MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m)})[0]||"";
- var prev={build:state.build,building:state.building,explode:state.explode,layer:state.layer,section:state.section};
+ var dims={"9:16":[720,1280],"16:9":[1280,720],"1:1":[960,960]}[outAspect];
+ var prev={build:state.build,building:state.building,explode:state.explode,layer:state.layer,
+  section:state.section,cam:{theta:cam.theta,phi:cam.phi,r:cam.r,tx:cam.tx,ty:cam.ty,tz:cam.tz}};
  state.explode=0;state.layer="all";state.section=100;applyExplode();applyLayer();applySection();
- flyTo({theta:0.34,phi:1.22,r:800,tx:0,ty:180,tz:20});
- var comp=document.createElement("canvas");
- comp.width=Math.min(1280,canvas.width);comp.height=Math.round(comp.width*canvas.height/Math.max(1,canvas.width));
+ camGoal=null;
+ cam.phi=1.26;cam.r=outAspect==="9:16"?920:(outAspect==="1:1"?850:780);
+ cam.tx=0;cam.ty=192;cam.tz=10;
+ var theta0=0.15;
+ var comp=document.createElement("canvas");comp.width=dims[0];comp.height=dims[1];
  var cg=comp.getContext("2d");
  var stream=comp.captureStream(30),chunks=[];
- var rec;try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6000000}:undefined)}
- catch(e){out.innerHTML="<p>录制启动失败："+e.message+"</p>";return}
+ var rec;try{rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8000000})}
+ catch(e){out.innerHTML="<p>录制启动失败："+e.message+"</p>";restorePrev();return}
+ function restorePrev(){
+  state.build=prev.build;state.building=false;state.explode=prev.explode;
+  state.layer=prev.layer;state.section=prev.section;
+  cam.theta=prev.cam.theta;cam.phi=prev.cam.phi;cam.r=prev.cam.r;
+  cam.tx=prev.cam.tx;cam.ty=prev.cam.ty;cam.tz=prev.cam.tz;camGoal=null;
+  applyExplode();applyLayer();applySection();applyBuild();
+ }
  rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};
  rec.onstop=function(){
-  var type=rec.mimeType||mime||"video/webm";
+  var type=rec.mimeType||mime;
   var blob=new Blob(chunks,{type:type});
   var ext=type.indexOf("mp4")>=0?"mp4":"webm";
   var a=document.createElement("a");a.className="dl";
-  a.href=URL.createObjectURL(blob);a.download="petronas-build-1993-1996."+ext;
-  a.textContent="保存建造视频（"+ext.toUpperCase()+" · "+(blob.size/1048576).toFixed(1)+" MB）";
+  a.href=URL.createObjectURL(blob);
+  a.download="petronas-build-1993-1996-"+outDur+"s-"+outAspect.replace(":","x")+"."+ext;
+  a.textContent="保存建造视频（"+ext.toUpperCase()+" · "+outDur+" 秒 · "+outAspect+" · "+(blob.size/1048576).toFixed(1)+" MB）";
   out.innerHTML="";out.appendChild(a);
-  state.build=prev.build;state.building=false;state.explode=prev.explode;
-  state.layer=prev.layer;state.section=prev.section;
-  applyExplode();applyLayer();applySection();applyBuild();
+  restorePrev();
   btn.disabled=false;btn.textContent="再录一次";
  };
- btn.disabled=true;btn.textContent="录制中…（约 10 秒）";
+ btn.disabled=true;btn.textContent="录制中…（"+outDur+" 秒，请勿切换页签）";
  state.build=0;state.building=true;applyBuild();
  rec.start(200);
- var t0=Date.now();
+ var t0=Date.now(),durMs=outDur*1000;
  window.__recDraw=function(){
-  cg.drawImage(canvas,0,0,comp.width,comp.height);
+  /* cover 裁切进目标画幅 */
+  var sw=canvas.width,sh=canvas.height,ta=dims[0]/dims[1],sa=sw/sh,cw,ch,cx,cy;
+  if(sa>ta){ch=sh;cw=sh*ta;cx=(sw-cw)/2;cy=0}else{cw=sw;ch=sw/ta;cx=0;cy=(sh-ch)/2}
+  cg.drawImage(canvas,cx,cy,cw,ch,0,0,dims[0],dims[1]);
   var txt=$("#stage").textContent;
   if(txt){cg.fillStyle="rgba(8,18,26,.82)";
-   var fs=Math.max(17,comp.width*0.026);cg.font=fs+"px 'PingFang SC','Microsoft YaHei',sans-serif";
-   var tw=cg.measureText(txt).width;
-   cg.fillRect(18,comp.height-fs*2.1,tw+30,fs*1.7);
+   var fs=Math.max(19,dims[0]*0.034);cg.font=fs+"px 'PingFang SC','Microsoft YaHei',sans-serif";
+   var tw=Math.min(cg.measureText(txt).width,dims[0]-70);
+   cg.fillRect(18,dims[1]-fs*2.2,tw+32,fs*1.75);
    cg.fillStyle="#fff";cg.textBaseline="middle";
-   cg.fillText(txt,33,comp.height-fs*1.25);}
+   cg.fillText(txt,34,dims[1]-fs*1.32,tw);}
  };
  var iv=setInterval(function(){
-  state.build=clamp((Date.now()-t0)/10000,0,1);applyBuild();
-  if(state.build>=1){clearInterval(iv);window.__recDraw=null;
+  var t=clamp((Date.now()-t0)/durMs,0,1);
+  state.build=t;applyBuild();
+  cam.theta=theta0+t*0.85; /* 镜头环绕 */
+  btn.textContent="录制中… "+Math.ceil(outDur*(1-t))+" 秒";
+  if(t>=1){clearInterval(iv);window.__recDraw=null;
    setTimeout(function(){rec.stop()},350)}
  },50);
 }
-function makeDrawing(mode){
- var c=document.createElement("canvas");c.width=1680;c.height=1240;
- var g=c.getContext("2d");
+function makeDrawing(){
+ var c=document.createElement("canvas");c.width=3200;c.height=2362;
+ var g=c.getContext("2d");g.scale(3200/1680,3200/1680);
  g.fillStyle="#f6f1e4";g.fillRect(0,0,1680,1240);
  g.strokeStyle="#2b2b2b";g.lineWidth=2;
  function jitter(x1,y1,x2,y2,w){
@@ -1023,65 +1166,106 @@ function makeDrawing(mode){
    i?g.lineTo(x,y):g.moveTo(x,y);}
   g.stroke();
  }
- function txt(s,x,y,size,align){g.fillStyle="#2b2b2b";g.font=size+"px 'PingFang SC','Microsoft YaHei',sans-serif";
-  g.textAlign=align||"left";g.fillText(s,x,y)}
+ function arrow(x,y,dx,dy){
+  g.beginPath();g.moveTo(x,y);g.lineTo(x+dx,y+dy);
+  g.moveTo(x,y);g.lineTo(x+dy*0.45-dx*0.2,y-dx*0.45-dy*0.2);
+  g.moveTo(x,y);g.lineTo(x-dy*0.45-dx*0.2,y+dx*0.45-dy*0.2);g.stroke();
+ }
+ function txt(s2,x,y,size,align){g.fillStyle="#2b2b2b";g.font=size+"px 'PingFang SC','Microsoft YaHei',sans-serif";
+  g.textAlign=align||"left";g.fillText(s2,x,y)}
  var baseY=1060,scale=1.92; /* px per m */
- function tower(cx){
-  var prof=[[0,23.6],[93,22.5],[141,21.4],[189,20],[237,18.5],[283,16.7],[323,14.8],[348,13],[364,10],[378.6,6.8]];
-  [-1,1].forEach(function(s){
+ function tower(cx,side){
+  [-1,1].forEach(function(sg){
    g.beginPath();
-   prof.forEach(function(p,i){var x=cx+s*p[1]*scale,y=baseY-p[0]*scale;
-    i?g.lineTo(x+(Math.random()-0.5)*2,y):g.moveTo(x,y);});
+   for(var y=0;y<=378.6;y+=9){var x=cx+sg*radiusAt(y)*scale,yy=baseY-y*scale;
+    y?g.lineTo(x+(Math.random()-0.5)*2,yy):g.moveTo(x,yy);}
    g.stroke();
   });
-  for(var y=24;y<348;y+=24){var r=radiusAt(y)*scale;
-   jitter(cx-r,baseY-y*scale,cx+r,baseY-y*scale,0.8);}
-  jitter(cx-13,baseY-378.6*scale,cx,baseY-430*scale,2);
-  jitter(cx+13,baseY-378.6*scale,cx,baseY-430*scale,2);
-  jitter(cx,baseY-430*scale,cx,baseY-451.9*scale,2.4);
-  /* 附楼 */
-  var ax=cx+(cx<640?-52:52);
-  jitter(ax-22,baseY,ax-20,baseY-186*scale,1.6);jitter(ax+22,baseY,ax+20,baseY-186*scale,1.6);
-  jitter(ax-20,baseY-186*scale,ax+20,baseY-186*scale,1.6);
+  for(var y2=16;y2<378;y2+=16){var r=radiusAt(y2)*scale;
+   jitter(cx-r,baseY-y2*scale,cx+r,baseY-y2*scale,0.7);}
+  [256,312,350,358.5,364.5,370.5].forEach(function(y3){ /* 收分挑檐 */
+   var r2=radiusAt(y3)*scale;jitter(cx-r2-4,baseY-y3*scale,cx+r2+4,baseY-y3*scale,2.2);});
+  [-0.62,-0.3,0,0.3,0.62].forEach(function(f){ /* 竖向肋 */
+   g.beginPath();
+   for(var y4=150;y4<=378.6;y4+=12){var x2=cx+f*radiusAt(y4)*scale,yy2=baseY-y4*scale;
+    y4===150?g.moveTo(x2,yy2):g.lineTo(x2,yy2);}
+   g.lineWidth=1;g.stroke();});
+  /* 尖顶：鳍片锥 + 环球 + 桅杆 + 球 + 针 */
+  jitter(cx-14,baseY-378.6*scale,cx-7,baseY-400*scale,2);
+  jitter(cx+14,baseY-378.6*scale,cx+7,baseY-400*scale,2);
+  [401.5,404.5,407.5].forEach(function(y5,i){
+   var rr=[6,7.4,6][i];g.beginPath();
+   g.ellipse(cx,baseY-y5*scale,rr,3.4,0,0,Math.PI*2);g.lineWidth=1.8;g.stroke();});
+  jitter(cx-6,baseY-408*scale,cx-1.6,baseY-441*scale,2);
+  jitter(cx+6,baseY-408*scale,cx+1.6,baseY-441*scale,2);
+  g.beginPath();g.arc(cx,baseY-442.5*scale,3.4,0,Math.PI*2);g.stroke();
+  jitter(cx,baseY-444*scale,cx,baseY-451.9*scale,2.4);
+  /* 附楼（朝安邦路，立面示意于外侧）平顶 */
+  var ax=cx+side*58;
+  jitter(ax-21,baseY,ax-20,baseY-184*scale,1.6);jitter(ax+21,baseY,ax+20,baseY-184*scale,1.6);
+  jitter(ax-23,baseY-184*scale,ax+23,baseY-184*scale,2);
+  jitter(ax-17,baseY-189.5*scale,ax+17,baseY-189.5*scale,1.6);
+  jitter(ax-17,baseY-184*scale,ax-17,baseY-189.5*scale,1.2);
+  jitter(ax+17,baseY-184*scale,ax+17,baseY-189.5*scale,1.2);
+  for(var y6=16;y6<184;y6+=16)jitter(ax-20.5,baseY-y6*scale,ax+20.5,baseY-y6*scale,0.7);
  }
- var cx1=400,cx2=400+95*scale;
- tower(cx1);tower(cx2);
- /* 天桥 + 倒 V */
- var by=baseY-174*scale;
- g.strokeRect((cx1+cx2)/2-29.2*scale,by-9,58.4*scale,18);
- jitter(cx1+19.5*scale,baseY-124*scale,(cx1+cx2)/2,by+14,2.4);
- jitter(cx2-19.5*scale,baseY-124*scale,(cx1+cx2)/2,by+14,2.4);
- jitter(180,baseY,1180,baseY,2.6);
- txt("吉隆坡双子塔 PETRONAS Twin Towers",180,120,40);
- txt("西萨·佩里设计 · 1993–1996 建成 · 1999 开幕",180,162,24);
- if(mode!=="note"){
-  /* 总高尺寸线 */
-  var dx=210;jitter(dx,baseY,dx,baseY-451.9*scale,1.6);
-  jitter(dx-12,baseY,dx+12,baseY,1.6);jitter(dx-12,baseY-451.9*scale,dx+12,baseY-451.9*scale,1.6);
-  g.save();g.translate(dx-26,baseY-226*scale);g.rotate(-Math.PI/2);
+ var cx1=420,cx2=420+95*scale;
+ tower(cx1,-1);tower(cx2,1);
+ /* 天桥 + 倒 V（29 层球铰） */
+ var by=baseY-174.7*scale;
+ g.strokeRect((cx1+cx2)/2-29.2*scale,by-4.7*scale,58.4*scale,9.45*scale);
+ jitter((cx1+cx2)/2-29.2*scale,by,(cx1+cx2)/2+29.2*scale,by,1.4);
+ for(var bx=-24;bx<=24;bx+=8)jitter((cx1+cx2)/2+bx*scale,by-4.7*scale,(cx1+cx2)/2+bx*scale,by+4.7*scale,0.9);
+ jitter(cx1+20.5*scale,baseY-124*scale,(cx1+cx2)/2,by+5.6*scale,2.4);
+ jitter(cx2-20.5*scale,baseY-124*scale,(cx1+cx2)/2,by+5.6*scale,2.4);
+ g.beginPath();g.arc(cx1+20.5*scale,baseY-124*scale,4,0,Math.PI*2);g.stroke();
+ g.beginPath();g.arc(cx2-20.5*scale,baseY-124*scale,4,0,Math.PI*2);g.stroke();
+ jitter(170,baseY,1210,baseY,2.6);
+ txt("吉隆坡双子塔 PETRONAS Twin Towers",170,112,40);
+ txt("西萨·佩里设计 · 1993–1996 建成 · 1999 开幕",170,154,24);
+ if(annoLayers.dim){
+  var dx=215;jitter(dx,baseY,dx,baseY-451.9*scale,1.6);
+  arrow(dx,baseY,0,14);arrow(dx,baseY-451.9*scale,0,-14);
+  g.save();g.translate(dx-28,baseY-226*scale);g.rotate(-Math.PI/2);
   txt("451.9 m · 88 层",0,0,26,"center");g.restore();
-  /* 天桥标高 */
-  jitter(cx2+70,baseY,cx2+70,by,1.4);jitter(cx2+58,by,cx2+82,by,1.4);
-  txt("天桥 170 m",cx2+84,by+8,24);
-  txt("天桥长 58.4 m", (cx1+cx2)/2, by-22,24,"center");
-  jitter((cx1+cx2)/2-29.2*scale,by-34,(cx1+cx2)/2+29.2*scale,by-34,1.2);
-  txt("两塔中心距约 95 m",(cx1+cx2)/2,baseY+34,22,"center");
-  txt("屋面 378.6 m",cx2+84,baseY-378.6*scale,22);
-  jitter(cx2+16,baseY-378.6*scale,cx2+80,baseY-378.6*scale,1);
+  txt("天桥长 58.4 m",(cx1+cx2)/2,by-6.4*scale,24,"center");
+  jitter((cx1+cx2)/2-29.2*scale,by-5.6*scale,(cx1+cx2)/2+29.2*scale,by-5.6*scale,1.2);
+  txt("两塔中心距约 95 m",(cx1+cx2)/2,baseY+36,22,"center");
+  jitter(cx1,baseY+18,cx2,baseY+18,1.2);
+  txt("塔身底宽约 47 m",cx1,baseY+70,22,"center");
+  jitter(cx1-23.6*scale,baseY+52,cx1+23.6*scale,baseY+52,1.2);
  }
- if(mode!=="dim"){
-  txt("尖顶段约 73.3 m",cx1-230,baseY-420*scale,22);
-  jitter(cx1-40,baseY-418*scale,cx1-6,baseY-425*scale,1);
-  txt("不锈钢 + 玻璃幕墙 · 六次收分",cx1-330,baseY-300*scale,22);
-  jitter(cx1-90,baseY-296*scale,cx1-34,baseY-296*scale,1);
-  txt("双层天桥 41–42 层 · 750 吨 · 滑动支座",cx2+90,by+52,22);
-  txt("圆形附楼 44 层",cx2+96,baseY-150*scale,22);
-  txt("16 根混凝土巨柱 + 23×23 m 核心筒",180,baseY+56,22);
-  txt("基础：4.5 m 筏板 + 104 根摩擦桩（深 40–105 m）",180,baseY+92,22);
+ if(annoLayers.floor){
+  var fx=cx2+118;
+  jitter(fx,baseY,fx,baseY-451.9*scale,1.2);
+  [[0,"±0"],["124","29 层 · 拱腿球铰 124 m"],["170","41–42 层 · 天桥 170 m"],
+   ["184","附楼顶 44 层"],["378.6","屋面 378.6 m"],["451.9","尖顶 451.9 m"]].forEach(function(it){
+   var yv=+it[0];jitter(fx-9,baseY-yv*scale,fx+9,baseY-yv*scale,1.4);
+   txt(it[1],fx+16,baseY-yv*scale+7,21);});
+  [[256,"60 层斜收"],[312,"73 层斜收"],[350,"82 层斜收 · 84 层以上塔冠退台"]].forEach(function(it){
+   txt(it[1],cx1-215,baseY-it[0]*scale+7,21);
+   jitter(cx1-208,baseY-it[0]*scale,cx1-radiusAt(it[0])*scale-8,baseY-it[0]*scale,1);});
+ }
+ if(annoLayers.part){
+  txt("钢尖顶：鳍片锥 + 环球 + 针尖",cx1-285,baseY-420*scale,22);
+  jitter(cx1-95,baseY-416*scale,cx1-12,baseY-414*scale,1);
+  txt("不锈钢带 + 玻璃 + 竖向肋",cx1-300,baseY-300*scale,22);
+  jitter(cx1-105,baseY-296*scale,cx1-radiusAt(296)*scale-6,baseY-296*scale,1);
+  txt("双层天桥 · 750 吨 · 滑动支座",cx2+95,by+58,22);
+  txt("倒 V 双铰拱腿锚 29 层",cx2+95,by+128,22);
+  jitter(cx2+88,by+120,(cx1+cx2)/2+18,by+44,1);
+  txt("圆形附楼 44 层 · 朝安邦路",cx2+95,baseY-150*scale,22);
+  txt("16 根混凝土巨柱 + 23×23 m 核心筒",170,baseY+112,22);
+  txt("基础：4.5 m 筏板 + 104 根摩擦桩（深 40–105 m）",170,baseY+148,22);
+ }
+ if(annoLayers.era){
+  txt("材料：不锈钢 + 夹层玻璃幕墙 · 高强钢筋混凝土",170,baseY+184,22);
+  txt("年代：1993 开工 · 1995 天桥提升 · 1996 建成 · 1999 开幕",170,baseY+218,22);
+  txt("1996–2004 年世界最高建筑",cx1-300,baseY-448*scale,22);
  }
  /* 八角星平面 */
- var px=1330,py=430,PR=190;
- txt("平面 · 伊斯兰八角星",px,py-PR-36,26,"center");
+ var px=1360,py=470,PR=185;
+ txt("平面 · 伊斯兰八角星",px,py-PR-38,26,"center");
  [0,Math.PI/4].forEach(function(rot,i){
   g.strokeStyle=i?"#0e7c86":"#c8552e";g.lineWidth=2;g.beginPath();
   for(var k=0;k<4;k++){var a=rot+k*Math.PI/2+Math.PI/4;
@@ -1091,20 +1275,17 @@ function makeDrawing(mode){
  for(var i=0;i<=128;i++){var th=i/128*Math.PI*2,p=starPoint(th,PR*0.98);
   i?g.lineTo(px+p[0],py+p[1]):g.moveTo(px+p[0],py+p[1]);}
  g.stroke();
- g.strokeRect(px-46,py-46,92,92);
+ g.strokeRect(px-45,py-45,90,90);
  txt("核心筒",px,py+8,20,"center");
- txt("两正方形旋转 45° 叠加",px,py+PR+44,22,"center");
- txt("星角间填圆弧凸窗",px,py+PR+78,22,"center");
- var out=$("#drawOut");
- c.toBlob(function(blob){
-  var a=document.createElement("a");a.className="dl";
-  a.href=URL.createObjectURL(blob);a.download="petronas-annotation.png";
-  a.textContent="保存手绘标注图 PNG";
-  out.innerHTML="";out.appendChild(a);
-  var img=document.createElement("img");img.src=a.href;img.alt="双子塔手绘尺寸标注图";
-  img.style.cssText="width:100%;border-radius:10px;margin-top:8px;border:1px solid var(--line)";
-  out.appendChild(img);
- },"image/png");
+ /* 附楼平面（北） */
+ g.beginPath();g.arc(px,py-PR*0.98-42,42,0,Math.PI*2);g.lineWidth=2;g.stroke();
+ txt("附楼（北 · 安邦路）",px,py-PR*0.98-98,20,"center");
+ txt("两正方形旋转 45° 叠加",px,py+PR+46,22,"center");
+ txt("星角间填圆弧凸窗",px,py+PR+80,22,"center");
+ lastDrawing=c;
+ var pb=$("#pngBtn"),db=$("#pdfBtn");
+ if(pb)pb.disabled=false;if(db)db.disabled=false;
+ showDrawingPreview();
 }
 /* ================= 主循环 ================= */
 function resize(){
