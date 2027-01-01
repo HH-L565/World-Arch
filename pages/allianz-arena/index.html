@@ -4909,6 +4909,13 @@ function textSprite(txt,scale,color){
 
 /* ---- detail helpers (entrance / esplanade / station) ---- */
 var DECK_Y=9.9,fanFlow=null,fanData=[],ubahn=null,flagMeshes=[];
+var esplanadeCapG=null,parkingBaseG=null,parkingLevelG=[];
+function deckYAt(z){
+  if(z<=250)return DECK_Y;
+  if(z>=562)return 4.2;
+  var f=(z-250)/312;f=f*f*(3-2*f);
+  return DECK_Y-5.7*f;
+}
 var lampMat,parkLightMat,letterMat,canopyLightMat;
 function signPlane(txt,w,h,bg,fg){
   var c=document.createElement("canvas");c.width=1024;c.height=Math.max(64,Math.round(1024*h/w));
@@ -4928,7 +4935,8 @@ function ribbon(pts,width,material,y){
     var a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];
     var dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz)||1;
     var nx=-dz/len*width/2,nz=dx/len*width/2;
-    pos.push(pts[i][0]+nx,y,pts[i][1]+nz,pts[i][0]-nx,y,pts[i][1]-nz);
+    var py=pts[i][2]!==undefined?pts[i][2]:y;
+    pos.push(pts[i][0]+nx,py,pts[i][1]+nz,pts[i][0]-nx,py,pts[i][1]-nz);
     uv.push(0,i,1,i);
     if(i<pts.length-1){var k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2);}
   }
@@ -5024,24 +5032,28 @@ var band=ringMesh([[0.955,0.4],[0.96,3.6]],A,B,120,darkGlass,40,1);band.name="en
   letterBand(0);           /* east face (+X) */
 })();
 
-/* ---- stadium entrances: doors under cushion base, canopies, turnstiles ---- */
+/* ---- stadium entrances: named gates, not four equal cardinal doors ---- */
 canopyLightMat=mat({color:0xfff4dd,emissive:0xffdfae,emissiveIntensity:0.15,roughness:0.5});
 (function(){
   var gateMat=mat({color:0x8b98a1,roughness:0.35,metalness:0.8});
   var railMat=mat({color:0xb9c4cb,roughness:0.3,metalness:0.85});
   var tentRed=mat({color:0xc8102e,roughness:0.8,side:THREE.DoubleSide});
   var tentWhite=mat({color:0xf2f0ea,roughness:0.8,side:THREE.DoubleSide});
-  /* dir: 0 south(+Z, esplanade level) 1 north(-Z) 2 west(-X) 3 east(+X).
-     Group origin sits on the cushion surface at door height; local +Z points
-     outward. Glass front (z=0.7) clears the bulging shell, the dark frame
-     front (z=2.0) stands proud so the doors read as a recessed opening. */
   var frameMat=mat({color:0x232e36,roughness:0.55,metalness:0.5});
   var recessMat=mat({color:0x121a20,roughness:0.95});
+  var carpetMat=mat({color:0x8f1626,roughness:0.95});
+  var planterMat=mat({color:0x3f5a3a,roughness:1});
+  /* Local +Z points outward from the shell. The south main entrance is the
+     wide turnstile frontage facing Kurt-Landauer-Platz and the Esplanade;
+     north and guest entrances are separate, family entry is south-east,
+     and the east/west Welcome Zones are hospitality reception doors. */
   var gates=[
-    {x:0,z:130.2,ry:0,base:DECK_Y,label:"Eingang Süd · 主队球迷入口",w:64},
-    {x:0,z:-126.3,ry:Math.PI,base:0.15,label:"Eingang Nord · 客队球迷入口",w:44},
-    {x:-111,z:0,ry:-Math.PI/2,base:0.15,label:"Eingang West · 主看台入口",w:40},
-    {x:111,z:0,ry:Math.PI/2,base:0.15,label:"Eingang Ost · 东入口",w:40}
+    {kind:"main",x:0,z:130.2,ry:0,base:DECK_Y,label:"Haupteingang Süd · 南主入口",w:76},
+    {kind:"family",x:58,z:132,ry:0.25,base:DECK_Y,label:"Familieneingang · 家庭入口",w:28},
+    {kind:"north",x:0,z:-128,ry:Math.PI,base:0.15,label:"Eingang Nord · 北入口",w:44},
+    {kind:"guest",x:-76,z:-116,ry:-2.56,base:0.15,label:"Eingang Gäste · 客队入口",w:36},
+    {kind:"welcome",x:-112,z:0,ry:-Math.PI/2,base:0.15,label:"Welcome Zone West · VIP接待",w:34},
+    {kind:"welcome",x:112,z:0,ry:Math.PI/2,base:0.15,label:"Welcome Zone Ost · VIP接待",w:34}
   ];
   gates.forEach(function(gt){
     var grp=new THREE.Group();
@@ -5056,17 +5068,33 @@ canopyLightMat=mat({color:0xfff4dd,emissive:0xffdfae,emissiveIntensity:0.15,roug
     });
     var lintel=box(gt.w+3.2,1.6,2.5,frameMat,0,6.4,0.75);lintel.name="entrance";grp.add(lintel);
     var sill=box(gt.w+3.2,0.18,3.4,gateMat,0,0.09,1.0);sill.name="entrance";grp.add(sill);
-    /* canopy: 5 m deep, back edge embedded in the shell face */
-    var canopy=box(gt.w+8,0.55,5,steelMat,0,7.5,2.7);canopy.name="entrance";grp.add(canopy);
-    var lightStrip=box(gt.w+6,0.16,0.5,canopyLightMat,0,7.18,4.75);grp.add(lightStrip);
+    var canopyDepth=gt.kind==="main"?7:5;
+    var canopy=box(gt.w+8,0.55,canopyDepth,steelMat,0,7.5,canopyDepth/2+0.2);
+    canopy.name="entrance";grp.add(canopy);
+    var lightStrip=box(gt.w+6,0.16,0.5,canopyLightMat,0,7.18,canopyDepth-0.25);grp.add(lightStrip);
     var cols=[];
-    for(var cx=-gt.w/2;cx<=gt.w/2;cx+=8)cols.push({p:[cx,3.61,4.9]});
+    for(var cx=-gt.w/2;cx<=gt.w/2;cx+=8)cols.push({p:[cx,3.61,canopyDepth-0.1]});
     grp.add(instBoxes(0.32,7.22,0.32,gateMat,cols,true));
-    /* sign board on the canopy front fascia */
-    var sign=signPlane(gt.label,Math.min(gt.w,44),2.4,"#16202b","#ffffff");
-    sign.position.set(0,7.5,5.28);sign.name="entrance";grp.add(sign);
-    /* turnstile row with rotating arms + queue rails */
-    var nT=Math.floor(gt.w/3.4),turns=[],arms=[],rails=[];
+    var sign=signPlane(gt.label,Math.min(gt.w+8,58),2.4,"#16202b","#ffffff");
+    sign.position.set(0,7.5,canopyDepth+0.48);sign.name="entrance";grp.add(sign);
+
+    if(gt.kind==="welcome"){
+      /* Hospitality reception: carpet and planters, deliberately no
+         ordinary-fan turnstile row. */
+      var carpet=box(gt.w*0.58,0.09,17,carpetMat,0,0.06,9.5);carpet.name="entrance";grp.add(carpet);
+      [-1,1].forEach(function(sd){
+        var planter=box(2.2,0.85,13,planterMat,sd*(gt.w*0.38),0.43,9.5);
+        planter.name="entrance";grp.add(planter);
+        var desk=box(5.5,1.05,1.4,frameMat,sd*gt.w*0.24,0.53,5.2);
+        desk.name="entrance";grp.add(desk);
+      });
+      plazaG.add(grp);
+      return;
+    }
+
+    /* Turnstile row in front of the doors, with queue rails. The main
+       south entrance also gets the broad pre-check canopies over it. */
+    var nT=Math.max(5,Math.floor(gt.w/3.4)),turns=[],arms=[],rails=[];
     for(var i2=0;i2<nT;i2++){
       var tx=-gt.w/2+2+i2*3.4;
       turns.push({p:[tx,0.55,13]});
@@ -5077,31 +5105,52 @@ canopyLightMat=mat({color:0xfff4dd,emissive:0xffdfae,emissiveIntensity:0.15,roug
     var armMesh=instBoxes(0.09,0.09,1.15,railMat,arms);armMesh.name="entrance";grp.add(armMesh);
     grp.add(instBoxes(0.09,1,9,railMat,rails));
     grp.add(instBoxes(0.09,0.09,9,railMat,rails.map(function(r){return{p:[r.p[0],1.02,r.p[2]]};})));
-    /* security-check tables + tents flanking the gates */
+    if(gt.kind==="main"){
+      [-1,1].forEach(function(sd){
+        var pre=box(39,0.45,13,steelMat,sd*20.5,6.85,14.5);pre.name="entrance";grp.add(pre);
+        var preLight=box(37,0.14,0.45,canopyLightMat,sd*20.5,6.58,20.7);grp.add(preLight);
+        [-17,17].forEach(function(off){
+          var post=box(0.34,6.85,0.34,gateMat,sd*20.5+off,3.43,20.4);
+          post.name="entrance";grp.add(post);
+        });
+      });
+    }
+    if(gt.kind==="guest"||gt.kind==="north"){
+      /* Fence wings keep the north/guest fan streams apart from the
+         surrounding apron and from each other. */
+      [-1,1].forEach(function(sd){
+        var fence=box(0.14,2.1,20,gateMat,sd*(gt.w/2+5),1.05,13);
+        fence.name="entrance";grp.add(fence);
+        var fenceTop=box(0.2,0.16,20,railMat,sd*(gt.w/2+5),2.16,13);grp.add(fenceTop);
+      });
+    }
     [-1,1].forEach(function(sd){
       var tent=new THREE.Mesh(new THREE.ConeGeometry(4.6,2.2,4),sd<0?tentRed:tentWhite);
-      tent.position.set(sd*(gt.w/2+7),3.6,15);tent.rotation.y=Math.PI/4;tent.castShadow=true;
+      tent.position.set(sd*(gt.w/2+7),3.6,gt.kind==="main"?22:15);
+      tent.rotation.y=Math.PI/4;tent.castShadow=true;
       tent.name="entrance";grp.add(tent);
-      var table=box(5.4,0.9,1.6,mat({color:0xe8e6df,roughness:0.8}),sd*(gt.w/2+7),0.45,15);
+      var table=box(5.4,0.9,1.6,mat({color:0xe8e6df,roughness:0.8}),
+        sd*(gt.w/2+7),0.45,gt.kind==="main"?22:15);
       table.name="entrance";grp.add(table);
-      var pole=box(0.14,3.4,0.14,gateMat,sd*(gt.w/2+7),1.7,15);grp.add(pole);
+      var pole=box(0.14,3.4,0.14,gateMat,sd*(gt.w/2+7),1.7,gt.kind==="main"?22:15);grp.add(pole);
     });
     plazaG.add(grp);
   });
-  /* entrance letters A-H around the bowl */
-  "ABCDEFGH".split("").forEach(function(L,i){
-    var t=i/8*Math.PI*2+Math.PI/8;
-    var pt=sePoint(A*1.005,B*1.005,t,10.5);
-    var sp=signPlane(L,3.4,3.4,"#c8102e","#ffffff");
-    sp.position.copy(pt);sp.lookAt(pt.x*2,10.5,pt.z*2);sp.name="entrance";plazaG.add(sp);
-  });
-  /* FC Bayern Store (level 3, Welcome Zone Ost) + Museum signs on SE/SW glass */
-  var storeSign=signPlane("FC BAYERN STORE",30,3.6,"#c8102e","#ffffff");
-  storeSign.position.set(94.7,15.8,107.9);storeSign.rotation.y=Math.PI/4;storeSign.name="store";plazaG.add(storeSign);
-  var storeGlass=box(32,6,1.6,darkGlass,94,11,107,Math.PI/4);storeGlass.name="store";plazaG.add(storeGlass);
-  var musSign=signPlane("FC BAYERN MUSEUM",28,3.4,"#16202b","#ffffff");
-  musSign.position.set(-94.7,15.8,107.9);musSign.rotation.y=-Math.PI/4;musSign.name="store";plazaG.add(musSign);
-  var musGlass=box(30,6,1.6,darkGlass,-94,11,107,-Math.PI/4);musGlass.name="store";plazaG.add(musGlass);
+
+  /* Kurt-Landauer-Platz: the paved forecourt between the north end of the
+     Esplanade and the south turnstiles, at the same level as both. */
+  var platzSign=signPlane("Kurt-Landauer-Platz",54,6.5,"#3a4147","#ffffff");
+  platzSign.rotation.x=-Math.PI/2;
+  platzSign.position.set(0,DECK_Y+0.08,169);
+  platzSign.name="plaza";plazaG.add(platzSign);
+
+  /* Museum and store are inside on Level 3, reached after the turnstiles.
+     Outside they are only flush wayfinding on the lower shell, flanking
+     the main entrance; there is no projecting museum/store box. */
+  var musSign=signPlane("FC BAYERN MUSEUM · LEVEL 3 →",24,2.5,"#eef1f2","#16202b");
+  musSign.position.set(-69,13.6,123);musSign.rotation.y=-0.51;musSign.name="store";plazaG.add(musSign);
+  var storeSign=signPlane("← FC BAYERN STORE · LEVEL 3",24,2.5,"#eef1f2","#c8102e");
+  storeSign.position.set(97,13.6,100);storeSign.rotation.y=0.77;storeSign.name="store";plazaG.add(storeSign);
 })();
 var floodPts=[];for(var i=0;i<=90;i++)floodPts.push(sePoint(A*0.478,B*0.478,i/90*Math.PI*2,50.2));
 var floodRing=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(floodPts,true),140,0.55,6,true),
@@ -5316,67 +5365,182 @@ var cars=[],turbine;
   parkLightMat=mat({color:0xfff2d8,emissive:0xffd9a0,emissiveIntensity:0.12,roughness:0.5});
   lampMat=mat({color:0xfff6e0,emissive:0xffe2b0,emissiveIntensity:0.15,roughness:0.4});
 
+  /* Explode layers for the arrival section: landscaped cap, four parking
+     levels, and the fixed parking base/retaining structure. */
+  esplanadeCapG=new THREE.Group();
+  parkingBaseG=new THREE.Group();
+  parkingLevelG=[new THREE.Group(),new THREE.Group(),new THREE.Group(),new THREE.Group()];
+  plazaG.add(parkingBaseG);
+  parkingLevelG.forEach(function(g){plazaG.add(g);});
+  plazaG.add(esplanadeCapG);
+  clipMats.push(ground.material);
+
+  function stripMesh(topPts,bottomPts,material,name){
+    var pos=[],uv=[],idx=[];
+    for(var i=0;i<topPts.length;i++){
+      pos.push(topPts[i][0],topPts[i][1],topPts[i][2],
+               bottomPts[i][0],bottomPts[i][1],bottomPts[i][2]);
+      uv.push(i*0.35,1,i*0.35,0);
+      if(i<topPts.length-1){
+        var k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2);
+      }
+    }
+    var g=new THREE.BufferGeometry();
+    g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+    g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));
+    g.setIndex(idx);g.computeVertexNormals();
+    var m=new THREE.Mesh(g,material);
+    m.castShadow=true;m.receiveShadow=true;m.name=name||"plaza";
+    return m;
+  }
+
   /* paved apron ring around the stadium */
   var apron=ringMesh([[1.03,0.07],[1.24,0.07]],A,B,100,paveMat,36,2);
   apron.name="plaza";plazaG.add(apron);
 
-  /* ===== four four-storey car parks under the Esplanade (P1-P3 + guest) ===== */
-  var deckZ0=178,deckZ1=562,deckW=136,blocks=4;
+  /* Kurt-Landauer-Platz sits on a retaining base at promenade level, in
+     front of Haupteingang Süd and level with the Esplanade's north end.
+     It is not the roof of P0/S0: those two parking levels are inside the
+     stadium outline, under the southern stands. */
+  var podium=box(148,9.6,62,darkCore,0,4.8,149);podium.name="plaza";parkingBaseG.add(podium);
+  [-1,1].forEach(function(sd){
+    var face=box(1.2,9.6,62,concSide,sd*74.4,4.8,149);face.name="plaza";parkingBaseG.add(face);
+    for(var lv=0;lv<3;lv++){
+      var slot=box(0.35,1.15,54,darkCore,sd*75.15,2.1+lv*2.7,149);
+      slot.name="plaza";parkingBaseG.add(slot);
+    }
+  });
+  /* P0/S0 inside the shell: two slabs with cars under the south stand,
+     reached from P1 by the low connector beneath the forecourt. */
+  var p0Cars=[],p0Cols=[0xb9bcbe,0x27313c,0x7a1f24,0x3c5a78,0xd8d3c8,0x8f9296];
+  [1.1,3.9].forEach(function(py){
+    var p0Slab=box(118,0.45,52,concSide,0,py,88);p0Slab.name="parking";parkingBaseG.add(p0Slab);
+    for(var px=-50;px<=50;px+=7.2){
+      if(rand()<0.82)p0Cars.push({p:[px,py+0.97,72],ry:0,c:p0Cols[Math.floor(rand()*p0Cols.length)]});
+      if(rand()<0.82)p0Cars.push({p:[px,py+0.97,104],ry:0,c:p0Cols[Math.floor(rand()*p0Cols.length)]});
+    }
+  });
+  var p0Mesh=instBoxes(1.82,1.48,4.45,mat({color:0xffffff,roughness:0.4,metalness:0.3}),p0Cars);
+  p0Mesh.name="parking";parkingBaseG.add(p0Mesh);
+  var p0Tunnel=box(14,3.4,66,darkCore,0,1.7,146);p0Tunnel.name="parking";parkingBaseG.add(p0Tunnel);
+  var p0Sign=signPlane("P0 / S0 · 球场内两层",24,3,"#0b3d91","#ffffff");
+  p0Sign.position.set(0,7.2,112);p0Sign.name="parking";parkingBaseG.add(p0Sign);
+
+  /* ===== P1-P3: three longitudinal sections, four levels, all directly
+     underneath the Esplanade cap. P1 is nearest the stadium, P3 at the
+     southern foot. The landscaped deck rises from the station end to the
+     south-entrance forecourt; parking floors step down with it. ===== */
+  var deckZ0=178,deckZ1=562,deckW=136,blocks=3;
   var blockLen=(deckZ1-deckZ0)/blocks;
-  var parked=[],columns=[],lightStrips=[];
+  var parkedByLevel=[[],[],[],[]],lightByLevel=[[],[],[],[]],columns=[];
   var carCols=[0xb9bcbe,0x27313c,0x7a1f24,0x3c5a78,0xd8d3c8,0x14181d,0x8f9296,0x5a6b78];
+  var wallMat=mat({map:concTex,color:0x9fa6aa,roughness:0.95,side:THREE.DoubleSide});
+  var bermMat=mat({map:grassTex,color:0x91a878,roughness:1,side:THREE.DoubleSide});
+
+  /* Retaining walls close the parking box; grass berms carry the cap edge
+     down to the side roads, so no open parking decks stand beside the
+     Esplanade as a separate building. */
+  [-1,1].forEach(function(sd){
+    var wallTop=[],wallBottom=[],bermTop=[],bermBottom=[];
+    for(var wz=deckZ0;wz<=deckZ1;wz+=32){
+      wallTop.push([sd*66,deckYAt(wz)-0.35,wz]);
+      wallBottom.push([sd*66,-5.6,wz]);
+      bermTop.push([sd*68,deckYAt(wz)-0.12,wz]);
+      bermBottom.push([sd*89,-0.05,wz]);
+    }
+    parkingBaseG.add(stripMesh(wallTop,wallBottom,wallMat,"parking"));
+    esplanadeCapG.add(stripMesh(bermTop,bermBottom,bermMat,"plaza"));
+  });
+
   for(var b=0;b<blocks;b++){
-    var cz=deckZ0+blockLen*(b+0.5);
-    var core=box(116,9.6,blockLen-7,darkCore,0,4.8,cz);core.name="parking";plazaG.add(core);
+    var z0=deckZ0+blockLen*b,z1=z0+blockLen,cz=(z0+z1)/2;
+    var slope=Math.atan((deckYAt(z0)-deckYAt(z1))/blockLen);
+    var core=box(112,9.6,blockLen-6,darkCore,0,deckYAt(cz)-5.9,cz);
+    core.rotation.x=slope;core.name="parking";parkingBaseG.add(core);
+
     for(var lv=0;lv<4;lv++){
-      var slabY=2.4*(lv+1);
-      var slab=box(deckW,0.45,blockLen-4,concSide,0,slabY-0.22,cz);
-      slab.name="parking";plazaG.add(slab);
-      lightStrips.push({p:[-64,slabY-0.55,cz],sz:blockLen-12});
-      lightStrips.push({p:[64,slabY-0.55,cz],sz:blockLen-12});
-      for(var zz=cz-blockLen/2+8;zz<cz+blockLen/2-6;zz+=6.4){
-        if(rand()<0.82)parked.push({p:[-62,slabY-2.4+0.78,zz],ry:Math.PI/2,c:carCols[Math.floor(rand()*carCols.length)]});
-        if(rand()<0.82)parked.push({p:[62,slabY-2.4+0.78,zz+3.1],ry:Math.PI/2,c:carCols[Math.floor(rand()*carCols.length)]});
+      var slabY=deckYAt(cz)-1.15-lv*2.4;
+      var slab=box(132,0.45,blockLen-3,concSide,0,slabY,cz);
+      slab.rotation.x=slope;slab.name="parking";parkingLevelG[lv].add(slab);
+      lightByLevel[lv].push({p:[-63,slabY-0.38,cz],sz:blockLen-14});
+      lightByLevel[lv].push({p:[63,slabY-0.38,cz],sz:blockLen-14});
+      for(var zz=z0+9;zz<z1-7;zz+=6.4){
+        var floorY=deckYAt(zz)-1.15-lv*2.4+0.23;
+        if(rand()<0.84)parkedByLevel[lv].push({p:[-58,floorY+0.74,zz],ry:Math.PI/2,
+          c:carCols[Math.floor(rand()*carCols.length)]});
+        if(rand()<0.84)parkedByLevel[lv].push({p:[58,floorY+0.74,zz+3.1],ry:Math.PI/2,
+          c:carCols[Math.floor(rand()*carCols.length)]});
       }
     }
-    for(var cz2=cz-blockLen/2+4;cz2<cz+blockLen/2-2;cz2+=8){
-      columns.push({p:[-67.4,4.8,cz2]});columns.push({p:[67.4,4.8,cz2]});
+    for(var cz2=z0+5;cz2<z1-3;cz2+=8){
+      columns.push({p:[-64,deckYAt(cz2)-5.9,cz2]});
+      columns.push({p:[64,deckYAt(cz2)-5.9,cz2]});
     }
-    /* vehicle entrances east + west: dark mouth, ramp, barrier, P sign, height limit */
-    [1,-1].forEach(function(sd){
-      var mouth=box(1.2,3.4,13,darkCore,sd*68.2,1.7,cz);mouth.name="parking";plazaG.add(mouth);
-      var ramp=box(15,0.4,11,asphalt,sd*75.5,0.55,cz);ramp.rotation.z=-sd*0.09;ramp.name="parking";plazaG.add(ramp);
-      var arm=box(0.16,0.16,5.6,mat({color:0xc8102e,roughness:0.6}),sd*73,1.15,cz-4.4);
-      arm.rotation.x=0.5;plazaG.add(arm);
-      var post=box(0.5,1.15,0.5,concSide,sd*73,0.57,cz-7);plazaG.add(post);
-      var ps=signPlane(b<3?("P"+(b+1)):"P Gäste",7,3.4,"#0b3d91","#ffffff");
-      ps.position.set(sd*69.4,7.6,cz);ps.rotation.y=sd*Math.PI/2;ps.name="parking";plazaG.add(ps);
-      var hs=signPlane("2,0 m",3.6,2,"#f5d90a","#16202b");
-      hs.position.set(sd*69.4,4.6,cz+8.5);hs.rotation.y=sd*Math.PI/2;plazaG.add(hs);
+
+    /* Vehicle portals are at side-road level, through the berm. Cars stay
+       below the pedestrian cap; the P sign sits on the portal headwall. */
+    [-1,1].forEach(function(sd){
+      var head=box(2.2,6.2,21,concSide,sd*84,3.1,cz);head.name="parking";parkingBaseG.add(head);
+      var mouth=box(0.8,3.45,13.5,darkCore,sd*85.4,1.73,cz);mouth.name="parking";parkingBaseG.add(mouth);
+      var ramp=box(15,0.4,11.5,asphalt,sd*91.5,0.32,cz);ramp.rotation.z=-sd*0.035;
+      ramp.name="parking";parkingBaseG.add(ramp);
+      var arm=box(0.16,0.16,5.6,mat({color:0xc8102e,roughness:0.6}),sd*89,1.15,cz-4.4);
+      arm.rotation.x=0.5;parkingBaseG.add(arm);
+      var post=box(0.5,1.15,0.5,concSide,sd*89,0.57,cz-7);parkingBaseG.add(post);
+      var ps=signPlane("P"+(b+1),8.5,2.7,"#0b3d91","#ffffff");
+      ps.position.set(sd*85.65,5.25,cz);ps.rotation.y=sd*Math.PI/2;ps.name="parking";parkingBaseG.add(ps);
+      var hs=signPlane("2,0 m",3.6,1.9,"#f5d90a","#16202b");
+      hs.position.set(sd*85.65,4.15,cz+8.2);hs.rotation.y=sd*Math.PI/2;parkingBaseG.add(hs);
+    });
+
+    /* Two pedestrian stair houses per parking section rise through the cap.
+       Drivers surface on the Esplanade, then walk north to Haupteingang Süd. */
+    [-1,1].forEach(function(sd){
+      [-30,30].forEach(function(off){
+        var sz=cz+off,sy=deckYAt(sz);
+        var stairHouse=box(6,3.1,8.5,darkGlass,sd*43,sy+1.55,sz);
+        stairHouse.name="parking";esplanadeCapG.add(stairHouse);
+        var stairRoof=box(7.2,0.38,9.6,concSide,sd*43,sy+3.28,sz);
+        stairRoof.name="parking";esplanadeCapG.add(stairRoof);
+        var stairSign=signPlane("P"+(b+1)+" · Treppe ↑",8.6,1.65,"#0b3d91","#ffffff");
+        stairSign.position.set(sd*39.75,sy+2.15,sz);
+        stairSign.rotation.y=sd<0?Math.PI/2:-Math.PI/2;
+        stairSign.name="parking";esplanadeCapG.add(stairSign);
+      });
     });
   }
-  var parkedMesh=instBoxes(1.82,1.48,4.45,mat({color:0xffffff,roughness:0.4,metalness:0.3}),parked);
-  parkedMesh.name="parking";plazaG.add(parkedMesh);
-  var colMesh=instBoxes(0.85,9.6,0.85,concSide,columns,true);colMesh.name="parking";plazaG.add(colMesh);
-  plazaG.add(instBoxes(0.35,0.14,1,parkLightMat,lightStrips));
+  parkedByLevel.forEach(function(list,lv){
+    var parkedMesh=instBoxes(1.82,1.48,4.45,
+      mat({color:0xffffff,roughness:0.4,metalness:0.3}),list);
+    parkedMesh.name="parking";parkingLevelG[lv].add(parkedMesh);
+    parkingLevelG[lv].add(instBoxes(0.35,0.14,1,parkLightMat,lightByLevel[lv]));
+  });
+  var colMesh=instBoxes(0.85,9.6,0.85,concSide,columns,true);
+  colMesh.name="parking";parkingBaseG.add(colMesh);
 
-  /* ===== Esplanade deck: grass, sigmoidal paths, promenade ===== */
-  var deck=box(deckW+2,0.35,deckZ1-deckZ0+4,deckGrass,0,DECK_Y-0.18,(deckZ0+deckZ1)/2);
-  deck.name="plaza";plazaG.add(deck);
+  /* ===== Esplanade cap: one continuous landscaped roof over P1-P3 ===== */
+  for(var dz=deckZ0;dz<deckZ1;dz+=16){
+    var dcz=dz+8;
+    var deckSeg=box(deckW+6,1.0,17.2,deckGrass,0,deckYAt(dcz)-0.5,dcz);
+    deckSeg.rotation.x=Math.atan((deckYAt(dz)-deckYAt(dz+16))/16);
+    deckSeg.name="plaza";esplanadeCapG.add(deckSeg);
+  }
   var fore=box(152,0.35,66,paveMat,0,DECK_Y-0.18,148);fore.name="plaza";plazaG.add(fore);
   var promPts=[];
-  for(var pz=deckZ0-6;pz<=deckZ1+4;pz+=24)promPts.push([Math.sin(pz*0.008)*7,pz]);
-  var prom=ribbon(promPts,36,pathMat,DECK_Y+0.03);prom.name="plaza";plazaG.add(prom);
+  for(var pz=deckZ0-6;pz<=deckZ1+4;pz+=24)
+    promPts.push([Math.sin(pz*0.008)*7,pz,deckYAt(pz)+0.04]);
+  var prom=ribbon(promPts,36,pathMat,DECK_Y+0.03);prom.name="plaza";esplanadeCapG.add(prom);
   [-46,46].forEach(function(off){
     var pts=[];
-    for(var pz2=deckZ0;pz2<=deckZ1;pz2+=20)pts.push([off+Math.sin(pz2*0.021+off)*11,pz2]);
-    var path=ribbon(pts,6.5,pathMat,DECK_Y+0.03);path.name="plaza";plazaG.add(path);
+    for(var pz2=deckZ0;pz2<=deckZ1;pz2+=20)
+      pts.push([off+Math.sin(pz2*0.021+off)*11,pz2,deckYAt(pz2)+0.04]);
+    var path=ribbon(pts,6.5,pathMat,DECK_Y+0.03);path.name="plaza";esplanadeCapG.add(path);
   });
   /* grass berms echoing the Fröttmaninger Heide */
   var berms=[];
   for(var bi=0;bi<26;bi++){
     var bx=(rand()<0.5?-1:1)*(30+rand()*30),bz=deckZ0+20+rand()*(deckZ1-deckZ0-40);
-    berms.push({p:[bx,DECK_Y+0.15,bz],sx:7+rand()*9,sy:0.7+rand()*0.7,sz:5+rand()*7});
+    berms.push({p:[bx,deckYAt(bz)+0.15,bz],sx:7+rand()*9,sy:0.7+rand()*0.7,sz:5+rand()*7});
   }
   var bermMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(1,12,8),
     mat({color:0x6d8a50,roughness:1}),berms.length);
@@ -5385,17 +5549,26 @@ var cars=[],turbine;
     bm4.makeScale(bm.sx,bm.sy,bm.sz);bm4.setPosition(bm.p[0],bm.p[1],bm.p[2]);
     bermMesh.setMatrixAt(i,bm4);
   });
-  bermMesh.receiveShadow=true;bermMesh.name="plaza";plazaG.add(bermMesh);
-  /* grand stair down at the south end + side ramps */
-  var steps=[];
-  for(var si=0;si<24;si++)steps.push({p:[0,DECK_Y-0.21-si*0.41,deckZ1+3+si*1.55]});
-  var stair=instBoxes(64,0.42,1.7,concSide,steps,true);stair.name="plaza";plazaG.add(stair);
-  [-42,42].forEach(function(sx){
-    var sr=box(9,0.4,42,pathMat,sx,DECK_Y/2,deckZ1+20);
-    sr.rotation.x=Math.atan2(DECK_Y,42);sr.name="plaza";plazaG.add(sr);
+  bermMesh.receiveShadow=true;bermMesh.name="plaza";esplanadeCapG.add(bermMesh);
+
+  /* Southern foot: retaining cheeks flank the broad stair/ramp down from
+     the cap to station and south-bus-park ground level. */
+  [-1,1].forEach(function(sd){
+    var cheek=box(46,deckYAt(deckZ1),1.6,concSide,sd*48,deckYAt(deckZ1)/2,deckZ1);
+    cheek.name="parking";parkingBaseG.add(cheek);
   });
-  var espLab=textSprite("广场 Esplanade 543×136 m",38);espLab.position.set(0,26,430);plazaG.add(espLab);
-  var parkLab=textSprite("四层停车楼 · 约 9,800 车位",34,"#bfe0ff");parkLab.position.set(112,18,370);plazaG.add(parkLab);
+  var steps=[];
+  for(var si=0;si<12;si++)
+    steps.push({p:[0,deckYAt(deckZ1)-0.2-si*0.35,deckZ1+3+si*1.55]});
+  var stair=instBoxes(50,0.42,1.7,concSide,steps,true);stair.name="plaza";esplanadeCapG.add(stair);
+  [-34,34].forEach(function(sx){
+    var sr=box(9,0.4,34,pathMat,sx,deckYAt(deckZ1)/2,deckZ1+19);
+    sr.rotation.x=Math.atan2(deckYAt(deckZ1),34);sr.name="plaza";esplanadeCapG.add(sr);
+  });
+  var espLab=textSprite("Esplanade 543×136 m · 广场盖板",36);
+  espLab.position.set(0,deckYAt(430)+17,430);esplanadeCapG.add(espLab);
+  var parkLab=textSprite("P1–P3 四层停车在 Esplanade 下方",33,"#bfe0ff");
+  parkLab.position.set(116,15,370);plazaG.add(parkLab);
 
   /* flags, lamps, wayfinding totems, fan stalls along the promenade */
   var poleMat=mat({color:0xd7dde1,roughness:0.35,metalness:0.7});
@@ -5403,46 +5576,46 @@ var cars=[],turbine;
   for(var fz=215;fz<=535;fz+=40){
     [-21,21].forEach(function(fx,fi){
       var pole=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.12,11,8),poleMat);
-      pole.position.set(fx,DECK_Y+5.5,fz);pole.castShadow=true;plazaG.add(pole);
+      pole.position.set(fx,deckYAt(fz)+5.5,fz);pole.castShadow=true;esplanadeCapG.add(pole);
       var fgeo=new THREE.PlaneGeometry(3.6,2.1,6,1);fgeo.translate(1.8,0,0);
       var flag=new THREE.Mesh(fgeo,mat({color:flagCols[(fi+fz/40)%2],roughness:0.85,side:THREE.DoubleSide}));
-      flag.position.set(fx,DECK_Y+9.6,fz);flag.name="plaza";plazaG.add(flag);flagMeshes.push(flag);
+      flag.position.set(fx,deckYAt(fz)+9.6,fz);flag.name="plaza";esplanadeCapG.add(flag);flagMeshes.push(flag);
     });
   }
   var lampPoles=[],lampHeads=[];
   for(var lz=200;lz<=550;lz+=44){
     [-34,34].forEach(function(lx){
-      lampPoles.push({p:[lx,DECK_Y+3.4,lz]});
-      lampHeads.push({p:[lx,DECK_Y+6.9,lz]});
+      lampPoles.push({p:[lx,deckYAt(lz)+3.4,lz]});
+      lampHeads.push({p:[lx,deckYAt(lz)+6.9,lz]});
     });
   }
-  plazaG.add(instBoxes(0.16,6.8,0.16,poleMat,lampPoles));
+  esplanadeCapG.add(instBoxes(0.16,6.8,0.16,poleMat,lampPoles));
   var headMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(0.42,10,8),lampMat,lampHeads.length);
   lampHeads.forEach(function(lh,i){bm4.makeTranslation(lh.p[0],lh.p[1],lh.p[2]);headMesh.setMatrixAt(i,bm4);});
-  plazaG.add(headMesh);
-  [[-26,250,"Eingang Süd →"],[26,340,"← U6 Fröttmaning"],[-26,450,"P1 · P2 · P3"],[26,520,"Eingang Süd →"]].forEach(function(tw){
-    var totem=box(0.7,4.6,2.6,mat({color:0x16202b,roughness:0.7}),tw[0],DECK_Y+2.3,tw[1]);
-    totem.name="plaza";plazaG.add(totem);
+  esplanadeCapG.add(headMesh);
+  [[-26,250,"Haupteingang Süd →"],[26,340,"← U6 Fröttmaning"],[-26,450,"P1 · P2 · P3 ↓"],[26,520,"Haupteingang Süd →"]].forEach(function(tw){
+    var totem=box(0.7,4.6,2.6,mat({color:0x16202b,roughness:0.7}),tw[0],deckYAt(tw[1])+2.3,tw[1]);
+    totem.name="plaza";esplanadeCapG.add(totem);
     var ts=signPlane(tw[2],7.5,1.7,"#16202b","#ffffff");
-    ts.position.set(tw[0]+(tw[0]<0?0.45:-0.45),DECK_Y+3.9,tw[1]);
-    ts.rotation.y=tw[0]<0?Math.PI/2:-Math.PI/2;plazaG.add(ts);
+    ts.position.set(tw[0]+(tw[0]<0?0.45:-0.45),deckYAt(tw[1])+3.9,tw[1]);
+    ts.rotation.y=tw[0]<0?Math.PI/2:-Math.PI/2;esplanadeCapG.add(ts);
   });
   [[-52,270,"BREZEL"],[52,315,"FAN TREFF"],[-52,405,"FC BAYERN"],[52,465,"BREZEL"],[-52,505,"FAN TREFF"]].forEach(function(st,idx){
-    var counter=box(7,1.15,3,mat({color:0xe8e6df,roughness:0.85}),st[0],DECK_Y+0.57,st[1]);
-    counter.name="plaza";plazaG.add(counter);
+    var counter=box(7,1.15,3,mat({color:0xe8e6df,roughness:0.85}),st[0],deckYAt(st[1])+0.57,st[1]);
+    counter.name="plaza";esplanadeCapG.add(counter);
     var roof=new THREE.Mesh(new THREE.ConeGeometry(5.6,2,4),
       mat({color:idx%2?0xf2f0ea:0xc8102e,roughness:0.85,side:THREE.DoubleSide}));
-    roof.position.set(st[0],DECK_Y+3.6,st[1]);roof.rotation.y=Math.PI/4;roof.castShadow=true;
-    roof.name="plaza";plazaG.add(roof);
+    roof.position.set(st[0],deckYAt(st[1])+3.6,st[1]);roof.rotation.y=Math.PI/4;roof.castShadow=true;
+    roof.name="plaza";esplanadeCapG.add(roof);
     var ss=signPlane(st[2],6.4,1.3,idx%2?"#16202b":"#c8102e","#ffffff");
-    ss.position.set(st[0]+(st[0]<0?2.2:-2.2),DECK_Y+2.1,st[1]);
-    ss.rotation.y=st[0]<0?Math.PI/2:-Math.PI/2;plazaG.add(ss);
+    ss.position.set(st[0]+(st[0]<0?2.2:-2.2),deckYAt(st[1])+2.1,st[1]);
+    ss.rotation.y=st[0]<0?Math.PI/2:-Math.PI/2;esplanadeCapG.add(ss);
   });
 
   /* statues on the Esplanade: Beckenbauer + Gerd Müller (arms raised) */
   var bronze=mat({color:0x6b4a2f,roughness:0.45,metalness:0.65});
   function statue(x,z,armsUp,label){
-    var g=new THREE.Group();g.position.set(x,DECK_Y,z);
+    var g=new THREE.Group();g.position.set(x,deckYAt(z),z);
     var plinth=box(3.4,1.1,3.4,concSide,0,0.55,0);plinth.name="plaza";g.add(plinth);
     var legs=box(0.85,1.7,0.6,bronze,0,1.95,0);legs.name="plaza";g.add(legs);
     var torso=new THREE.Mesh(new THREE.CapsuleGeometry(0.42,1.05,4,10),bronze);
@@ -5458,7 +5631,7 @@ var cars=[],turbine;
     var ballS=new THREE.Mesh(new THREE.SphereGeometry(0.42,12,10),bronze);
     ballS.position.set(0.85,1.52,0.4);ballS.name="plaza";g.add(ballS);
     var lab=textSprite(label,17);lab.position.y=7.4;g.add(lab);
-    plazaG.add(g);
+    esplanadeCapG.add(g);
   }
   statue(-27,302,false,"贝肯鲍尔像");
   statue(27,302,true,"盖德·穆勒像");
@@ -5474,7 +5647,7 @@ var cars=[],turbine;
       sp:2.2+rand()*2.4,ph:rand()*6.28,dir:rand()<0.82?1:-1});
     fanFlow.setColorAt(fi2,fcol.set(fanPalette[Math.floor(rand()*fanPalette.length)]));
   }
-  fanFlow.name="plaza";plazaG.add(fanFlow);
+  fanFlow.name="plaza";esplanadeCapG.add(fanFlow);
 
   /* ===== Fröttmaning U-Bahn station (U6, 4 tracks, 2 island platforms) ===== */
   var stX=-198,stZ=545;
@@ -5541,7 +5714,7 @@ var cars=[],turbine;
       var colB=box(0.7,py,0.7,concSide,px,py/2,pz);plazaG.add(colB);
     }
   }
-  bridge(stX+24,468,4.6,-66,468,DECK_Y);
+  bridge(stX+24,468,4.6,-66,468,deckYAt(468));
   bridge(stX+10,632,4.6,-120,648,6.5);
   /* station-end supports + access stairs so neither bridge end floats */
   function bridgeStair(x,z,topY,botY,dirZ){
@@ -5591,17 +5764,49 @@ var cars=[],turbine;
     bm.name="parking";plazaG.add(bm);
     plazaG.add(instBoxes(2.66,0.95,10.6,mat({color:0x1c3f6e,roughness:0.25}),wins));
   }
-  busLot(0,-222,236,74,3,0);            /* north coach park (240 places) */
-  busLot(196,262,64,150,8,0);   /* south coach park (110 places) */
-  var guestLot=box(120,0.18,86,asphalt,-228,0.02,-178);guestLot.name="parking";plazaG.add(guestLot);
-  var guestCars=[];
-  for(var gr=0;gr<5;gr++)for(var gi=0;gi<16;gi++)
-    if(rand()<0.8)guestCars.push({p:[-282+gi*7.2,0.78,-208+gr*15],ry:Math.PI/2,
+  /* Coach parks stay at ground level outside the Esplanade: north behind
+     Eingang Nord, south at the foot of the Esplanade. */
+  busLot(0,-222,170,74,4,0);            /* Busparkplatz Nord (240 places) */
+  busLot(180,618,140,86,5,0);           /* Busparkplatz Süd (110 places) */
+  var northBusLab=textSprite("Busparkplatz Nord · 北大巴 240",31,"#bfe0ff");
+  northBusLab.position.set(0,15,-222);plazaG.add(northBusLab);
+  var southBusLab=textSprite("Busparkplatz Süd · 南大巴 110",31,"#bfe0ff");
+  southBusLab.position.set(180,15,618);plazaG.add(southBusLab);
+
+  /* Gästeparkhaus: enclosed multi-storey guest car park in the north-west,
+     feeding Eingang Gäste rather than the south Esplanade. */
+  var guestGarage=new THREE.Group();
+  guestGarage.position.set(-228,0,-178);guestGarage.rotation.y=0.04;
+  var guestCore=box(112,11,78,darkCore,0,5.5,0);guestCore.name="parking";guestGarage.add(guestCore);
+  for(var gl=0;gl<4;gl++){
+    var gSlab=box(118,0.45,84,concSide,0,2.8+gl*2.8,0);
+    gSlab.name="parking";guestGarage.add(gSlab);
+  }
+  [-1,1].forEach(function(sd){
+    var gSide=box(1.2,11,84,concSide,sd*59,5.5,0);gSide.name="parking";guestGarage.add(gSide);
+    var gEnd=box(118,11,1.2,concSide,0,5.5,sd*42);gEnd.name="parking";guestGarage.add(gEnd);
+    for(var gs=0;gs<3;gs++){
+      var gSlot=box(0.35,1.15,72,darkCore,sd*59.75,2.4+gs*2.8,0);
+      gSlot.name="parking";guestGarage.add(gSlot);
+    }
+  });
+  var guestRoofCars=[];
+  for(var gr=0;gr<4;gr++)for(var gi=0;gi<13;gi++)
+    if(rand()<0.78)guestRoofCars.push({p:[-48+gi*8,11.95,-30+gr*19],ry:Math.PI/2,
       c:carCols[Math.floor(rand()*carCols.length)]});
-  var guestMesh=instBoxes(1.82,1.48,4.45,mat({color:0xffffff,roughness:0.4,metalness:0.3}),guestCars);
-  guestMesh.name="parking";plazaG.add(guestMesh);
-  var guestSign=signPlane("Gästeparkplatz · 客队停车场",30,4,"#0b3d91","#ffffff");
-  guestSign.position.set(-228,6,-132);guestSign.name="parking";plazaG.add(guestSign);
+  var guestMesh=instBoxes(1.82,1.48,4.45,mat({color:0xffffff,roughness:0.4,metalness:0.3}),guestRoofCars);
+  guestMesh.name="parking";guestGarage.add(guestMesh);
+  var guestMouth=box(1.2,3.5,14,darkCore,60,1.75,0);guestMouth.name="parking";guestGarage.add(guestMouth);
+  var guestSign=signPlane("P Gäste · 客队停车楼 900",34,4.2,"#0b3d91","#ffffff");
+  guestSign.position.set(60.4,8.8,0);guestSign.rotation.y=Math.PI/2;
+  guestSign.name="parking";guestGarage.add(guestSign);
+  plazaG.add(guestGarage);
+  var guestRoad=box(15,0.14,250,asphalt,-145,0.02,-150);guestRoad.name="plaza";plazaG.add(guestRoad);
+  var guestPath=ribbon([[-164,-178,0.09],[-132,-154,0.09],[-104,-136,0.09],[-90,-130,0.09]],6,pathMat,0.09);
+  guestPath.name="entrance";plazaG.add(guestPath);
+  var northPath=ribbon([[0,-184,0.09],[0,-162,0.09],[0,-146,0.09]],9,pathMat,0.09);
+  northPath.name="entrance";plazaG.add(northPath);
+
   var bikeRacks=[];
   for(var bk=0;bk<22;bk++)bikeRacks.push({p:[-52+bk*2.1,0.5,-158]});
   plazaG.add(instBoxes(0.12,1,1.7,railMat2,bikeRacks));
@@ -5609,10 +5814,10 @@ var cars=[],turbine;
   bikeSign.position.set(-30,3.4,-158);plazaG.add(bikeSign);
 
   /* ===== roads: service ring roads + A9 motorway east ===== */
-  var roadE=box(15,0.14,860,asphalt,88,0.02,150);roadE.name="plaza";plazaG.add(roadE);
-  var roadW=box(15,0.14,640,asphalt,-88,0.02,60);roadW.name="plaza";plazaG.add(roadW);
+  var roadE=box(15,0.14,980,asphalt,98,0.02,190);roadE.name="plaza";plazaG.add(roadE);
+  var roadW=box(15,0.14,760,asphalt,-98,0.02,40);roadW.name="plaza";plazaG.add(roadW);
   var roadSign=signPlane("Werner-Heisenberg-Allee",30,3.4,"#2e7d46","#ffffff");
-  roadSign.position.set(88,5.5,420);roadSign.rotation.y=Math.PI/2;plazaG.add(roadSign);
+  roadSign.position.set(98,5.5,420);roadSign.rotation.y=Math.PI/2;plazaG.add(roadSign);
   var a9=box(36,0.3,1600,new THREE.MeshStandardMaterial({color:0x3c4247,roughness:0.95}),272,0.05,0);
   scene.add(a9);
   var dashes=[];
@@ -5656,6 +5861,7 @@ var cars=[],turbine;
     if(x>230&&x<315)continue;
     if(x<-140&&x>-300&&z>330&&z<740)continue;
     if(x>-175&&x<15&&z>595&&z<735)continue;
+    if(x>95&&x<265&&z>560&&z<680)continue;
     var sc2=0.8+rand()*0.9;
     m4.compose(new THREE.Vector3(x,1.2*sc2,z),new THREE.Quaternion(),new THREE.Vector3(sc2,sc2,sc2));
     trunks.setMatrixAt(placed,m4);
@@ -5693,7 +5899,7 @@ var people=[
  {id:"engineer",name:"结构工程师",role:"Arup / Sailer Stepan and Partners",pos:[-58,44,58],color:0xe8a812,story:"悬挑钢屋盖罩住全部座席，中央只留椭圆开口露天。径向桁架把屋盖荷载传回外圈，ETFE 气枕靠持续充气保持挺括，膜厚仅 0.2 mm。",rel:"把建筑师的气枕表皮变成可建造的钢结构体系。"},
  {id:"fan",name:"南看台球迷",role:"Südkurve 站立区",pos:[0,3.4,66],color:0xc8102e,story:"南看台下层是拜仁死忠的站立区。国内 75,024 人容量中站立区共 13,342 人，南看台占 9,336 人。",rel:"主场之夜气枕亮起红色——那是写给全城看的信号。"},
  {id:"keeper",name:"草皮养护员",role:"球场运营",pos:[14,0.1,20],color:0x2e7d46,story:"球场 105×68 m，草皮总面积 72×111 m。屋盖开口让阳光雨水直达草皮，全部座席却都在遮蔽之下。",rel:"在 7.5 万观众与一块真草皮之间维持平衡。"},
- {id:"visitor",name:"今日游客",role:"参观者",pos:[-14,9.9,338],color:0x0b5fa5,story:"乘 U6 到 Fröttmaning 站（四线两岛式站台），过天桥走上 543 m 长的抬高广场，脚下是四层停车楼约 9,800 个车位，仪式感从到达就开始。广场上有贝肯鲍尔与盖德·穆勒像。",rel:"与 2006 年世界杯开幕战的观众走同一条路。"}
+ {id:"visitor",name:"今日游客",role:"参观者",pos:[-14,8.6,338],color:0x0b5fa5,story:"乘 U6 到 Fröttmaning 站（四线两岛式站台），过天桥走上 543 m 长的 Esplanade，脚下是 P1–P3 三段四层停车约 9,800 个车位；从停车场楼梯间上到广场顶面，再向北到南主入口，仪式感从到达就开始。广场上有贝肯鲍尔与盖德·穆勒像。",rel:"与 2006 年世界杯开幕战的观众走同一条路。"}
 ];
 var peopleG=new THREE.Group();stadium.add(peopleG);
 people.forEach(function(p){
@@ -5737,7 +5943,13 @@ var dimG=new THREE.Group();dimG.visible=false;stadium.add(dimG);
    ["悬挑钢屋盖 · 座席全覆盖",-86,53,46],
    ["最近座席距球场 ≈7.5 m",54,7,-60],
    ["包厢层 106 间",-94,31,-54],
-   ["站立区 南 9,336 · 北 4,006",0,13,120]
+   ["站立区 南 9,336 · 北 4,006",0,13,120],
+   ["Haupteingang Süd · 南主入口",0,25,154],
+   ["Kurt-Landauer-Platz",0,17,190],
+   ["Esplanade 广场盖板（人在上）",-34,deckYAt(370)+15,370],
+   ["P1–P3 四层停车（车在下）",38,1,370],
+   ["Eingang Nord · 北入口",0,19,-152],
+   ["Eingang Gäste · 西北客队入口",-96,19,-134]
   ].forEach(function(n){var s=textSprite(n[0],29);s.position.set(n[1],n[2],n[3]);dimG.add(s);});
 })();
 
@@ -5767,8 +5979,8 @@ function flyTo(pos,tgt,dur){
 var VIEWS={
   out:{p:new THREE.Vector3(330,190,430),g:new THREE.Vector3(0,22,0)},
   plaza:{p:new THREE.Vector3(-24,17,545),g:new THREE.Vector3(0,34,60)},
-  entrance:{p:new THREE.Vector3(38,16,262),g:new THREE.Vector3(0,15,128)},
-  parking:{p:new THREE.Vector3(238,42,452),g:new THREE.Vector3(30,6,380)},
+  entrance:{p:new THREE.Vector3(58,19,292),g:new THREE.Vector3(0,14,132)},
+  parking:{p:new THREE.Vector3(252,48,478),g:new THREE.Vector3(18,8,356)},
   station:{p:new THREE.Vector3(-64,52,742),g:new THREE.Vector3(-170,8,545)},
   top:{p:new THREE.Vector3(6,640,130),g:new THREE.Vector3(0,0,10)},
   inn:{p:new THREE.Vector3(-86,58,-118),g:new THREE.Vector3(10,6,40)},
@@ -5797,6 +6009,12 @@ function applyExplode(v){
   guideLines.visible=v>0.01;
   shellG.position.y=v*46;shellG.scale.setScalar(1+v*0.10);
   trussG.position.y=v*26;bowlG.position.y=v*6;pitchG.position.y=0;plazaG.position.y=0;
+  if(esplanadeCapG)esplanadeCapG.position.y=v*24;
+  parkingLevelG.forEach(function(g,lv){g.position.y=v*(13-lv*3.2);});
+  people.forEach(function(person){
+    if(person.group&&(person.id==="herzog"||person.id==="demeuron"||person.id==="visitor"))
+      person.group.position.y=person.pos[1]+v*24;
+  });
 }
 function setMode(mode,fly){
   state.mode=mode;
@@ -5878,11 +6096,11 @@ var PARTS=[
  {id:"boxes",name:"包厢层",body:"106 间大小不一的 VIP 包厢环绕球场，位于中层与上层看台之间，另有约 2,200 个商务与媒体座席。",src:"拜仁官网 Allianz Arena facts 页。"},
  {id:"seats",name:"座椅与人群",body:"国内容量 75,024 人，国际比赛 70,000 人；中层看台座椅 2018 年起改为红色，南北下层为站立区。",src:"官方站现行口径。"},
  {id:"pitch",name:"球场草皮",body:"比赛面 105×68 m，草皮总面积 72×111 m，围栏内总面 120×83 m。屋盖开口让阳光与雨水直达草皮——这是真草皮活下去的条件。",src:"官方站球场数据。"},
- {id:"entrance",name:"球场入口与检票口",body:"主队球迷走南入口（Eingang Süd），从广场台面经安检桌、排队栏杆到旋转检票口；客队走北入口，与主队人流分开。入口按 A–H 分区字母找座位，玻璃门洞开在气枕表皮下部的深色凹口里、雨棚之下，立面没有外露柱网。",src:"官方站交通与入口指引；分区字母见官方球场平面图。"},
- {id:"plaza",name:"广场 Esplanade",body:"南侧抬高广场 543×136 m、高 0–12 m缓升，是从 Fröttmaning 地铁站走向南入口的仪式性引道：草坪上蛇形步道呼应 Fröttmaninger Heide 荒原，沿途有旗帜、导视牌、球迷摊位，2025 年广场以贝肯鲍尔命名（Franz-Beckenbauer-Platz 5），并立有贝肯鲍尔与盖德·穆勒像。",src:"官方站广场尺寸；地址更名见 2025 年官方消息。"},
- {id:"parking",name:"多层停车楼与大巴停车场",body:"广场下方是四座四层停车楼（P1–P3 等），共约 9,800 个车位，为欧洲最大的球场停车设施之一；限高 2.0 m，车牌识别进出，南北两端分层进出以便散场分流。球场内另有两层约 1,200 个车位；大巴车位 350 个（北 240、南 110），客队另有约 900 位停车场，北入口旁有自行车停放区。",src:"官方站现行停车数据。"},
+ {id:"entrance",name:"球场入口与检票口",body:"主出入口是正对 Esplanade 北端的南主入口（Haupteingang Süd）：广场北端落到 Kurt-Landauer-Platz，经安检与转门排进入环绕球场的 promenade，再按看台楼梯分流。北入口（Eingang Nord）在北侧近北大巴区；客队入口（Eingang Gäste）在西北，近客队停车楼，与主队人流分开；家庭入口在南侧偏东。东、西 Welcome Zone 是 VIP 接待口，不是普通检票口。",src:"官方站交通、客队与接待区指引。"},
+ {id:"plaza",name:"广场 Esplanade",body:"Esplanade 是铺在 P1–P3 停车场屋顶上的景观盖板：543×136 m、高 0–12 m，从南端 Fröttmaning 地铁站一侧起坡，越过停车场，北端与 Kurt-Landauer-Platz、南主入口检票层同高。草坪上蛇形步道呼应 Fröttmaninger Heide 荒原；每段停车场有楼梯间通到广场顶面。2025 年球场地址以贝肯鲍尔命名（Franz-Beckenbauer-Platz 5），广场上立有贝肯鲍尔与盖德·穆勒像。",src:"官方站广场尺寸；地址更名见 2025 年官方消息。"},
+ {id:"parking",name:"Esplanade 下停车与大巴区",body:"P1、P2、P3 沿 Esplanade 纵向分段（P1 最近球场、P3 在南端），四层共约 9,800 个车位，全部在广场盖板下方：车辆从两侧道路层进出，行人经每段的楼梯间上到广场顶面再向北入场。限高 2.0 m，车牌识别进出。球场内另有 P0/S0 两层约 1,200 个车位（经 P1 接入）；西北客队停车楼约 900 位，服务客队入口。大巴在地面层、广场之外：北侧 240 位、南侧 Esplanade 脚下 110 位。",src:"官方站现行停车与客队交通数据。"},
  {id:"station",name:"Fröttmaning 地铁站与 P+R",body:"U6 线 Fröttmaning 站在球场西南，为比赛日人流建成四线两岛式站台、白色波浪站棚；北天桥接广场、南天桥接 P+R 停车楼（屋顶有光伏板）。从 Marienplatz 乘 U6 约 16 分钟，下车步行约 10–15 分钟穿过广场到南入口。",src:"官方站交通页；站台形式见车站资料。"},
- {id:"store",name:"FC Bayern Store 与博物馆",body:"三层（Level 3）的 FC Bayern Store 约 1,000 m²，经 H 区楼梯或 Welcome Zone Ost 的 T4 电梯到达；同层还有 FC Bayern Museum 与球场导览起点。商店与博物馆的招牌挂在南侧两翼的玻璃带上，沿广场走来抬头就能认出方向。",src:"官方站商店与餐饮页。"},
+ {id:"store",name:"FC Bayern Store 与博物馆",body:"FC Bayern Museum 与约 1,000 m² 的 FC Bayern Store 都在球场内三层（Level 3），观众先经南主入口（或北入口）过转门，再按标识上楼；球场导览也从同层出发。立面外侧只有贴面的方向标识，博物馆不在外墙上另设盒体。",src:"官方站商店、博物馆与导览页。"},
  {id:"lights",name:"照明与大屏",body:"屋盖内缘一圈泛光灯距球场约 45 m；南北两端各有一块 LED 视频墙，中心高约 42.5 m。",src:"官方站：现行大屏 2×200 m²（旧资料 2×100 m²）。"}
 ];
 function showCard(title,body,src){
@@ -5974,7 +6192,7 @@ function tabSplit(){
   });
 }
 var buildStages=[
- {t:"2002 年 10 月 21 日 · 奠基",d:"Fröttmaning 荒原上开工，拜仁与慕尼黑1860 共同出资；广场下四层停车楼与地铁站同步扩建。"},
+ {t:"2002 年 10 月 21 日 · 奠基",d:"Fröttmaning 荒原上开工，拜仁与慕尼黑1860 共同出资；Esplanade 下 P1–P3 四层停车与地铁站同步扩建。"},
  {t:"2003 · 混凝土看台碗",d:"三层看台与包厢层浇筑成型，倾角逐层变陡。"},
  {t:"2004 · 悬挑钢屋盖",d:"径向钢桁架合龙，罩住全部座席，中央留椭圆开口。"},
  {t:"2004 年秋 · 第一块 ETFE 气枕",d:"菱形气枕开始包裹立面与屋面，最终达 2,784 块、66,500 m²。"},
@@ -6140,9 +6358,9 @@ function tabData(){
    ["看台倾角","下 ≈24° · 中 ≈30° · 上 ≈34°","公开资料约数"],
    ["包厢","106 间","拜仁官网 facts 页"],
    ["大屏 / 泛光","2 块 LED 墙高约 42.5 m；泛光距场约 45 m","官方站（大屏现行 2×200 m²）"],
-   ["广场","Esplanade 543 × 136 m × 0–12 m，覆盖面积约 73,900 m²","官方站现行"],
-   ["停车","四座四层停车楼约 9,800 位（限高 2.0 m）；球场内两层约 1,200 位","官方站现行"],
-   ["大巴 / 客队","大巴 350 位（北 240 · 南 110）；客队停车场约 900 位","官方站现行"],
+   ["广场","Esplanade 543 × 136 m × 0–12 m，覆盖面积约 73,900 m²；北端接 Kurt-Landauer-Platz 与南主入口","官方站现行"],
+   ["停车","P1–P3 三段四层在 Esplanade 下约 9,800 位（限高 2.0 m）；P0/S0 球场内两层约 1,200 位","官方站现行"],
+   ["大巴 / 客队","大巴 350 位（北 240 · Esplanade 南端脚下 110）；西北客队停车楼约 900 位","官方站现行"],
    ["地铁","U6 Fröttmaning 站，四线两岛式站台，天桥接广场与 P+R","官方站交通页"],
    ["商店 / 博物馆","FC Bayern Store 三层约 1,000 m²；博物馆同层","官方站商店页"],
    ["地址","Franz-Beckenbauer-Platz 5（2025 年命名，5 为贝肯鲍尔球衣号）","官方消息"],
@@ -6211,7 +6429,7 @@ function drawSheet(){
   jl(px-113.5*ps,py+150*ps,px+113.5*ps,py+150*ps,2);txt("227 m",px,py+172*ps,32);
   jl(px+142*ps,py-129*ps,px+142*ps,py+129*ps,2);txt("258 m",px+166*ps,py,32);
   txt("N ↑ · Südkurve 在南",px,py-152*ps,30);
-  txt("广场 Esplanade 543×136 m · 下方四层停车约 9,800 位 · U6 Fröttmaning",900,1104,32);
+  txt("Esplanade 543×136 m 盖 P1–P3 四层停车约 9,800 位 · U6 Fröttmaning",900,1104,32);
   txt("容量 75,024 · 站立区 13,342（南 9,336 / 北 4,006）",900,1150,34);
   txt("数据：allianz-arena.com 官方现行口径（旧口径高 50 m / 气枕 2,760 块）",900,1204,27);
   c.toBlob(function(b){
@@ -6324,7 +6542,7 @@ function animate(now){
       if(fd.z<186)fd.z=554;if(fd.z>554)fd.z=186;
       fe.set(0,fd.dir>0?Math.PI:0,0);fq.setFromEuler(fe);
       fm.compose(new THREE.Vector3(fd.x+Math.sin(fd.z*0.008)*7,
-        DECK_Y+0.92+Math.abs(Math.sin(t*5+fd.ph))*0.07,fd.z),fq,new THREE.Vector3(1,1,1));
+        deckYAt(fd.z)+0.92+Math.abs(Math.sin(t*5+fd.ph))*0.07,fd.z),fq,new THREE.Vector3(1,1,1));
       fanFlow.setMatrixAt(fi3,fm);
     });
     fanFlow.instanceMatrix.needsUpdate=true;
