@@ -63,6 +63,14 @@ p{margin:6px 0}
 #graph .node circle{stroke:#fff;stroke-width:2}
 a{color:var(--acc)}
 select{font:inherit;font-size:13px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:#fff}
+.bigbtn{display:block;width:100%;min-height:48px;margin:10px 0 4px;background:#e07b39;border-color:#e07b39;color:#fff;font-weight:700;font-size:14.5px;border-radius:12px}
+.bigbtn:disabled{opacity:.55;cursor:default;transform:none}
+.dlrow{display:flex;gap:8px;margin-top:8px}
+.dlrow button{flex:1;min-height:46px;font-weight:600;border-radius:12px}
+.dlrow button:disabled{opacity:.45;cursor:default;transform:none}
+#annoPreview{margin-top:10px}
+#annoPreview img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px}
+#outLink a{font-weight:600}
 #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(#cfe8ec,#eef6f4);z-index:20;font-size:15px;color:#0b5a63}
 .src{font-size:12px;color:var(--mut);border-top:1px solid var(--line);margin-top:12px;padding-top:8px;line-height:1.7}
 body.fillfs #title,body.fillfs #dock{display:none}
@@ -194,19 +202,31 @@ body.fillfs #views{bottom:12px}
   </div>
 
   <div class="tabpage" id="tab-out">
-   <h3>建造过程视频</h3>
-   <div class="row">
-    <select id="vidDur"><option value="12">12 秒</option><option value="20" selected>20 秒</option><option value="30">30 秒</option></select>
-    <select id="vidAsp"><option value="16:9" selected>横屏 16:9</option><option value="9:16">竖屏 9:16</option><option value="1:1">方形 1:1</option></select>
-    <button id="vidBtn">录制并保存</button>
+   <h3>输出 / 保存</h3>
+   <p class="mut">导出不会改变你当前的视角与进度，完成后自动恢复。手绘标注只画建筑本体（另含 1.7 米比例小人作尺度参照），为纸面图纸、默认昼景；建造视频跟随工具栏的夜景开关（开着夜景录的就是夜景建造），人物与配景随建造进度出现。</p>
+   <h3>1 · 建造过程视频</h3>
+   <p class="mut">2007 → 2017 建造过程，镜头环绕，带阶段字幕。保存格式：<b id="vidFmt">检测中…</b></p>
+   <div class="seg" id="vidDurSeg">
+    <button data-dur="15" class="on">15 秒</button><button data-dur="30">30 秒</button><button data-dur="60">60 秒</button>
    </div>
-   <p class="mut" id="vidNote">录制 2007—2017 建造播放，阶段字幕烧录进画面。格式优先 MP4，不支持时自动用 WebM 并在此注明。</p>
-   <h3>手绘尺寸标注图</h3>
+   <div class="seg" id="vidAspSeg" style="margin-top:6px">
+    <button data-asp="9:16" class="on">竖屏 9:16</button><button data-asp="16:9">横屏 16:9</button><button data-asp="1:1">方形 1:1</button>
+   </div>
+   <button id="vidBtn" class="bigbtn">录制并保存视频</button>
+   <p class="mut" id="vidNote"></p>
+   <h3>2 · 手绘尺寸标注图</h3>
+   <p class="mut">米白纸面墨线淡彩，手抖尺寸线 + 手绘箭头 + 引线注名。标注尺寸：穹顶直径 180 米、支点间距 110 米、穹顶最高距首层 36 米（距海面 40 米）、内侧高约 29 米、8 层星形镂空、55 栋白房子。</p>
    <div class="seg" id="annoSeg">
-    <button data-anno="overall" class="on">总体尺寸</button><button data-anno="levels" class="on">高度标高</button>
+    <button data-anno="overall" class="on">总体尺寸</button><button data-anno="levels" class="on">分层标高</button>
     <button data-anno="parts" class="on">部件引注</button><button data-anno="mat" class="on">材料年代</button>
    </div>
-   <div class="row"><button id="annoBtn">生成标注图 PNG</button></div>
+   <button id="annoBtn" class="bigbtn">生成手绘标注图</button>
+   <div class="dlrow">
+    <button id="annoPng" disabled>下载 PNG（3200px）</button>
+    <button id="annoPdf" disabled>下载 PDF（A3）</button>
+   </div>
+   <p class="mut" id="annoNote">先点「生成手绘标注图」，预览出现后即可下载。</p>
+   <div id="annoPreview"></div>
    <div id="outLink"></div>
   </div>
  </div>
@@ -1137,20 +1157,55 @@ $("dropPierBtn").addEventListener("click",function(){
 });
 
 /* ===== 输出：建造视频 ===== */
+var vidDur=15,vidAsp="9:16";
+document.querySelectorAll("#vidDurSeg button").forEach(function(b){
+ b.addEventListener("click",function(){
+  vidDur=parseInt(b.getAttribute("data-dur"),10);
+  document.querySelectorAll("#vidDurSeg button").forEach(function(x){x.classList.toggle("on",x===b)});
+ });
+});
+document.querySelectorAll("#vidAspSeg button").forEach(function(b){
+ b.addEventListener("click",function(){
+  vidAsp=b.getAttribute("data-asp");
+  document.querySelectorAll("#vidAspSeg button").forEach(function(x){x.classList.toggle("on",x===b)});
+ });
+});
+function pickMime(){
+ var mimes=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"];
+ return mimes.filter(function(m){return window.MediaRecorder&&MediaRecorder.isTypeSupported(m)})[0]||null;
+}
+(function detectFmt(){
+ var mime=pickMime();
+ $("vidFmt").textContent=!mime?"当前浏览器不支持录制（请换 Chrome / Safari）":
+  mime.indexOf("mp4")>=0?"MP4":"WebM（此浏览器不支持 MP4 录制，自动降级）";
+ if(!mime)$("vidBtn").disabled=true;
+})();
 $("vidBtn").addEventListener("click",function(){
- var dur=parseInt($("vidDur").value,10),asp=$("vidAsp").value;
- var btn=this;btn.disabled=true;btn.textContent="录制中…";
- var prev={build:state.build,explode:state.explode};
- state.explode=0;$("explode").value=0;$("explodeOut").textContent="合拢";applyExplode();
- goView("sea");
+ var dur=vidDur,asp=vidAsp;
+ var btn=this;
+ var mime=pickMime();
+ if(!mime){$("vidNote").textContent="当前浏览器不支持录制，请换 Chrome / Safari 再试。";return}
+ btn.disabled=true;btn.textContent="录制中… 0%";
+ $("vidNote").textContent="正在录制 "+dur+" 秒建造过程（"+asp+"），请勿切换页面…";
+ var prev={build:state.build,explode:state.explode,peel:state.peel,section:state.section,
+  layers:state.layers,cam:{tx:cam.tx,ty:cam.ty,tz:cam.tz,az:cam.az,pol:cam.pol,dist:cam.dist}};
+ function restore(){
+  state.explode=prev.explode;$("explode").value=prev.explode*100;
+  $("explodeOut").textContent=prev.explode<0.02?"合拢":Math.round(prev.explode*100)+"%";
+  state.section=prev.section;$("section").value=prev.section*100;applySection();
+  state.layers=prev.layers;$("layers").value=prev.layers;$("layersOut").textContent=prev.layers+" 层";
+  setPeel(prev.peel);applyExplode();
+  cam.tx=prev.cam.tx;cam.ty=prev.cam.ty;cam.tz=prev.cam.tz;
+  cam.az=prev.cam.az;cam.pol=prev.cam.pol;cam.dist=prev.cam.dist;camGoal=null;applyCam();
+  applyBuild(prev.build);$("build").value=prev.build*1000;
+  btn.disabled=false;btn.textContent="录制并保存视频";
+ }
+ state.explode=0;$("explode").value=0;$("explodeOut").textContent="合拢";
+ state.section=0;$("section").value=0;applySection();
+ state.layers=8;setPeel("all");applyExplode();
  var sizes={"16:9":[1280,720],"9:16":[720,1280],"1:1":[960,960]}[asp];
  var out=document.createElement("canvas");out.width=sizes[0];out.height=sizes[1];
  var og=out.getContext("2d");
- var mimes=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"];
- var mime=mimes.filter(function(m){return window.MediaRecorder&&MediaRecorder.isTypeSupported(m)})[0];
- if(!mime){$("vidNote").textContent="当前浏览器不支持录制，请换 Chrome / Safari 再试。";
-  btn.disabled=false;btn.textContent="录制并保存";
-  state.explode=prev.explode;$("explode").value=prev.explode*100;applyExplode();applyBuild(prev.build);return}
  var stream=out.captureStream(30);
  var rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8000000});
  var chunks=[];
@@ -1164,20 +1219,22 @@ $("vidBtn").addEventListener("click",function(){
   a.textContent="⬇ 保存建造视频（"+ext.toUpperCase()+" · "+asp+" · "+dur+" 秒）";
   a.style.display="inline-block";a.style.padding="12px 4px";
   $("outLink").innerHTML="";$("outLink").appendChild(a);a.click();
-  $("vidNote").textContent="已生成 "+ext.toUpperCase()+" 视频，字幕已烧录。"+
+  $("vidNote").textContent="已生成 "+ext.toUpperCase()+" 视频（"+asp+" · "+dur+" 秒），字幕已烧录，视角与进度已恢复。"+
    (ext==="webm"?"（当前浏览器不支持 MP4 录制，已自动降级为 WebM。）":"");
-  btn.disabled=false;btn.textContent="录制并保存";
-  state.explode=prev.explode;$("explode").value=prev.explode*100;
-  $("explodeOut").textContent=prev.explode<0.02?"合拢":Math.round(prev.explode*100)+"%";
-  applyExplode();applyBuild(1);$("build").value=1000;goView("sea");
+  restore();
+ };
+ rec.onerror=function(){
+  $("vidNote").textContent="录制失败，请重试。";restore();
  };
  applyBuild(0);$("build").value=0;
  var t0=performance.now();
  rec.start(200);
  (function frame(){
   var t=clamp((performance.now()-t0)/(dur*1000),0,1);
+  btn.textContent="录制中… "+Math.round(t*100)+"%";
   applyBuild(t);$("build").value=t*1000;
-  cam.az=0.62-t*0.55;cam.pol=1.12-t*0.14;cam.dist=440-t*70;
+  cam.az=0.62-t*0.55;cam.pol=1.12-t*0.14;
+  cam.dist=(asp==="9:16"?640:asp==="1:1"?520:440)-t*70;camGoal=null;
   cam.tx=0;cam.ty=14;cam.tz=-6;applyCam();
   renderer.render(scene,camera);
   var src=renderer.domElement;
@@ -1201,15 +1258,21 @@ $("vidBtn").addEventListener("click",function(){
 
 /* ===== 输出：手绘尺寸标注图 ===== */
 var annoOn={overall:true,levels:true,parts:true,mat:true};
+var annoCanvas=null;
 document.querySelectorAll("#annoSeg button").forEach(function(b){
  b.addEventListener("click",function(){
   var k=b.getAttribute("data-anno");annoOn[k]=!annoOn[k];
   b.classList.toggle("on",annoOn[k]);
+  if(annoCanvas){
+   $("annoPng").disabled=true;$("annoPdf").disabled=true;
+   $("annoNote").textContent="图层已修改，点「生成手绘标注图」重新生成后再下载。";
+  }
  });
 });
 $("annoBtn").addEventListener("click",function(){
- var W=1800,H=1280,c=document.createElement("canvas");c.width=W;c.height=H;
- var g=c.getContext("2d");
+ var W=1800,H=1280,c=document.createElement("canvas");
+ c.width=3200;c.height=Math.round(3200*H/W);
+ var g=c.getContext("2d");g.scale(3200/W,3200/W);
  g.fillStyle="#f7f1e3";g.fillRect(0,0,W,H);
  for(var i=0;i<2600;i++){g.fillStyle="rgba(190,170,140,"+(Math.random()*0.08)+")";
   g.fillRect(Math.random()*W,Math.random()*H,2.4,2.4)}
@@ -1335,12 +1398,54 @@ $("annoBtn").addEventListener("click",function(){
  g.fillText("人 1.7 米",px3,py3+34);
  g.textAlign="right";g.font="24px 'PingFang SC',sans-serif";g.fillStyle="#5b737c";
  g.fillText("数据：阿布扎比卢浮宫官网 / Ateliers Jean Nouvel",W-60,H-44);
+ annoCanvas=c;
+ var img=document.createElement("img");
+ img.alt="阿布扎比卢浮宫手绘尺寸标注图预览";
+ img.src=c.toDataURL("image/jpeg",0.85);
+ $("annoPreview").innerHTML="";$("annoPreview").appendChild(img);
+ $("annoPng").disabled=false;$("annoPdf").disabled=false;
+ $("annoNote").textContent="已生成（3200px），可下载 PNG 或 A3 PDF。";
+});
+function saveBlob(blob,name){
  var a=document.createElement("a");
- a.href=c.toDataURL("image/png");
- a.download="阿布扎比卢浮宫_手绘尺寸标注图.png";
- a.textContent="⬇ 保存手绘尺寸标注图 PNG";
- a.style.display="inline-block";a.style.padding="12px 4px";
+ a.href=URL.createObjectURL(blob);a.download=name;
+ a.textContent="⬇ 保存 "+name;
  $("outLink").innerHTML="";$("outLink").appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+}
+$("annoPng").addEventListener("click",function(){
+ if(!annoCanvas)return;
+ annoCanvas.toBlob(function(b){
+  if(b)saveBlob(b,"阿布扎比卢浮宫_手绘尺寸标注图.png");
+ },"image/png");
+});
+$("annoPdf").addEventListener("click",function(){
+ if(!annoCanvas)return;
+ /* A3 横向 1190.55×841.89 pt，内嵌 JPEG 图 */
+ var jpg=annoCanvas.toDataURL("image/jpeg",0.92);
+ var bin=atob(jpg.split(",")[1]),bytes=new Uint8Array(bin.length);
+ for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+ var pw=1190.55,ph=841.89,iw=annoCanvas.width,ih=annoCanvas.height;
+ var sc=Math.min(pw/iw,ph/ih),dw=iw*sc,dh=ih*sc,dx=(pw-dw)/2,dy=(ph-dh)/2;
+ var enc=new TextEncoder(),parts=[],offsets=[],len=0;
+ function push(x){var u=typeof x==="string"?enc.encode(x):x;parts.push(u);len+=u.length}
+ push("%PDF-1.4\n");
+ function obj(n,body){offsets[n]=len;push(n+" 0 obj\n"+body+"\nendobj\n")}
+ obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+ obj(2,"<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+ obj(3,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+pw+" "+ph+
+  "] /Resources << /XObject << /Im 4 0 R >> >> /Contents 5 0 R >>");
+ offsets[4]=len;
+ push("4 0 obj\n<< /Type /XObject /Subtype /Image /Width "+iw+" /Height "+ih+
+  " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+bytes.length+" >>\nstream\n");
+ push(bytes);push("\nendstream\nendobj\n");
+ var content="q "+dw.toFixed(2)+" 0 0 "+dh.toFixed(2)+" "+dx.toFixed(2)+" "+dy.toFixed(2)+" cm /Im Do Q";
+ obj(5,"<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream");
+ var xref=len;
+ push("xref\n0 6\n0000000000 65535 f \n");
+ for(var n=1;n<=5;n++)push(("0000000000"+offsets[n]).slice(-10)+" 00000 n \n");
+ push("trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF");
+ saveBlob(new Blob(parts,{type:"application/pdf"}),"阿布扎比卢浮宫_手绘尺寸标注图_A3.pdf");
 });
 
 /* ===== 主循环 ===== */
