@@ -721,10 +721,25 @@ function updateLabels(){
   el.style.top=((-projV.y*0.5+0.5)*window.innerHeight-8)+"px";
  });
 }
-/* 相机操作：拖动旋转 / 双指缩放 / 滚轮 */
-var pointers={},lastPinch=0,moved=0,downAt=0;
+/* 相机操作：左键拖动旋转 / 右键（或中键、Shift+左键）拖动平移 /
+   滚轮缩放 / 双指捏合缩放 + 双指拖动平移 */
+function panBy(dx,dy){
+ var s=2*cam.r*Math.tan(23*Math.PI/180)/Math.max(200,window.innerHeight);
+ var rx=Math.cos(cam.theta),rz=-Math.sin(cam.theta); /* 相机右向 */
+ var ux=-Math.cos(cam.phi)*Math.sin(cam.theta),      /* 相机上向 */
+     uy=Math.sin(cam.phi),
+     uz=-Math.cos(cam.phi)*Math.cos(cam.theta);
+ cam.tx=clamp(cam.tx+(-dx*rx+dy*ux)*s,-700,700);
+ cam.ty=clamp(cam.ty+dy*uy*s,2,480); /* 目标点不低于地面，applyCam 再钳相机高度，不穿地 */
+ cam.tz=clamp(cam.tz+(-dx*rz+dy*uz)*s,-700,700);
+}
+var pointers={},lastPinch=0,lastMid=null,moved=0,downAt=0;
+canvas.addEventListener("contextmenu",function(e){e.preventDefault()});
 canvas.addEventListener("pointerdown",function(e){
- pointers[e.pointerId]={x:e.clientX,y:e.clientY};moved=0;downAt=Date.now();
+ pointers[e.pointerId]={x:e.clientX,y:e.clientY,
+  pan:(e.button===2||e.button===1||e.shiftKey)};
+ if(Object.keys(pointers).length===1){moved=0;downAt=Date.now()}
+ lastMid=null;
  canvas.setPointerCapture(e.pointerId);camGoal=null;
 });
 canvas.addEventListener("pointermove",function(e){
@@ -736,18 +751,29 @@ canvas.addEventListener("pointermove",function(e){
   var a=pointers[ids[0]],b=pointers[ids[1]];
   var d=Math.hypot(a.x-b.x,a.y-b.y);
   if(lastPinch>0)cam.r=clamp(cam.r*lastPinch/Math.max(20,d),60,1900);
-  lastPinch=d;return;
+  lastPinch=d;
+  var mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+  if(lastMid)panBy(mid.x-lastMid.x,mid.y-lastMid.y); /* 双指拖动平移 */
+  lastMid=mid;return;
  }
+ if(ids.length!==1)return;
+ if(p.pan){panBy(dx,dy);return}
  cam.theta-=dx*0.0052;
  cam.phi=clamp(cam.phi-dy*0.0042,0.06,2.05); /* applyCam 钳相机高度，不穿地 */
 });
 function endPointer(e){
- var wasTap=moved<7&&Date.now()-downAt<450;
- delete pointers[e.pointerId];lastPinch=0;
+ var p=pointers[e.pointerId];
+ var wasTap=moved<7&&Date.now()-downAt<450&&e.button===0&&!(p&&p.pan)
+  &&Object.keys(pointers).length===1;
+ delete pointers[e.pointerId];
+ if(Object.keys(pointers).length<2){lastPinch=0;lastMid=null}
  if(wasTap)pick(e.clientX,e.clientY);
 }
 canvas.addEventListener("pointerup",endPointer);
-canvas.addEventListener("pointercancel",function(e){delete pointers[e.pointerId];lastPinch=0});
+canvas.addEventListener("pointercancel",function(e){
+ delete pointers[e.pointerId];
+ if(Object.keys(pointers).length<2){lastPinch=0;lastMid=null}
+});
 canvas.addEventListener("wheel",function(e){e.preventDefault();camGoal=null;
  cam.r=clamp(cam.r*(1+Math.sign(e.deltaY)*0.09),60,1900);},{passive:false});
 /* 点选部件 / 人物 */
@@ -848,7 +874,7 @@ function wireSeg(id,fn){
 }
 function renderExplore(){
  sheet.innerHTML=
- '<h2>双子塔拆解</h2><p>两座 88 层塔楼由 170 米高的双层天桥相连，平面源自伊斯兰八角星。拖动旋转、双指缩放，点模型任意部位看讲解。</p>'+
+ '<h2>双子塔拆解</h2><p>两座 88 层塔楼由 170 米高的双层天桥相连，平面源自伊斯兰八角星。左键拖动旋转、右键拖动平移、滚轮缩放；触屏单指旋转、双指捏合缩放、双指拖动平移。点模型任意部位看讲解。</p>'+
  '<div class="kv"><div><b>451.9 m</b><span>总高（含尖顶）</span></div><div><b>88 层</b><span>地上 · 地下 5 层</span></div>'+
  '<div><b>58.4 m</b><span>天桥长 · 高 170 m</span></div><div><b>1996</b><span>建成 · 1999 开幕</span></div></div>'+
  '<div class="row"><label>爆炸拆解</label><input type="range" id="explode" min="0" max="100" value="'+Math.round(state.explode*100)+'"><output id="explodeOut">'+Math.round(state.explode*100)+'%</output></div>'+
