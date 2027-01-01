@@ -34,7 +34,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--accent-ink);margin:0
 .lbl::before{content:"";position:absolute;left:-9px;top:50%;width:9px;height:1px;background:rgba(34,36,30,.78)}
 .lbl.flip{transform:translate(calc(-100% - 10px),-50%)}
 .lbl.flip::before{left:auto;right:-9px}
-@media (max-width:560px){.lbl{font-size:10.5px;padding:2px 6px}.toolbar button{padding:0 10px;font-size:12.5px}}
+@media (max-width:560px){.lbl{font-size:10.5px;padding:2px 6px}.toolbar{gap:5px;bottom:6px}.toolbar button{padding:0 9px;font-size:12px;min-height:38px}.hero h1{font-size:23px}.hero h1 .en{display:block;margin:2px 0 0}}
 .loading{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:#c3d2dc;color:#2c3a42;font-size:15px;text-align:center;padding:20px}
 .loading button{background:#2c3a42;color:#fff;border-radius:999px;padding:0 20px;display:none}
 .stagecap{margin-top:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.65;color:var(--muted)}
@@ -159,7 +159,7 @@ footer{color:var(--muted);font-size:12.5px;line-height:1.7;margin-top:16px;paddi
 <button class="ghostbtn on" id="fountainBtn">喷泉：开</button>
 <button class="ghostbtn" id="resetBtn">复位视角</button>
 </div>
-<p class="note">操作：拖动旋转 · 滚轮或双指缩放 · 右键（或 Shift）拖动平移 · 点任意部件看知识卡。相机不会转到地面以下。模型中的小人高 1.7 m。布局按相对方位示意（海晏堂在西、大水法在东、观水法在南），非测绘图；今日入口、售票安检、停车落客与观景平台为位置意象。</p>
+<p class="note">操作：拖动旋转 · 滚轮或双指缩放 · 右键（或 Shift）拖动平移 · 点任意部件看知识卡。相机不会转到地面以下。模型中的小人高 1.7 m。海晏堂在西、大水法在东、观水法在南。</p>
 <div id="cardSlot1"></div>
 </div>
 <div class="tabpane" id="pane-time">
@@ -174,7 +174,7 @@ footer{color:var(--muted);font-size:12.5px;line-height:1.7;margin-top:16px;paddi
 <button class="ghostbtn" id="saveVideoBtn2">保存建造视频</button>
 <button class="ghostbtn" id="gotoExportBtn">手绘标注 ↓</button>
 </div>
-<p class="note">复原形态依据清代铜版画与老照片，为示意复原；残迹态依据今日遗址现状（大水法石龛残柱、观水法五屏芯与两小塔、蓄水楼夯土台基、石牡蛎、兽首空座），并补围栏、观景平台、说明牌、石板路与游客；点「今日遗址」或「遗址入口」可直接看。</p>
+<p class="note">今日残迹包括大水法石龛残柱、观水法五屏芯与两小塔、蓄水楼夯土台基、石牡蛎与兽首空座，围栏、观景平台、说明牌与石板路环绕其外；点「今日遗址」或「遗址入口」可直接看。</p>
 <div id="cardSlot2"></div>
 </div>
 <div class="tabpane" id="pane-tasks">
@@ -251,7 +251,7 @@ footer{color:var(--muted);font-size:12.5px;line-height:1.7;margin-top:16px;paddi
 <button class="bigbtn" id="saveVideoBtn">录制并保存视频</button>
 <div class="status" id="videoStatus"></div>
 <h3>2 · 手绘尺寸标注图</h3>
-<p>在手绘标注图上叠加标注层：手抖尺寸线、手绘箭头、引线注名。数字只用档案查证值（锡海 27.36×5.72×1.44 m、兽首高约 50 cm、池底大管 8 根小管 80 根等），没有查证的尺寸不标；平面间距为示意压缩，图上已注明。</p>
+<p>在手绘标注图上叠加标注层：手抖尺寸线、手绘箭头、引线注名。数字只用档案查证值（锡海 27.36×5.72×1.44 m、兽首高约 50 cm、池底大管 8 根小管 80 根等），没有查证的尺寸不标。</p>
 <div class="chips" id="annoLayerChips" aria-label="标注分层">
 <button data-anno="overall" class="on">总体尺寸</button><button data-anno="parts" class="on">部件引注</button><button data-anno="info" class="on">材料年代信息</button>
 </div>
@@ -292,23 +292,12 @@ footer{color:var(--muted);font-size:12.5px;line-height:1.7;margin-top:16px;paddi
 <p>前四栋拆的是「怎么站住」，这一栋拆的是「水怎么喷起来」，以及「什么留了下来」。</p>
 </section>
 <section class="panel">
-<h2>简化声明</h2>
-<ul>
-<li>巴洛克雕刻用色块与线脚示意，非逐件雕刻复刻；兽首为可辨识轮廓。</li>
-<li>平面布局按相对方位示意（海晏堂西、大水法东、观水法南、远瀛观北），间距经压缩，非测绘图。</li>
-<li>复原形态依据清代铜版画与老照片，标注为复原示意；水柱为粒子抛物线模拟，射高与水位关系为连通器原理示意。</li>
-<li>锡海尺寸（27.36 × 5.72 × 1.44 m、约 180 吨）、兽首排列与轮喷方式、池底管数等数字为史实口径。</li>
-<li>今日入口、售票安检、停车落客、围栏、观景平台与说明牌按遗址参观序列示意，位置与数量经压缩；游客为 1.7 m 比例小人。</li>
-<li>湖面、松柏柳与线法山为周边水体植被分层意象，克制降饱和，非现状测绘。</li>
-</ul>
-</section>
-<section class="panel">
 <h2>今日残迹</h2>
 <p>1860 年焚毁后，石构主体当时尚存；此后数十年盗卖石刻、庚子之变再遭破坏。如今大水法只剩石龛残柱，观水法存五块石屏芯与两座小方塔（1977 年归位），海晏堂蓄水楼只剩夯土台基，前池石牡蛎仍在，十二兽首的石座空着。残石带风化色差、雨痕与断口，散落在草地与石板路旁；围栏、观景平台和说明牌把参观动线与遗址本体分开。</p>
 <p>兽首已回归 7 件：牛、虎、猴、猪、马、鼠、兔。其余下落不明或未证。遗址以残迹原状保护，不再原地重建。</p>
 </section>
 </div>
-<footer>数字与形制来源：故宫出版社《圆明园的故事》等公开史料、<a href="http://www.yuanmingyuanpark.cn/sy/english/MSS/GOESN/202006/t20200602_4407825.html" target="_blank" rel="noopener">圆明园遗址公园大水法页</a>（铜版画与遗址照片）及 <a href="https://visualizingcultures.mit.edu/garden_perfect_brightness_02/ymy2_essay01.html" target="_blank" rel="noopener">MIT《西洋楼二十景》铜版画研究</a>交叉核对。雕刻、园林与今日参观设施为教学示意。进度只保留在本次打开期间。</footer>
+<footer>数字与形制来源：故宫出版社《圆明园的故事》等公开史料、<a href="http://www.yuanmingyuanpark.cn/sy/english/MSS/GOESN/202006/t20200602_4407825.html" target="_blank" rel="noopener">圆明园遗址公园大水法页</a>（铜版画与遗址照片）及 <a href="https://visualizingcultures.mit.edu/garden_perfect_brightness_02/ymy2_essay01.html" target="_blank" rel="noopener">MIT《西洋楼二十景》铜版画研究</a>交叉核对。</footer>
 </div>
 <script>
 "use strict";
@@ -2054,7 +2043,7 @@ allMeshes.forEach(function(m){
 var grassInst=scene.getObjectByName("grassTufts");
 function setKindOpacity(kind,op){
  kindMeshes[kind].forEach(function(m){
-   if(op<=0.01){m.visible=false;return;}
+   if(op<=0.06){m.visible=false;return;}
    m.visible=true;
    if(m.material.userData&&m.material.userData.kind===kind){
      m.material.transparent=op<0.999||kind==="water";
@@ -2081,7 +2070,7 @@ function applyTime(){
  var t=state.time;
  var wood=1-smooth(42,52,t);
  var bronze=1-smooth(46,60,t);
- var stone=1-smooth(58,88,t)*0.96;
+ var stone=1-smooth(58,88,t);
  var ruin=smooth(46,62,t);
  var grass=smooth(62,85,t);
  setKindOpacity("wood",wood);
@@ -2237,6 +2226,7 @@ PARTS.forEach(function(p){
 function updateLabels(){
  var w=stage.clientWidth,h=stage.clientHeight;
  var narrow=w<560,narrowKeep={haiyan:1,zodiac:1,paifang:1,deerpool:1,guanshui:1};
+ var placed=[];
  PARTS.forEach(function(p){
    var d=labelEls[p.id];
    if(!state.labels||!partGroups[p.id].visible||(narrow&&!narrowKeep[p.id])){d.style.display="none";return;}
@@ -2246,10 +2236,23 @@ function updateLabels(){
    d.style.display="block";
    var lx=Math.max(10,Math.min(w-10,(v.x*0.5+0.5)*w));
    if(!d._w)d._w=d.offsetWidth||120;
-   d.classList.toggle("flip",lx+d._w+16>w);
+   var flip=lx+d._w+16>w;
+   d.classList.toggle("flip",flip);
    d.style.left=lx+"px";
-   d.style.top=((-v.y*0.5+0.5)*h+(narrow&&p.id==="haiyan"?-26:0))+"px";
+   var dy={haiyan:-16,reservoir:-54,zodiac:6,haiyanpool:26,paifang:-6,lion:16,deerpool:20,towers:34,guanshui:12,yuanying:-46}[p.id]||0;
+   var top=(-v.y*0.5+0.5)*h+dy+(narrow&&p.id==="haiyan"?-8:0);
+   placed.push({d:d,left:flip?lx-d._w-10:lx+10,right:flip?lx-10:lx+10+d._w,top:top});
  });
+ /* 标签簇垂直错开：横向相交的标签自上而下依次下推，互不遮挡 */
+ placed.sort(function(a,b){return a.top-b.top;});
+ for(var i=0;i<placed.length;i++){
+   for(var j=0;j<i;j++){
+     if(placed[i].left<placed[j].right+4&&placed[j].left<placed[i].right+4&&
+        placed[i].top<placed[j].top+23)
+       placed[i].top=placed[j].top+23;
+   }
+   placed[i].d.style.top=placed[i].top+"px";
+ }
 }
 
 /* ===== 点选与知识卡 ===== */
@@ -2270,7 +2273,7 @@ function selectPart(id){
  if(highlightBox){scene.remove(highlightBox);highlightBox.geometry.dispose();}
  var bb=new THREE.Box3().setFromObject(partGroups[id]);
  if(!bb.isEmpty()){
-   highlightBox=new THREE.Box3Helper(bb,0x8a6a35);
+   highlightBox=new THREE.Box3Helper(bb,0x8a6a35);highlightBox.visible=true;
    scene.add(highlightBox);
  }
  var html='<div class="card"><h3>'+p.name+'<span class="tag">'+p.tag+'</span></h3><dl>'+
@@ -2560,7 +2563,7 @@ function drawSingleAnnotations(ctx,rect,layers){
    var p2=proj(18,1.7,32);
    leader(ctx,p2[0],p2[1],1050,1370,"小人高 1.7 m","center",rnd);
    ctx.save();ctx.fillStyle="#71561f";ctx.font='600 34px '+HAND_FONT;ctx.textAlign="center";
-   ctx.fillText("建筑群东西向展开 · 占地约 1 万㎡（平面间距示意压缩，非测绘）",1600,rect.y+rect.h+58);
+   ctx.fillText("建筑群东西向展开 · 占地约 1 万㎡",1600,rect.y+rect.h+58);
    ctx.restore();
  }
 }
@@ -2591,7 +2594,7 @@ function drawSingleDecor(ctx,W,H,rect,layers){
      "建筑：圆明园大水法建筑群（长春园西洋楼）\n年代：1747–1759 建成 · 1783 远瀛观添建 · 1860 焚毁\n设计：郎世宁（建筑）· 蒋友仁（喷泉水法）",
      "体系：巴洛克石构 + 高位蓄水供水系统\n（蓄水楼锡海 → 地下铜管 → 兽首/鹿角/狮头等喷口）\n布局：海晏堂西 · 大水法东 · 观水法南 · 远瀛观北",
      "关键尺寸：锡海 27.36×5.72×1.44 m，蓄水约 180 吨\n兽首铜像高约 50 cm · 池底大管 8 根、小管 80 根\n水柱约六尺（≈2 m）· 建筑群占地约 1 万㎡",
-     "来源：圆明园遗址公园大水法页、《西洋楼二十景》\n铜版画与公开史料交叉核对\n声明：雕刻与平面间距为教学示意，非测绘图；\n无查证尺寸不标注"
+     "来源：圆明园遗址公园大水法页、《西洋楼二十景》\n铜版画与公开史料交叉核对\n今日：残迹原状保护，不再原地重建"
    ];
    var colW=(W-220)/4;
    cols.forEach(function(text,i){
@@ -2937,7 +2940,7 @@ function resize(){
  var w=stage.clientWidth,h=stage.clientHeight;
  if(!w||!h)return;
  renderer.setSize(w,h,false);
- camera.aspect=w/h;camera.updateProjectionMatrix();
+ camera.aspect=w/h;camera.fov=camera.aspect<0.8?62:(camera.aspect<1.15?54:46);camera.updateProjectionMatrix();
 }
 window.addEventListener("resize",resize);
 var lastFrameMs=0,frameNo=0,frameInterval=32,stageVisible=true;
@@ -2972,7 +2975,7 @@ function animate(now){
 }
 resize();setView("all");camPos.copy(camGoalPos);camTarget.copy(camGoalTarget);
 applyLayer();applyTime();updateHour();updateLevel();
-selectPart("paifang");
+selectPart("paifang");if(highlightBox)highlightBox.visible=false;
 document.getElementById("loading").style.display="none";
 /* 首帧走 rAF 启动，避免同步渲染阻塞页面加载事件（视觉无变化） */
 requestAnimationFrame(animate);

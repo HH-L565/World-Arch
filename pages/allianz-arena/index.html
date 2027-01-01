@@ -32,8 +32,8 @@ button.blue.on{background:var(--accent2);border-color:var(--accent2)}
 #trackWrap label{flex:none;font-size:11px;color:var(--mut);white-space:nowrap}
 input[type=range]{flex:1 1 auto;min-width:0;width:0;min-height:44px;accent-color:var(--accent)}
 #tabs{margin-top:6px}
-#tabs button{min-height:40px;padding:4px 7px;font-size:12.5px;flex:1}
-@media (max-width:640px){button{padding:6px 8px;font-size:12.5px}#title p{font-size:11px}#modes{gap:5px;flex-wrap:nowrap}#trackWrap{gap:5px}}
+#tabs button{min-height:40px;padding:4px 7px;font-size:12.5px;flex:1;white-space:nowrap}
+@media (max-width:640px){button{padding:6px 8px;font-size:12.5px}#title p{font-size:11px}#modes{gap:5px;flex-wrap:nowrap}#trackWrap{gap:5px}#tabs{gap:4px}#tabs button{padding:4px 2px;font-size:12px}#tabs button[data-tab="data"]{flex:1.4}}
 #sheet{display:none;max-height:38vh;overflow:auto;border-top:1px solid var(--line);background:var(--panel);padding:10px 14px;font-size:13.5px;line-height:1.6;z-index:20}
 #sheet.open{display:block}
 #sheet h2{font-size:15px;margin:2px 0 6px}
@@ -4809,7 +4809,7 @@ sun.shadow.camera.far=1200;sun.shadow.bias=-0.0004;
 scene.add(sun);
 var hemi=new THREE.HemisphereLight(0xcfe4f2,0x6d7a63,0.95);scene.add(hemi);
 var amb=new THREE.AmbientLight(0xffffff,0.25);scene.add(amb);
-var flood=new THREE.PointLight(0xffffff,0,560,1.4);flood.position.set(0,72,0);scene.add(flood);
+var flood=new THREE.PointLight(0xffffff,0,560,2);flood.position.set(0,72,0);scene.add(flood);
 
 /* ---- locally baked canvas textures ---- */
 function cnv(w,h,fn){var c=document.createElement("canvas");c.width=w;c.height=h;fn(c.getContext("2d"),w,h);var t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;}
@@ -5031,27 +5031,40 @@ canopyLightMat=mat({color:0xfff4dd,emissive:0xffdfae,emissiveIntensity:0.15,roug
   var railMat=mat({color:0xb9c4cb,roughness:0.3,metalness:0.85});
   var tentRed=mat({color:0xc8102e,roughness:0.8,side:THREE.DoubleSide});
   var tentWhite=mat({color:0xf2f0ea,roughness:0.8,side:THREE.DoubleSide});
-  /* dir: 0 south(+Z, esplanade level) 1 north(-Z) 2 west(-X) 3 east(+X) */
+  /* dir: 0 south(+Z, esplanade level) 1 north(-Z) 2 west(-X) 3 east(+X).
+     Group origin sits on the cushion surface at door height; local +Z points
+     outward. Glass front (z=0.7) clears the bulging shell, the dark frame
+     front (z=2.0) stands proud so the doors read as a recessed opening. */
+  var frameMat=mat({color:0x232e36,roughness:0.55,metalness:0.5});
+  var recessMat=mat({color:0x121a20,roughness:0.95});
   var gates=[
-    {x:0,z:124,ry:0,base:DECK_Y,label:"Eingang Süd · 主队球迷入口",w:64},
-    {x:0,z:-124,ry:Math.PI,base:0.15,label:"Eingang Nord · 客队球迷入口",w:44},
-    {x:-109,z:0,ry:-Math.PI/2,base:0.15,label:"Eingang West · 主看台入口",w:40},
-    {x:109,z:0,ry:Math.PI/2,base:0.15,label:"Eingang Ost · 东入口",w:40}
+    {x:0,z:130.2,ry:0,base:DECK_Y,label:"Eingang Süd · 主队球迷入口",w:64},
+    {x:0,z:-126.3,ry:Math.PI,base:0.15,label:"Eingang Nord · 客队球迷入口",w:44},
+    {x:-111,z:0,ry:-Math.PI/2,base:0.15,label:"Eingang West · 主看台入口",w:40},
+    {x:111,z:0,ry:Math.PI/2,base:0.15,label:"Eingang Ost · 东入口",w:40}
   ];
   gates.forEach(function(gt){
     var grp=new THREE.Group();
     grp.position.set(gt.x,gt.base,gt.z);grp.rotation.y=gt.ry;
-    var door=box(gt.w,5.6,2.2,darkGlass,0,2.8,0);door.name="entrance";grp.add(door);
+    var backing=box(gt.w+3.2,7.2,0.5,recessMat,0,3.6,-0.1);backing.name="entrance";grp.add(backing);
+    var door=box(gt.w,5.6,0.4,darkGlass,0,2.8,0.5);door.name="entrance";grp.add(door);
     var mull=[];
-    for(var i=0;i<=Math.floor(gt.w/4);i++)mull.push({p:[-gt.w/2+i*4,2.8,1.25]});
+    for(var i=0;i<=Math.floor(gt.w/4);i++)mull.push({p:[-gt.w/2+i*4,2.8,0.78]});
     var mullions=instBoxes(0.22,5.6,0.22,gateMat,mull);mullions.name="entrance";grp.add(mullions);
-    var canopy=box(gt.w+8,0.55,9,steelMat,0,6.1,4.2);canopy.name="entrance";grp.add(canopy);
-    var lightStrip=box(gt.w+6,0.16,0.5,canopyLightMat,0,5.78,8.4);grp.add(lightStrip);
+    [-1,1].forEach(function(sd){
+      var jamb=box(1.6,7.2,2.5,frameMat,sd*(gt.w/2+0.8),3.6,0.75);jamb.name="entrance";grp.add(jamb);
+    });
+    var lintel=box(gt.w+3.2,1.6,2.5,frameMat,0,6.4,0.75);lintel.name="entrance";grp.add(lintel);
+    var sill=box(gt.w+3.2,0.18,3.4,gateMat,0,0.09,1.0);sill.name="entrance";grp.add(sill);
+    /* canopy: 5 m deep, back edge embedded in the shell face */
+    var canopy=box(gt.w+8,0.55,5,steelMat,0,7.5,2.7);canopy.name="entrance";grp.add(canopy);
+    var lightStrip=box(gt.w+6,0.16,0.5,canopyLightMat,0,7.18,4.75);grp.add(lightStrip);
     var cols=[];
-    for(var cx=-gt.w/2;cx<=gt.w/2;cx+=8)cols.push({p:[cx,3,8.2]});
-    grp.add(instBoxes(0.34,6,0.34,gateMat,cols,true));
-    var sign=signPlane(gt.label,Math.min(gt.w,44),2.6,"#16202b","#ffffff");
-    sign.position.set(0,7.7,9.3);sign.name="entrance";grp.add(sign);
+    for(var cx=-gt.w/2;cx<=gt.w/2;cx+=8)cols.push({p:[cx,3.61,4.9]});
+    grp.add(instBoxes(0.32,7.22,0.32,gateMat,cols,true));
+    /* sign board on the canopy front fascia */
+    var sign=signPlane(gt.label,Math.min(gt.w,44),2.4,"#16202b","#ffffff");
+    sign.position.set(0,7.5,5.28);sign.name="entrance";grp.add(sign);
     /* turnstile row with rotating arms + queue rails */
     var nT=Math.floor(gt.w/3.4),turns=[],arms=[],rails=[];
     for(var i2=0;i2<nT;i2++){
@@ -5084,10 +5097,10 @@ canopyLightMat=mat({color:0xfff4dd,emissive:0xffdfae,emissiveIntensity:0.15,roug
   });
   /* FC Bayern Store (level 3, Welcome Zone Ost) + Museum signs on SE/SW glass */
   var storeSign=signPlane("FC BAYERN STORE",30,3.6,"#c8102e","#ffffff");
-  storeSign.position.set(97,15.5,110);storeSign.rotation.y=Math.PI/4;storeSign.name="store";plazaG.add(storeSign);
+  storeSign.position.set(94.7,15.8,107.9);storeSign.rotation.y=Math.PI/4;storeSign.name="store";plazaG.add(storeSign);
   var storeGlass=box(32,6,1.6,darkGlass,94,11,107,Math.PI/4);storeGlass.name="store";plazaG.add(storeGlass);
   var musSign=signPlane("FC BAYERN MUSEUM",28,3.4,"#16202b","#ffffff");
-  musSign.position.set(-97,15.5,110);musSign.rotation.y=-Math.PI/4;musSign.name="store";plazaG.add(musSign);
+  musSign.position.set(-94.7,15.8,107.9);musSign.rotation.y=-Math.PI/4;musSign.name="store";plazaG.add(musSign);
   var musGlass=box(30,6,1.6,darkGlass,-94,11,107,-Math.PI/4);musGlass.name="store";plazaG.add(musGlass);
 })();
 var floodPts=[];for(var i=0;i<=90;i++)floodPts.push(sePoint(A*0.478,B*0.478,i/90*Math.PI*2,50.2));
@@ -5483,7 +5496,7 @@ var cars=[],turbine;
   /* white wave canopy over the platforms */
   for(var seg=0;seg<7;seg++){
     var canopySeg=new THREE.Mesh(
-      new THREE.CylinderGeometry(17,17,27,18,1,true,Math.PI*0.72,Math.PI*0.56),
+      new THREE.CylinderGeometry(17,17,28.6,18,1,true,Math.PI*0.72,Math.PI*0.56),
       mat({color:0xeef1f2,roughness:0.5,side:THREE.DoubleSide}));
     canopySeg.rotation.x=Math.PI/2;
     canopySeg.rotation.y=0;
@@ -5518,9 +5531,10 @@ var cars=[],turbine;
     deckB.rotation.y=-Math.atan2(z1-z0,x1-x0);
     deckB.rotation.z=Math.atan2(y1-y0,len);
     deckB.name="station";plazaG.add(deckB);
+    var th=Math.atan2(z1-z0,x1-x0);
     [-3.4,3.4].forEach(function(off){
-      var railB=box(len,0.12,0.12,railMat2,(x0+x1)/2,(y0+y1)/2+1.15,(z0+z1)/2+off);
-      railB.rotation.y=-Math.atan2(z1-z0,x1-x0);plazaG.add(railB);
+      var railB=box(len,0.12,0.12,railMat2,(x0+x1)/2-Math.sin(th)*off,(y0+y1)/2+1.15,(z0+z1)/2+Math.cos(th)*off);
+      railB.rotation.y=-th;railB.rotation.z=Math.atan2(y1-y0,len);plazaG.add(railB);
     });
     for(var bp=0.18;bp<1;bp+=0.27){
       var px=x0+(x1-x0)*bp,pz=z0+(z1-z0)*bp,py=y0+(y1-y0)*bp;
@@ -5529,6 +5543,27 @@ var cars=[],turbine;
   }
   bridge(stX+24,468,4.6,-66,468,DECK_Y);
   bridge(stX+10,632,4.6,-120,648,6.5);
+  /* station-end supports + access stairs so neither bridge end floats */
+  function bridgeStair(x,z,topY,botY,dirZ){
+    var n=Math.max(4,Math.round((topY-botY)/0.42)),run=0.95;
+    for(var i=0;i<n;i++){
+      var sy=topY-(i+0.5)*(topY-botY)/n;
+      var stp=box(3.6,0.32,run+0.25,concSide,x,sy-0.16,z+dirZ*(i+0.5)*run);
+      stp.name="station";plazaG.add(stp);
+    }
+    [-1.75,1.75].forEach(function(off){
+      var railS=box(0.1,0.1,n*run,railMat2,x+off,(topY+botY)/2+0.95,z+dirZ*n*run/2);
+      railS.rotation.x=dirZ*Math.atan2(topY-botY,n*run);plazaG.add(railS);
+    });
+  }
+  [-2.8,2.8].forEach(function(off){
+    var endCol=box(0.7,4.6,0.7,concSide,stX+22.8,2.3,468+off);
+    endCol.name="station";plazaG.add(endCol);
+    var platCol=box(0.6,3.5,0.6,concSide,stX+11.5,2.85,632+off);
+    platCol.name="station";plazaG.add(platCol);
+  });
+  bridgeStair(stX+26,471.5,4.6,0,1);        /* north bridge down to ground east of tracks */
+  bridgeStair(stX+12,628.5,4.6,1.1,-1);     /* south bridge down onto the island platform */
   /* P+R Fröttmaning garage with rooftop solar */
   var pr=new THREE.Group();pr.position.set(-88,0,668);
   for(var pl2=0;pl2<5;pl2++){
@@ -5761,7 +5796,7 @@ function applyExplode(v){
   guideLines.geometry.setAttribute("position",new THREE.Float32BufferAttribute(gp,3));
   guideLines.visible=v>0.01;
   shellG.position.y=v*46;shellG.scale.setScalar(1+v*0.10);
-  trussG.position.y=v*26;bowlG.position.y=v*6;pitchG.position.y=-v*4;plazaG.position.y=-v*4;
+  trussG.position.y=v*26;bowlG.position.y=v*6;pitchG.position.y=0;plazaG.position.y=0;
 }
 function setMode(mode,fly){
   state.mode=mode;
@@ -5816,10 +5851,10 @@ function setNight(on){
   scene.background.set(on?0x0a1420:0xbfd4e2);
   scene.fog.color.set(on?0x0a1420:0xbfd4e2);
   sun.intensity=on?0.25:2.6;hemi.intensity=on?0.3:0.95;amb.intensity=on?0.14:0.25;
-  flood.intensity=on?90000:0;
+  flood.intensity=on?12000:0;
   floodRing.material.emissiveIntensity=on?2.4:0.25;
   etfeMat.emissive.set(on?state.glow:0x000000);
-  etfeMat.emissiveIntensity=on?0.72:1;
+  etfeMat.emissiveIntensity=on?0.95:1;
   if(lampMat)lampMat.emissiveIntensity=on?2.6:0.15;
   if(parkLightMat)parkLightMat.emissiveIntensity=on?2.2:0.12;
   if(canopyLightMat)canopyLightMat.emissiveIntensity=on?2.4:0.15;
@@ -5843,11 +5878,11 @@ var PARTS=[
  {id:"boxes",name:"包厢层",body:"106 间大小不一的 VIP 包厢环绕球场，位于中层与上层看台之间，另有约 2,200 个商务与媒体座席。",src:"拜仁官网 Allianz Arena facts 页。"},
  {id:"seats",name:"座椅与人群",body:"国内容量 75,024 人，国际比赛 70,000 人；中层看台座椅 2018 年起改为红色，南北下层为站立区。",src:"官方站现行口径。"},
  {id:"pitch",name:"球场草皮",body:"比赛面 105×68 m，草皮总面积 72×111 m，围栏内总面 120×83 m。屋盖开口让阳光与雨水直达草皮——这是真草皮活下去的条件。",src:"官方站球场数据。"},
- {id:"entrance",name:"球场入口与检票口",body:"主队球迷走南入口（Eingang Süd），从广场台面经安检桌、排队栏杆到旋转检票口；客队走北入口，与主队人流分开。入口按 A–H 分区字母找座位，玻璃门洞藏在气枕表皮下部、雨棚之下，立面没有外露柱网。",src:"官方站交通与入口指引；分区字母见官方球场平面图。"},
+ {id:"entrance",name:"球场入口与检票口",body:"主队球迷走南入口（Eingang Süd），从广场台面经安检桌、排队栏杆到旋转检票口；客队走北入口，与主队人流分开。入口按 A–H 分区字母找座位，玻璃门洞开在气枕表皮下部的深色凹口里、雨棚之下，立面没有外露柱网。",src:"官方站交通与入口指引；分区字母见官方球场平面图。"},
  {id:"plaza",name:"广场 Esplanade",body:"南侧抬高广场 543×136 m、高 0–12 m缓升，是从 Fröttmaning 地铁站走向南入口的仪式性引道：草坪上蛇形步道呼应 Fröttmaninger Heide 荒原，沿途有旗帜、导视牌、球迷摊位，2025 年广场以贝肯鲍尔命名（Franz-Beckenbauer-Platz 5），并立有贝肯鲍尔与盖德·穆勒像。",src:"官方站广场尺寸；地址更名见 2025 年官方消息。"},
  {id:"parking",name:"多层停车楼与大巴停车场",body:"广场下方是四座四层停车楼（P1–P3 等），共约 9,800 个车位，为欧洲最大的球场停车设施之一；限高 2.0 m，车牌识别进出，南北两端分层进出以便散场分流。球场内另有两层约 1,200 个车位；大巴车位 350 个（北 240、南 110），客队另有约 900 位停车场，北入口旁有自行车停放区。",src:"官方站现行停车数据。"},
  {id:"station",name:"Fröttmaning 地铁站与 P+R",body:"U6 线 Fröttmaning 站在球场西南，为比赛日人流建成四线两岛式站台、白色波浪站棚；北天桥接广场、南天桥接 P+R 停车楼（屋顶有光伏板）。从 Marienplatz 乘 U6 约 16 分钟，下车步行约 10–15 分钟穿过广场到南入口。",src:"官方站交通页；站台形式见车站资料。"},
- {id:"store",name:"FC Bayern Store 与博物馆",body:"三层（Level 3）的 FC Bayern Store 约 1,000 m²，经 H 区楼梯或 Welcome Zone Ost 的 T4 电梯到达；同层还有 FC Bayern Museum 与球场导览起点。模型把商店与博物馆招牌放在东南、西南玻璃带示意其位置。",src:"官方站商店与餐饮页。"},
+ {id:"store",name:"FC Bayern Store 与博物馆",body:"三层（Level 3）的 FC Bayern Store 约 1,000 m²，经 H 区楼梯或 Welcome Zone Ost 的 T4 电梯到达；同层还有 FC Bayern Museum 与球场导览起点。商店与博物馆的招牌挂在南侧两翼的玻璃带上，沿广场走来抬头就能认出方向。",src:"官方站商店与餐饮页。"},
  {id:"lights",name:"照明与大屏",body:"屋盖内缘一圈泛光灯距球场约 45 m；南北两端各有一块 LED 视频墙，中心高约 42.5 m。",src:"官方站：现行大屏 2×200 m²（旧资料 2×100 m²）。"}
 ];
 function showCard(title,body,src){
@@ -6026,7 +6061,7 @@ function tabTasks(){
       state.glow=0xc8102e;setNight(true);flyTo(VIEWS.night.p,VIEWS.night.g,2.2);
     });
   });
-  [["gRed",0xc8102e],["gWhite",0xf4f6f6],["gBlue",0x2f7fd0]].forEach(function(g){
+  [["gRed",0xc8102e],["gWhite",0xffffff],["gBlue",0x2f7fd0]].forEach(function(g){
     $("#"+g[0]).addEventListener("click",function(){
       state.glow=g[1];setNight(true);flyTo(VIEWS.night.p,VIEWS.night.g,2.2);
     });
