@@ -27,11 +27,11 @@ select{min-height:44px;border-radius:10px;background:#12303a;border:1px solid va
 #titleCard .nums span{display:block;font-size:11px;color:var(--mut)}
 #views{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;z-index:20;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
 #views .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-#views button{min-height:40px;padding:6px 10px;font-size:13px;background:var(--panel)}
+#views button{min-height:44px;padding:6px 10px;font-size:13px;background:var(--panel)}
 #solar{position:fixed;left:10px;top:210px;z-index:19;width:248px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;backdrop-filter:blur(8px)}
 #solar h3{margin:0 0 6px;font-size:14px}
 #solar .seasons{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
-#solar .seasons button{min-height:38px;padding:4px 2px;font-size:13px}
+#solar .seasons button{min-height:44px;padding:4px 2px;font-size:13px}
 #solarRead{font-size:12.5px;color:var(--mut);line-height:1.55;min-height:38px}
 #solarToggle{display:none}
 #subtitle{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sheetH,210px) + 14px);z-index:18;background:rgba(6,18,20,.82);border:1px solid var(--line);border-radius:10px;padding:8px 16px;font-size:15px;text-align:center;max-width:92vw;display:none}
@@ -50,7 +50,7 @@ select{min-height:44px;border-radius:10px;background:#12303a;border:1px solid va
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .btnrow{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
 .chips{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
-.chips button{min-height:40px;font-size:13px}
+.chips button{min-height:44px;font-size:13px}
 #partCard{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:10px 13px;min-height:86px}
 #partCard h4{margin:0 0 4px;font-size:16px;color:var(--acc)}
 #partCard p{margin:3px 0}
@@ -73,18 +73,18 @@ a{color:var(--acc2)}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;line-height:1.6}
 .kv b{color:var(--acc);font-weight:600}
 @media (max-width:760px){
- #titleCard{padding:9px 11px;max-width:calc(100vw - 118px)}
+ #titleCard{padding:9px 11px;max-width:calc(100vw - 160px)}
  #titleCard h1{font-size:16.5px}
  #titleCard .sub{display:none}
  #titleCard .nums{gap:9px;margin-top:5px}
  #titleCard .nums b{font-size:15px}
- #views{top:calc(env(safe-area-inset-top,0px) + 10px)}
- #views .row{flex-direction:column}
- #views button{min-height:38px;font-size:12.5px;padding:5px 8px}
+ #views{top:calc(env(safe-area-inset-top,0px) + 10px);display:grid;grid-template-columns:auto auto;gap:6px}
+ #views .row{display:contents}
+ #views button{min-height:44px;font-size:12.5px;padding:6px 9px}
  #solar{top:auto;bottom:calc(var(--sheetH,240px) + 10px);left:10px;width:auto;max-width:72vw;padding:6px 8px}
  #solarBody{display:none}
  #solar.open #solarBody{display:block}
- #solarToggle{display:block;width:100%;min-height:40px}
+ #solarToggle{display:block;width:100%;min-height:44px}
  #solar h3{display:none}
  .cols{grid-template-columns:1fr}
  #panels{max-height:30vh}
@@ -430,7 +430,7 @@ regPart('skin','皂石马赛克表皮',skinG,new THREE.Vector3(0,0.25,1),13,
  '表面不是整石，而是皂石切成的细小三角片，手工拼贴成马赛克。皂石柔软易加工、耐风化；小片能贴合袍褶与面部曲面，热胀冷缩时缝隙吸收变形。传说许多三角片背面写着贴片工人的心愿。');
 
 /* 头部与面部 */
-var headG=new THREE.Group();headG.position.set(0,34.2,0.2);headG.scale.set(1.18,1.18,1.18);headG.rotation.x=0.14; /* 头微低俯视 */
+var headG=new THREE.Group();headG.position.set(0,33.88,0.2);headG.rotation.x=0.14; /* 头微低俯视，发顶包围盒恰在 38 m */
 mesh(new THREE.CylinderGeometry(0.78,0.95,1.5,14),matSoap,0,0.1,0,headG); /* 脖颈 */
 var skull=mesh(new THREE.SphereGeometry(1.28,26,20),matSoap,0,1.95,0,headG);skull.scale.set(0.86,1.22,0.94);
 var jaw=mesh(new THREE.SphereGeometry(0.95,20,14),matSoap,0,1.05,0.28,headG);jaw.scale.set(0.82,0.95,0.85);
@@ -484,7 +484,7 @@ function buildArm(side){ /* side=+1 像的左臂 */
  var sleeve2=mesh(new THREE.ConeGeometry(1.25,4.6,12),matSoap,side*4.5,-2.7,0.62,g);
  sleeve2.scale.set(1.05,1,0.46);sleeve2.rotation.z=side*0.06;
  /* 手：掌心向下，手指并拢 */
- var hand=new THREE.Group();hand.position.set(side*9.0,0.78,1.2);g.add(hand);
+ var hand=new THREE.Group();hand.position.set(side*8.59,0.78,1.2);g.add(hand); /* 指尖到指尖恰 28 m */
  var palm=box(1.85,0.46,1.5,matSoap,side*0.85,-0.05,0,hand);palm.rotation.z=side*-0.04;
  for(var f=0;f<4;f++){
   var fl=[1.25,1.5,1.35,1.0][f];
@@ -536,32 +536,35 @@ var baseG=new THREE.Group();
 var ped=mesh(new THREE.CylinderGeometry(6.9,7.9,8,8),matStone,0,4,0,baseG);ped.rotation.y=Math.PI/8;
 var cornice=mesh(new THREE.CylinderGeometry(7.5,7.5,0.55,8),matStone,0,8.05,0,baseG);cornice.rotation.y=Math.PI/8;
 var plinth=mesh(new THREE.CylinderGeometry(8.6,9.1,0.7,8),matStone,0,0.35,0,baseG);plinth.rotation.y=Math.PI/8;
+var winArchGeo=new THREE.CylinderGeometry(0.43,0.43,0.16,12,1,false,0,Math.PI);
+winArchGeo.rotateX(Math.PI/2);winArchGeo.rotateZ(Math.PI/2); /* 半圆拱顶，厚度沿径向 */
 for(var fi=0;fi<8;fi++){
  var a=fi*Math.PI/4;
- var win=box(0.85,1.7,0.16,matDark,Math.sin(a)*7.06,5.6,Math.cos(a)*7.06,baseG);
- win.rotation.y=a;
- var arch=mesh(new THREE.CylinderGeometry(0.43,0.43,0.16,12,1,false,0,Math.PI),matDark,Math.sin(a)*7.06,6.45,Math.cos(a)*7.06,baseG);
- arch.rotation.z=Math.PI/2;arch.rotation.y=a;
+ var win=box(0.85,1.7,0.16,matDark,Math.sin(a)*6.7,5.6,Math.cos(a)*6.7,baseG);
+ win.rotation.order='YXZ';win.rotation.y=a;win.rotation.x=-0.115; /* 贴合八角面坡度 */
+ var arch=mesh(winArchGeo,matDark,Math.sin(a)*6.6,6.44,Math.cos(a)*6.6,baseG);
+ arch.rotation.order='YXZ';arch.rotation.y=a;arch.rotation.x=-0.115;
 }
 regPart('base','八角基座',baseG,new THREE.Vector3(0,-1,0),9,
  '八角形基座高 8 米，像身 30 米立在其上，总高 38 米。基座把像抬离观景台地面，也让山下的人先读到它的剪影。');
 var chapelG=new THREE.Group();
-var door=box(1.9,3.4,0.24,new THREE.MeshStandardMaterial({color:0x4a3626,roughness:0.8}),0,1.95,7.32,chapelG);
-var doorArch=mesh(new THREE.CylinderGeometry(0.95,0.95,0.24,16,1,false,0,Math.PI),new THREE.MeshStandardMaterial({color:0x4a3626,roughness:0.8}),0,3.65,7.32,chapelG);
-doorArch.rotation.z=Math.PI/2;
-box(0.16,1.15,0.12,matStone,0,5.35,7.3,chapelG);box(0.72,0.16,0.12,matStone,0,5.5,7.3,chapelG); /* 十字 */
-[-1.55,1.55].forEach(function(x){box(0.34,3.9,0.3,matStone,x,2.1,7.18,chapelG);});
-
-/* 小教堂门廊：拱形凹龛、台阶、暖光窗、铭牌 */
+/* 门廊整组后倾与八角面坡度一致，原点在基座底面外沿，子件 z 为出挑量，逐件嵌入基座面 */
+var chapelFront=new THREE.Group();
+chapelFront.position.set(0,0,7.3);chapelFront.rotation.x=-0.115;chapelG.add(chapelFront);
 var chapelGlowMat=new THREE.MeshStandardMaterial({color:0x3a2c1c,emissive:0xffb45e,emissiveIntensity:0.12});
-box(2.7,4.6,0.18,new THREE.MeshStandardMaterial({color:0x2e241a,roughness:0.95}),0,2.3,7.22,chapelG);
-var glowWin=box(0.85,0.85,0.1,chapelGlowMat,0,4.35,7.42,chapelG);
-box(0.08,0.85,0.12,matDark,0,4.35,7.48,chapelG);box(0.85,0.08,0.12,matDark,0,4.35,7.48,chapelG);
+box(2.7,4.6,0.18,new THREE.MeshStandardMaterial({color:0x2e241a,roughness:0.95}),0,2.3,0.02,chapelFront);
+var doorMat=new THREE.MeshStandardMaterial({color:0x4a3626,roughness:0.8});
+box(1.9,3.4,0.24,doorMat,0,1.95,0.1,chapelFront);
+var doorArchGeo=new THREE.CylinderGeometry(0.95,0.95,0.24,16,1,false,0,Math.PI);
+doorArchGeo.rotateX(Math.PI/2);doorArchGeo.rotateZ(Math.PI/2);
+mesh(doorArchGeo,doorMat,0,3.65,0.1,chapelFront);
+var glowWin=box(0.7,0.7,0.08,chapelGlowMat,0,4.05,0.24,chapelFront);
+box(0.07,0.7,0.06,matDark,0,4.05,0.29,chapelFront);box(0.7,0.07,0.06,matDark,0,4.05,0.29,chapelFront);
+box(1.5,0.62,0.1,matStone,0,4.95,0.03,chapelFront);
+box(0.16,1.15,0.12,matStone,0,5.35,0.16,chapelFront);box(0.72,0.16,0.12,matStone,0,5.5,0.16,chapelFront); /* 十字 */
+[-1.55,1.55].forEach(function(x){box(0.34,3.9,0.3,matStone,x,2.1,0.08,chapelFront);});
+[-2.35,2.35].forEach(function(x){box(0.55,1.5,0.12,chapelGlowMat,x,3.1,0.02,chapelFront);});
 for(var cs=0;cs<3;cs++)box(3.4-cs*0.5,0.22,0.85,matStone,0,0.12+cs*0.2,8.15-cs*0.42,chapelG);
-box(1.5,0.62,0.1,matStone,0,4.85,7.34,chapelG);
-[-2.35,2.35].forEach(function(x){
- var sw=box(0.55,1.5,0.12,chapelGlowMat,x,3.1,6.72,chapelG);sw.rotation.y=x>0?0.5:-0.5;
-});
 regPart('chapel','基座小教堂',chapelG,new THREE.Vector3(0,0.1,1),10,
  '基座内部是一座小教堂，供奉巴西主保圣人阿帕雷西达圣母。2006 年落成 75 周年之际，这里被祝圣为天主教圣所——雕像脚下不只是观景台，也是一处礼拜空间。');
 
@@ -614,7 +617,7 @@ regPart('deck','观景平台',deckG,new THREE.Vector3(0,-1,0),15,
 
 /* 避雷系统 */
 var boltG=new THREE.Group();
-[[0,38.15,0.1],[13.6,34.15,1.32],[-13.6,34.15,1.32],[8.5,34.5,1.05],[-8.5,34.5,1.05]].forEach(function(p){
+[[0,37.53,0.1],[13.8,34.15,1.13],[-13.8,34.15,1.13],[8.5,35.35,1.05],[-8.5,35.35,1.05]].forEach(function(p){
  tube(new THREE.Vector3(p[0],p[1]-0.55,p[2]),new THREE.Vector3(p[0],p[1]+0.35,p[2]),0.045,0.015,matSteel,boltG,6);
  mesh(new THREE.SphereGeometry(0.09,8,8),matSteel,p[0],p[1]+0.38,p[2],boltG);
 });
@@ -651,7 +654,7 @@ function applyExplode(){renderer.shadowMap.needsUpdate=true;
    var anchor=p.base.clone();if(id==='head')anchor.y+=2;if(id==='robe'||id==='skin'||id==='struct')anchor.y+=22;
    if(id==='armL')anchor.x+=6;if(id==='armR')anchor.x-=6;
    var cur=anchor.clone().addScaledVector(p.dir,p.dist*explodeK);
-   if(id==='handL'||id==='handR'){anchor.add(new THREE.Vector3(id==='handL'?11.35:-11.35,33.93,1.3));cur=anchor.clone().addScaledVector(p.dir,p.dist*explodeK).add(new THREE.Vector3(id==='handL'?11*explodeK:-11*explodeK,3.85*explodeK,0));}
+   if(id==='handL'||id==='handR'){anchor.add(new THREE.Vector3(id==='handL'?10.94:-10.94,33.93,1.3));cur=anchor.clone().addScaledVector(p.dir,p.dist*explodeK).add(new THREE.Vector3(id==='handL'?11*explodeK:-11*explodeK,3.85*explodeK,0));}
    line.geometry.setFromPoints([anchor,cur]);line.computeLineDistances();
   }
  });
@@ -659,6 +662,10 @@ function applyExplode(){renderer.shadowMap.needsUpdate=true;
 
 /* ===== 配景：科尔科瓦多山、蒂茹卡森林、里约 ===== */
 var context=new THREE.Group();scene.add(context);
+var railCurve,train,winMat,trainLightMat,starMat,arrivalGroup,liftCabin,escFigures;
+var seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+/* 配景在首帧后构建，先让雕像与界面打开 */
+function buildContext(){
 /* 世界坐标：+X 东（像面朝向），-Z 北，+Z 南。海平面 y=-172，山顶平台 y=0。
    远景按真实相对方位压缩：瓜纳巴拉湾在东北—东，糖面包山守湾口（东南），
    罗德里戈湖在东南山脚，科帕卡巴纳弧形海滩在正南—东南，城区沿湾岸与湖岸展开。 */
@@ -753,9 +760,8 @@ for(var bi=0;bi<30;bi++){
 var cityMat=new THREE.MeshStandardMaterial({color:0xa2987f,roughness:0.9});
 var cityMat2=new THREE.MeshStandardMaterial({color:0x7d8f98,roughness:0.9});
 var roofMat=new THREE.MeshStandardMaterial({color:0x8a4634,roughness:0.95});
-var winMat=new THREE.MeshStandardMaterial({color:0x333333,emissive:0xffca7a,emissiveIntensity:0});
+winMat=new THREE.MeshStandardMaterial({color:0x333333,emissive:0xffca7a,emissiveIntensity:0});
 var cityGroup=new THREE.Group();context.add(cityGroup);
-var seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
 function inWater(x,z){
  if(x>292+(z+470)*0.36&&z<80)return true;              /* 瓜纳巴拉湾 */
  if(z>360-Math.max(0,1-Math.abs(x-380)/420)*20)return true; /* 大西洋 */
@@ -783,27 +789,52 @@ cityCluster(265,-25,70,82,80,34);      /* 博塔福戈（东，湾口内侧） *
 cityCluster(145,128,60,48,44,26);      /* 湖西街区（东南山脚） */
 cityCluster(355,262,205,22,95,36);     /* 科帕卡巴纳沿岸高楼带 */
 cityCluster(105,-360,120,68,60,30);    /* 北部城区 */
+/* 山体表面半径（含脊线起伏，与 mountainGeo 同式），供齿轨与树木贴合山坡 */
+function ridgeFactor(th,t){
+ var ridge=1+0.13*Math.sin(th*5+1.7+t*2.2)+0.085*Math.sin(th*9-3.4+t*4.5)
+          +0.05*Math.sin(th*17+5.1+t*8)+0.028*Math.sin(th*31-t*14);
+ if(t<0.04)ridge*=0.94+1.5*t;
+ return ridge;
+}
+function surfRadius(th,t){return (25+160*Math.pow(t,1.95))*ridgeFactor(th,t);}
 /* 齿轨铁路：自西南山脚在西坡面之字盘山登顶，浅色路基在深绿雨林中可辨 */
 var railPts=[];
 for(var ri=0;ri<=64;ri++){
  var t=ri/64,ang=-0.7-t*2.44+Math.sin(t*9.4)*0.16,y=SEA_Y+3+t*(0-SEA_Y-9);
- var tm=Math.max(0,Math.min(1,-y/172));
- var r=25+(185-25)*Math.pow(tm,1.95)+9.5;
+ var tm=Math.max(0,Math.min(1,(-1.2-y)/172));
+ var blend=Math.max(0,Math.min(1,(t-0.86)/0.14)); /* 末段外摆接入山顶站台 */
+ var r=surfRadius(ang,tm)+3.4+6.5*blend*blend*(3-2*blend);
  railPts.push(new THREE.Vector3(Math.cos(ang)*r,y,Math.sin(ang)*r));
 }
-var railCurve=new THREE.CatmullRomCurve3(railPts);
-/* 扁平带状路基 + 枕木，贴山坡蜿蜒而上 */
+railCurve=new THREE.CatmullRomCurve3(railPts);
+/* 梯形路基：顶面承轨、两侧边坡落到山体表面，贴山坡蜿蜒而上；枕木 */
 (function(){
- var N=120,pos=[],idx=[];
+ var N=120,pos=[],col=[],idx=[];
+ var cTop=new THREE.Color(0xd9be92),cSide=new THREE.Color(0x5d4c38);
  for(var i=0;i<=N;i++){
   var t=i/N,pt=railCurve.getPointAt(t),tg=railCurve.getTangentAt(t);
   var sx=-tg.z,sz=tg.x,sl=Math.hypot(sx,sz)||1;sx/=sl;sz/=sl;
-  pos.push(pt.x-sx*3.1,pt.y+0.25,pt.z-sz*3.1,pt.x+sx*3.1,pt.y+0.25,pt.z+sz*3.1);
-  if(i<N){var a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+  if(sx*pt.x+sz*pt.z<0){sx=-sx;sz=-sz;} /* side 指向山外 */
+  var railR=Math.hypot(pt.x,pt.z),ang=Math.atan2(pt.z,pt.x);
+  var tm=Math.max(0,Math.min(1,(-1.2-pt.y)/172));
+  var t2=Math.pow(Math.max(0,(railR+7.5)/ridgeFactor(ang,tm)-25)/160,1/1.95);
+  var yBot=Math.max(Math.min(pt.y-2.5,-1.2-172*Math.min(t2,1.05)-2),pt.y-16,SEA_Y-2);
+  pos.push(pt.x-sx*3.1,pt.y+0.25,pt.z-sz*3.1,
+           pt.x+sx*3.1,pt.y+0.25,pt.z+sz*3.1,
+           pt.x+sx*7.5,yBot,pt.z+sz*7.5,
+           pt.x-sx*6.4,pt.y-6,pt.z-sz*6.4);
+  col.push(cTop.r,cTop.g,cTop.b,cTop.r,cTop.g,cTop.b,cSide.r,cSide.g,cSide.b,cSide.r,cSide.g,cSide.b);
+  if(i<N){var a=i*4,b=a+4;
+   idx.push(a,a+1,b,a+1,b+1,b,
+            a+1,a+2,b+1,a+2,b+2,b+1,
+            a+3,a,b+3,a,b,b+3);
+  }
  }
  var g=new THREE.BufferGeometry();
- g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
- var bed=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xd9be92,roughness:0.95,side:THREE.DoubleSide}));
+ g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+ g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+ g.setIndex(idx);g.computeVertexNormals();
+ var bed=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.95,side:THREE.DoubleSide}));
  bed.receiveShadow=true;context.add(bed);
  var sleeperMat=new THREE.MeshStandardMaterial({color:0x4a3826,roughness:0.95});
  for(var j=0;j<=44;j++){
@@ -814,8 +845,8 @@ var railCurve=new THREE.CatmullRomCurve3(railPts);
 })();
 var rail=mesh(new THREE.TubeGeometry(railCurve,140,0.5,6),new THREE.MeshStandardMaterial({color:0x3a322a,roughness:0.8}),0,0.95,0,context);
 rail.castShadow=false;
-var train=new THREE.Group();context.add(train);
-var trainLightMat=new THREE.MeshStandardMaterial({color:0xfff6da,emissive:0xffdf9a,emissiveIntensity:0.15});
+train=new THREE.Group();context.add(train);
+trainLightMat=new THREE.MeshStandardMaterial({color:0xfff6da,emissive:0xffdf9a,emissiveIntensity:0.15});
 [-5.6,5.6].forEach(function(cx3){
  var carBody=box(10.6,3.5,3.7,new THREE.MeshStandardMaterial({color:0xf0ece2,roughness:0.5}),cx3,2.15,0,train);
  box(10.65,1.15,3.75,new THREE.MeshStandardMaterial({color:0xc23a2c,roughness:0.5}),cx3,1.05,0,train);
@@ -824,6 +855,7 @@ var trainLightMat=new THREE.MeshStandardMaterial({color:0xfff6da,emissive:0xffdf
  box(8.6,0.4,2.6,new THREE.MeshStandardMaterial({color:0x9fb6bd,roughness:0.35,metalness:0.3}),cx3,4.05,0,train);
 });
 box(0.5,2.6,3.2,matDark,0,2.1,0,train);
+[-8.8,-2.4,2.4,8.8].forEach(function(bx){box(2.3,0.95,2.7,matDark,bx,-0.02,0,train);}); /* 转向架落轨 */
 [-1.1,1.1].forEach(function(hz){mesh(new THREE.SphereGeometry(0.3,10,8),trainLightMat,11.05,1.5,hz,train);});
 tube(new THREE.Vector3(3.4,4.25,-1.1),new THREE.Vector3(5.6,5.9,0),0.07,0.07,matSteel,train,5);
 tube(new THREE.Vector3(3.4,4.25,1.1),new THREE.Vector3(5.6,5.9,0),0.07,0.07,matSteel,train,5);
@@ -834,13 +866,12 @@ var treeMats=[0x0f3519,0x17401f,0x0b2a13].map(function(c){
 var trunkMat=new THREE.MeshStandardMaterial({color:0x5d4630,roughness:1});
 for(var ti=0;ti<130;ti++){
  var ta=rnd()*Math.PI*2,tm2=0.1+rnd()*0.82;
- var tr=25+(185-25)*Math.pow(tm2,1.95)+1.5,ty=-tm2*172;
+ var tr=surfRadius(ta,tm2)+0.8,ty=-1.2-tm2*172;
  var tx=Math.cos(ta)*tr,tz=Math.sin(ta)*tr;
- mesh(new THREE.CylinderGeometry(0.24,0.34,1.6,6),trunkMat,tx,ty+0.6,tz,context).castShadow=false;
+ mesh(new THREE.CylinderGeometry(0.24,0.34,3.4,6),trunkMat,tx,ty-0.4,tz,context).castShadow=false;
  var canopy=mesh(new THREE.IcosahedronGeometry(2.7+rnd()*2.2,0),treeMats[ti%3],tx,ty+2.8,tz,context);canopy.scale.y=0.72;canopy.castShadow=false;
 }
-/* ===== 到达序列（首帧后构建，避免阻塞页面打开） ===== */
-var arrivalGroup,liftCabin,escFigures=[];
+/* ===== 到达序列（配景构建后随即构建） ===== */
 function buildArrivalDetail(){
 arrivalGroup=new THREE.Group();context.add(arrivalGroup);
 var concMat=new THREE.MeshStandardMaterial({color:0x8d8d84,roughness:0.95});
@@ -967,8 +998,8 @@ for(var dv=0;dv<34;dv++){
  for(var pi2=0;pi2<=16;pi2++){
   var t4=pi2/16,p4=railCurve.getPointAt(t4),g4=railCurve.getTangentAt(t4);
   var sx4=-g4.z,sz4=g4.x,sl4=Math.hypot(sx4,sz4)||1;sx4/=sl4;sz4/=sl4;
-  tube(new THREE.Vector3(p4.x+sx4*4.4,p4.y,p4.z+sz4*4.4),new THREE.Vector3(p4.x+sx4*4.4,p4.y+8.6,p4.z+sz4*4.4),0.13,0.11,matSteel,context,5).castShadow=false;
-  tube(new THREE.Vector3(p4.x+sx4*4.4,p4.y+8.4,p4.z+sz4*4.4),new THREE.Vector3(p4.x,p4.y+8.4,p4.z),0.07,0.07,matSteel,context,5).castShadow=false;
+  tube(new THREE.Vector3(p4.x-sx4*4.4,p4.y-16,p4.z-sz4*4.4),new THREE.Vector3(p4.x-sx4*4.4,p4.y+8.6,p4.z-sz4*4.4),0.13,0.11,matSteel,context,5).castShadow=false;
+  tube(new THREE.Vector3(p4.x-sx4*4.4,p4.y+8.4,p4.z-sz4*4.4),new THREE.Vector3(p4.x,p4.y+8.4,p4.z),0.07,0.07,matSteel,context,5).castShadow=false;
   wirePts[0].push(new THREE.Vector3(p4.x+sx4*0.85,p4.y+8.25,p4.z+sz4*0.85));
   wirePts[1].push(new THREE.Vector3(p4.x-sx4*0.85,p4.y+8.25,p4.z-sz4*0.85));
  }
@@ -980,8 +1011,8 @@ for(var dv=0;dv<34;dv++){
  [0.52].forEach(function(t5){
   var p5=railCurve.getPointAt(t5),g5=railCurve.getTangentAt(t5);
   var sx5=-g5.z,sz5=g5.x,sl5=Math.hypot(sx5,sz5)||1;sx5/=sl5;sz5/=sl5;
-  var mid=new THREE.Group();mid.position.set(p5.x+sx5*9,p5.y-0.5,p5.z+sz5*9);
-  mid.rotation.y=Math.atan2(-g5.z,g5.x);context.add(mid);
+  var mid=new THREE.Group();mid.position.set(p5.x-sx5*7,p5.y-0.5,p5.z-sz5*7);
+  mid.rotation.y=Math.atan2(-g5.z,g5.x)+Math.PI;context.add(mid);
   box(20,1,9,concMat,0,0.4,0,mid);
   box(12,4.6,6.5,wallMat,0,3.1,1,mid);
   box(13.4,0.5,8,roofMat2,0,5.7,1,mid);
@@ -1019,8 +1050,8 @@ for(var dv=0;dv<34;dv++){
   var x,y,z,sc3;
   if(i<430){
    var ta3=rnd()*Math.PI*2,tm3=0.06+Math.pow(rnd(),0.8)*0.9;
-   var tr3=25+160*Math.pow(tm3,1.95)+2.2;
-   x=Math.cos(ta3)*tr3;z=Math.sin(ta3)*tr3;y=-tm3*172+2.4;sc3=2.6+rnd()*3.4;
+   var tr3=surfRadius(ta3,tm3)+1.2;
+   x=Math.cos(ta3)*tr3;z=Math.sin(ta3)*tr3;y=-1.2-tm3*172+1.8;sc3=2.6+rnd()*3.4;
   }else{
    x=-420+rnd()*620;z=-430+rnd()*780;
    if(inWater(x,z)||Math.hypot(x,z)<205){x=-260-rnd()*160;z=-200+rnd()*420;}
@@ -1036,11 +1067,11 @@ for(var dv=0;dv<34;dv++){
  inst.castShadow=false;inst.receiveShadow=true;context.add(inst);
  /* 山顶周边露头树与灌木 */
  for(var ei=0;ei<26;ei++){
-  var ea=rnd()*Math.PI*2,er=30+rnd()*26;
+  var ea=rnd()*Math.PI*2,et=0.05+rnd()*0.17;
+  var er=surfRadius(ea,et)+1.0,ey=-1.2-et*172;
   var ex=Math.cos(ea)*er,ez=Math.sin(ea)*er;
-  var et=Math.max(0,Math.min(1,(er-25)/160)),ey=-172*Math.pow(et,1/1.95)*0.92-3;
-  tube(new THREE.Vector3(ex,ey,ez),new THREE.Vector3(ex,ey+4.6,ez),0.22,0.3,trunkMat,context,6).castShadow=false;
-  var crown=mesh(new THREE.IcosahedronGeometry(3+rnd()*1.8,0),treeMats[ei%3],ex,ey+6,ez,context);
+  tube(new THREE.Vector3(ex,ey-1.6,ez),new THREE.Vector3(ex,ey+4.4,ez),0.22,0.3,trunkMat,context,6).castShadow=false;
+  var crown=mesh(new THREE.IcosahedronGeometry(3+rnd()*1.8,0),treeMats[ei%3],ex,ey+5.8,ez,context);
   crown.scale.y=0.66;crown.castShadow=false;
  }
 })();
@@ -1049,13 +1080,13 @@ for(var dv=0;dv<34;dv++){
  var sailMat=new THREE.MeshStandardMaterial({color:0xf4f1e8,roughness:0.8,side:THREE.DoubleSide});
  for(var bi2=0;bi2<26;bi2++){
   var bx3=385+rnd()*150,bz3=-210+rnd()*230;
-  var boat=new THREE.Group();boat.position.set(bx3,SEA_Y+2.4,bz3);boat.rotation.y=rnd()*6.28;context.add(boat);
+  var boat=new THREE.Group();boat.position.set(bx3,SEA_Y+1.55,bz3);boat.rotation.y=rnd()*6.28;context.add(boat);
   box(4.6,0.8,1.5,wallMat,0,0.3,0,boat).castShadow=false;
   var sail=mesh(new THREE.ConeGeometry(1.9,5.6,3),sailMat,0.2,3.4,0,boat);
   sail.scale.set(1,1,0.16);sail.castShadow=false;
  }
  [[560,-120,0.4],[640,470,-0.3]].forEach(function(sh){
-  var ship=new THREE.Group();ship.position.set(sh[0],SEA_Y+3,sh[1]);ship.rotation.y=sh[2];context.add(ship);
+  var ship=new THREE.Group();ship.position.set(sh[0],SEA_Y+1.4,sh[1]);ship.rotation.y=sh[2];context.add(ship);
   box(42,5,9,new THREE.MeshStandardMaterial({color:0x37424a,roughness:0.8}),0,1.5,0,ship).castShadow=false;
   box(11,7,8,wallMat,-11,6.5,0,ship).castShadow=false;
   box(16,3.4,7.6,new THREE.MeshStandardMaterial({color:0xb0563a,roughness:0.85}),7,5.6,0,ship).castShadow=false;
@@ -1064,13 +1095,18 @@ for(var dv=0;dv<34;dv++){
   new THREE.MeshStandardMaterial({roughness:0.9}),90);
  var d2=new THREE.Object3D(),c2=new THREE.Color();
  var umbCols=[0xe8e2d2,0xc65a4a,0x4a7dc6,0xe8b34b,0x57a773];
+ var poleInst=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07,0.07,2.4,5),
+  new THREE.MeshStandardMaterial({color:0x8a7a5f,roughness:0.9}),90);
  for(var ui2=0;ui2<90;ui2++){
-  var ut=rnd(),ux2=155+ut*400,uz2=306-Math.sin(ut*Math.PI)*15+ut*24+(rnd()-0.5)*13;
-  d2.position.set(ux2,SEA_Y+4.6,uz2);d2.rotation.y=rnd()*6.28;d2.updateMatrix();
+  var ut=rnd(),ux2=155+ut*400,uz2=308-Math.sin(ut*Math.PI)*15+ut*24+(rnd()-0.5)*8;
+  d2.position.set(ux2,SEA_Y+5.3,uz2);d2.rotation.y=rnd()*6.28;d2.updateMatrix();
   umbInst.setMatrixAt(ui2,d2.matrix);
   umbInst.setColorAt(ui2,c2.setHex(umbCols[ui2%umbCols.length]));
+  d2.position.y=SEA_Y+4.1;d2.updateMatrix();
+  poleInst.setMatrixAt(ui2,d2.matrix);
  }
  umbInst.castShadow=false;context.add(umbInst);
+ poleInst.castShadow=false;context.add(poleInst);
  for(var pi3=0;pi3<26;pi3++){
   var pt2=pi3/25,px3=145+pt2*420,pz3=288-Math.sin(pt2*Math.PI)*14+pt2*24;
   var prom=box(19,1.1,6.5,new THREE.MeshStandardMaterial({color:pi3%2?0xd9d2c0:0x3d3d3d,roughness:1}),px3,SEA_Y+2.2,pz3,context);
@@ -1084,14 +1120,16 @@ for(var dv=0;dv<34;dv++){
   var curve3=new THREE.QuadraticBezierCurve3(a3,mid3,b3);
   var line3=new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve3.getPoints(24)),cableMat);
   context.add(line3);
+  var cabTop=curve3.getPoint(0.5);
   var cab3=box(4.2,3.6,4.2,new THREE.MeshStandardMaterial({color:0xd84a3a,roughness:0.6}),
-   mid3.x,mid3.y-3.4,mid3.z,context);
+   cabTop.x,cabTop.y-2.9,cabTop.z,context);
   cab3.castShadow=false;
+  tube(new THREE.Vector3(cabTop.x,cabTop.y-1.1,cabTop.z),cabTop,0.14,0.14,matSteel,context,6).castShadow=false;
  });
 })();
 
 }
-setTimeout(buildArrivalDetail,60);
+setTimeout(buildArrivalDetail,30);
 /* 星空 */
 var starGeo=new THREE.BufferGeometry();var starPos=[];
 for(var si2=0;si2<700;si2++){
@@ -1099,8 +1137,11 @@ for(var si2=0;si2<700;si2++){
  starPos.push(sr3*Math.sin(sph)*Math.cos(sth),sr3*Math.cos(sph)+40,sr3*Math.sin(sph)*Math.sin(sth));
 }
 starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));
-var starMat=new THREE.PointsMaterial({color:0xffffff,size:2.2,sizeAttenuation:false,transparent:true,opacity:0});
+starMat=new THREE.PointsMaterial({color:0xffffff,size:2.2,sizeAttenuation:false,transparent:true,opacity:0});
 scene.add(new THREE.Points(starGeo,starMat));
+renderer.shadowMap.needsUpdate=true;
+}
+setTimeout(buildContext,30);
 
 /* ===== 人物（1.7 米） ===== */
 var people=[
@@ -1140,7 +1181,7 @@ var labelDefs=[
  {text:'双臂展开 28 m',pos:new THREE.Vector3(0,35.5,13.5),mob:false},
  {text:'八角基座 · 小教堂',pos:new THREE.Vector3(8,4.5,0),mob:false},
  {text:'观景平台',pos:new THREE.Vector3(20,2,14),mob:false},
- {text:'科尔科瓦多山 · 蒂茹卡森林',pos:new THREE.Vector3(-58,-72,-30)},
+ {text:'科尔科瓦多山 · 蒂茹卡森林',pos:new THREE.Vector3(15,-39,39)},
  {text:'齿轨火车',pos:new THREE.Vector3(120,-95,60),dyn:'train'},
  {text:'糖面包山',pos:new THREE.Vector3(438,-26,58)},
  {text:'瓜纳巴拉湾',pos:new THREE.Vector3(435,-166,-165)},
@@ -1155,14 +1196,19 @@ labelDefs.forEach(function(l){
  var d=document.createElement('div');d.className='lab';d.textContent=l.text;labelsEl.appendChild(d);l.el=d;
 });
 var projV=new THREE.Vector3();
+var viewsEl=document.getElementById('views'),sheetEl=document.getElementById('sheet');
 function updateLabels(){
+ var vr=viewsEl.getBoundingClientRect();
+ var sheetTop=document.body.classList.contains('fill')?window.innerHeight+40:window.innerHeight-sheetEl.offsetHeight;
  labelDefs.forEach(function(l){
   if(!labelsOn||!context.visible&&l.pos.y<0||(window.innerWidth<520&&l.mob===false)){l.el.style.display='none';return;}
-  projV.copy(l.dyn==='train'?train.position:l.pos).project(camera);
+  projV.copy(l.dyn==='train'&&train?train.position:l.pos).project(camera);
   if(projV.z>1||projV.x<-1.05||projV.x>1.05||projV.y<-1.05||projV.y>1.05){l.el.style.display='none';return;}
+  var px=(projV.x*0.5+0.5)*window.innerWidth,py=(-projV.y*0.5+0.5)*window.innerHeight;
+  if(py>sheetTop-4||(px>vr.left-30&&px<vr.right+30&&py>vr.top-10&&py<vr.bottom+26)){l.el.style.display='none';return;}
   l.el.style.display='block';
-  l.el.style.left=((projV.x*0.5+0.5)*window.innerWidth)+'px';
-  l.el.style.top=((-projV.y*0.5+0.5)*window.innerHeight)+'px';
+  l.el.style.left=px+'px';
+  l.el.style.top=py+'px';
  });
 }
 
@@ -1253,8 +1299,8 @@ var views={
  back:{t:[0,20,0],r:112,az:Math.PI,el:0.14},
  top:{t:[0,8,0],r:150,az:0.6,el:1.25},
  below:{t:[0,16,0],r:430,az:0.5,el:-0.24},
- deck:{t:[6,12,0],r:48,az:0.35,el:0.04},
- arrival:{t:[-16,2,0],r:104,az:2.72,el:0.2}
+ deck:{t:[4,15,0],r:72,az:0.35,el:0.08},
+ arrival:{t:[-18,-2,0],r:130,az:2.72,el:0.3}
 };
 document.querySelectorAll('[data-view]').forEach(function(b){
  b.addEventListener('click',function(){
@@ -1323,7 +1369,7 @@ function applySun(){
  if(fogOverride===null)scene.fog.color.copy(skyTmp).lerp(new THREE.Color(0xffffff),0.08);
  var nightK=Math.max(0,Math.min(1,(-s.alt-1)/8));
  flood.intensity=nightK*1.9;flood2.intensity=nightK*0.8;
- starMat.opacity=nightK*0.9;winMat.emissiveIntensity=nightK*1.5;
+ if(typeof starMat!=='undefined'&&starMat)starMat.opacity=nightK*0.9;if(typeof winMat!=='undefined'&&winMat)winMat.emissiveIntensity=nightK*1.5;
  if(typeof lampMat!=='undefined')lampMat.emissiveIntensity=0.05+nightK*2.2;
  if(typeof chapelGlowMat!=='undefined')chapelGlowMat.emissiveIntensity=0.12+nightK*1.6;
  if(typeof trainLightMat!=='undefined')trainLightMat.emissiveIntensity=0.15+nightK*2.4;
@@ -1757,9 +1803,11 @@ function animate(now){
   if(nk>=1){buildPlaying=false;document.getElementById('buildPlay').textContent='▶ 播放建造';subtitleEl.style.display='none';}
  }
  trainT=(trainT+dt*0.014)%1;
- var tp=railCurve.getPointAt(trainT),tt=railCurve.getTangentAt(trainT);
- train.position.copy(tp);train.position.y+=1.8;
- train.rotation.y=Math.atan2(-tt.z,tt.x);
+ if(train&&railCurve){
+  var tp=railCurve.getPointAt(trainT),tt=railCurve.getTangentAt(trainT);
+  train.position.copy(tp);train.position.y+=1.8;
+  train.rotation.y=Math.atan2(-tt.z,tt.x);
+ }
  if(typeof liftCabin!=='undefined')liftCabin.position.y=-7.5+Math.sin(now*0.00035)*5.2;
  if(typeof escFigures!=='undefined')escFigures.forEach(function(f){
   var e=f.userData.esc;e.off=(e.off+dt*0.028*e.dir+1)%1;

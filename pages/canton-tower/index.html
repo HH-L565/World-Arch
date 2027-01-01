@@ -512,20 +512,28 @@ plaza.scale.set(132,1,96);plaza.userData.part='entrance';plaza.castShadow=false;
    var dx=x+Math.cos(a)*0.9-Math.sin(a)*off,dz=z+Math.sin(a)*0.9+Math.cos(a)*off;
    var leaf=box(2.5,7.6,0.35,mat(0x101e28,0.2,0.4,{emissive:0x2a1c0c}),dx,4.4,dz,foundGroup);
    leaf.rotation.y=Math.PI/2-a;leaf.userData.part='entrance';}}
- /* canopies over south and west entrances */
+ /* canopies over south and west entrances. The south canopy is narrowed
+    to the stair width and raised clear above the stair/escalator headroom,
+    on portal columns in the gap between stair (x ±22) and escalators
+    (inner balustrade x ±24.9), so nothing crosses the travel lines. */
  var canopyMat=mat(0xb9c6cc,0.45,0.4);
- box(56,1.3,19,canopyMat,0,12.2,68,foundGroup).userData.part='entrance';
+ box(48,1.3,16,canopyMat,0,19.2,66,foundGroup).userData.part='entrance';
  box(19,1.3,52,canopyMat,-84,12.2,20,foundGroup).userData.part='entrance';
- [-24,-12,0,12,24].forEach(function(x){cyl(0.55,0.55,12.2,0x9fb4bc,x,6.1,75,foundGroup,8);});
+ [-23.6,23.6].forEach(function(x){cyl(0.55,0.55,19.2,0x9fb4bc,x,9.6,72,foundGroup,8);});
  [-2,12,26,40].forEach(function(z){cyl(0.55,0.55,12.2,0x9fb4bc,-91,6.1,z,foundGroup,8);});
- signPlane(44,8.2,'广州塔','CANTON TOWER',0,13.8,68.5,foundGroup,0);
+ /* main sign as a fascia on the south canopy front edge, above headroom */
+ signPlane(40,7.5,'广州塔','CANTON TOWER',0,20.4,74.4,foundGroup,0);
+ [-14,14].forEach(function(x){box(0.4,0.4,1.2,mat(0x8a97a0,0.5,0.45),x,19.2,74.2,foundGroup);});
  signPlane(40,7.5,'西登塔入口','售票大厅 · 游客中心',-84.5,13.6,20,foundGroup,-Math.PI/2);
- signPlane(26,4.9,'登塔入口','ENTRANCE',34,11.8,60,foundGroup,0.5);
- /* ticket machines + information desk silhouettes inside the west hall glow */
+ /* entrance sign beside the stair foot, clear of ramp and hedge */
+ signPlane(18,3.4,'登塔入口','ENTRANCE',58,6.2,108,foundGroup,0);
+ [51,65].forEach(function(x){cyl(0.3,0.3,6.2,0x9fb4bc,x,3.1,108,foundGroup,6);});
+ /* ticket machines outside the podium glass, under the west canopy,
+    facing the queue rails */
  for(var tm=0;tm<5;tm++){
-  var machine=box(1.5,2.6,0.9,mat(0xe8b13a,0.5,0.2),-76,1.9,2+tm*5.2,foundGroup);
+  var machine=box(1.5,2.6,0.9,mat(0xe8b13a,0.5,0.2),-86,2.4,2+tm*5.2,foundGroup);
   machine.rotation.y=-Math.PI/2;machine.userData.part='entrance';
-  var screen=box(0.25,1.1,1.05,nightMat(0xbfe6f7,0.15,0.2,0x3a7a9e,1.1),-76.9,2.5,2+tm*5.2,foundGroup);
+  var screen=box(0.25,1.1,1.05,nightMat(0xbfe6f7,0.15,0.2,0x3a7a9e,1.1),-86.55,3,2+tm*5.2,foundGroup);
   screen.userData.part='entrance';}
 })();
 /* wide south stair, twin escalators and side ramps up to the roof deck */
@@ -576,21 +584,25 @@ deckWood.scale.set(27,1,19.5);deckWood.userData.part='deck';
 ellipseRail(6,-4,32,24,455.6,topGroup,mat(0xd7dee2,0.35,0.65),0.04);
 ellipseRail(6,-4,32,24,454.7,topGroup,mat(0xd7dee2,0.35,0.65),0.03);
 ellipseMullions(6,-4,32,24,455.1,1.15,64,topGroup,mat(0x9fb4bc,0.4,0.55),'deck');
-/* inclined track + support columns */
+/* inclined track ring expanded clear of the deck edge (deck 33 x 25,
+   railing 32 x 24) so the 3.05 m cabins never cut into the platform;
+   diagonal struts tie the ring back to the deck rim */
 var track=new THREE.Mesh(new THREE.TorusGeometry(1,0.045,6,80),
   mat(0x6d7a80,0.45,0.6));
-track.rotation.x=Math.PI/2+0.085;track.scale.set(34.5,26.5,1);
+track.rotation.x=Math.PI/2+0.085;track.scale.set(38,30,1);
 track.position.set(6,453.4,-4);track.userData.part='ferris';topGroup.add(track);
 var trackBed=new THREE.Mesh(new THREE.TorusGeometry(1,0.09,4,80),
   mat(0x4a5158,0.6,0.45));
-trackBed.rotation.x=Math.PI/2+0.085;trackBed.scale.set(34.5,26.5,1);
+trackBed.rotation.x=Math.PI/2+0.085;trackBed.scale.set(38,30,1);
 trackBed.position.set(6,452.7,-4);trackBed.userData.part='ferris';topGroup.add(trackBed);
+beamList=[];
 for(var sup=0;sup<16;sup++){
  var sa=sup/16*Math.PI*2;
- var sx=6+Math.cos(sa)*34.5,sz=-4+Math.sin(sa)*26.5;
- var sy=453.4-Math.sin(sa)*26.5*Math.tan(0.085);
- var col=cyl(0.55,0.75,sy-446,mat(0xd8dee2,0.4,0.55),sx,(sy+446)/2,sz,topGroup,8);
- col.userData.part='ferris';}
+ var sy=453.4-Math.sin(sa)*30*Math.tan(0.085);
+ beam(new THREE.Vector3(6+Math.cos(sa)*31,450.8,-4+Math.sin(sa)*23),
+      new THREE.Vector3(6+Math.cos(sa)*38,sy-0.4,-4+Math.sin(sa)*30),0.42);}
+var trackStruts=buildBeams(beamList,mat(0xd8dee2,0.4,0.55));
+trackStruts.userData.part='ferris';topGroup.add(trackStruts);
 var cabinGlass=nightMat(0x9fd0e4,0.1,0.25,0x7a4a1e,0.55,{transparent:true,opacity:0.82});
 var cabinOrange=mat(0xe8732a,0.42,0.2,{emissive:0x2a1206});
 var cabinWhite=mat(0xf4f2ec,0.5,0.1);
@@ -615,7 +627,7 @@ var _cm=new THREE.Matrix4(),_cq=new THREE.Quaternion(),_ce=new THREE.Euler(),
 function updateCabins(t){
  for(var i=0;i<16;i++){
   var a=t*0.052+i/16*Math.PI*2;
-  var x=6+Math.cos(a)*34.5,y=456.6-Math.sin(a)*2.25,z=-4+Math.sin(a)*26.5;
+  var x=6+Math.cos(a)*38,y=456.6-Math.sin(a)*2.55,z=-4+Math.sin(a)*30;
   cabinParts.forEach(function(part){
    _ce.set(part.rx,part.ry,0);_cq.setFromEuler(_ce);
    _cm.compose(_cp.set(x,y+part.dy,z),_cq,_cs);
@@ -826,7 +838,9 @@ var seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
   var x=(rnd()-0.5)*2200,z,h;
   if(north){z=-470-rnd()*620;if(Math.abs(x)<110&&z>-980)continue;
     h=60+Math.pow(rnd(),2)*240*(Math.abs(x)<420?1.25:0.7);}
-  else{z=400+rnd()*300;if(Math.abs(x)<680)continue;h=16+rnd()*42;}
+  /* south-bank Haizhu blocks sit well behind the plaza as a grouped
+     neighbourhood, clear of the opening frame's foreground */
+  else{z=760+rnd()*320;if(Math.abs(x)<300)continue;h=20+rnd()*55;}
   var w=34+rnd()*44;
   defs[north?'north':'south'].push({x:x,z:z,w:w,d:w*(0.7+rnd()*0.6),h:h,
    ry:(rnd()-0.5)*0.25,light:0.66+rnd()*0.16});}
@@ -839,7 +853,9 @@ var seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
    e.set(0,b.ry,0);q.setFromEuler(e);
    m4.compose(new THREE.Vector3(b.x,b.h/2,b.z),q,new THREE.Vector3(b.w,b.h,b.d));
    im.setMatrixAt(i,m4);
-   im.setColorAt(i,new THREE.Color().setHSL(0.55,0.06,b.light));});
+   /* cool glass north bank, warmer residential south bank */
+   if(pair[0]==='south')im.setColorAt(i,new THREE.Color().setHSL(0.08,0.14,b.light));
+   else im.setColorAt(i,new THREE.Color().setHSL(0.55,0.06,b.light));});
   im.instanceMatrix.needsUpdate=true;
   if(im.instanceColor)im.instanceColor.needsUpdate=true;
   im.receiveShadow=true;cityGroup.add(im);});
@@ -1206,15 +1222,15 @@ var detailGroup=new THREE.Group();cityGroup.add(detailGroup);
 
 /* people figures 1.7 m */
 var peopleData=[
- {name:'业主方',role:'广州城投 · 委托建设',color:0x2e6f8e,x:-26,z:78,
+ {name:'业主方',role:'广州城投 · 委托建设',color:0x2e6f8e,x:-26,z:118,
   text:'2004 年国际竞赛后，业主方选定 IBA 与 Arup 的扭转塔方案，为 2010 年广州亚运会准备一座新的城市地标。'},
- {name:'Mark Hemel 与 Barbara Kuit',role:'IBA · 建筑设计',color:0xe8734a,x:-8,z:84,
+ {name:'Mark Hemel 与 Barbara Kuit',role:'IBA · 建筑设计',color:0xe8734a,x:-8,z:118,
   text:'荷兰 IBA 的两位建筑师用两个错开旋转的椭圆生成塔形：底部椭圆与顶部椭圆逆时针转约 135°，直的斜柱连出双曲面，腰自然收细。'},
- {name:'Arup 结构工程师',role:'奥雅纳 · 结构设计',color:0x3f8f6f,x:10,z:84,
+ {name:'Arup 结构工程师',role:'奥雅纳 · 结构设计',color:0x3f8f6f,x:10,z:118,
   text:'结构是「筒中筒」：钢筋混凝土椭圆核心筒 18.6 × 15.6 m，外面是 24 根灌混凝土钢斜柱、46 组环梁与斜撑组成的格构筒，楼层把两者连成整体。'},
- {name:'施工团队',role:'建造者 · 2005—2009',color:0x8e6f2e,x:28,z:78,
+ {name:'施工团队',role:'建造者 · 2005—2009',color:0x8e6f2e,x:28,z:118,
   text:'一万多个倾斜钢构件尺寸各不相同，要在高空逐个对位。24 根直径约 4 m 的桩紧邻珠江，桩底涌水是开工时的大难题。'},
- {name:'登塔游客',role:'使用者 · 2010 年至今',color:0x7a5fa0,x:44,z:66,
+ {name:'登塔游客',role:'使用者 · 2010 年至今',color:0x7a5fa0,x:52,z:120,
   text:'游客乘高速电梯到 433 m 观光大厅，再上 450 m 户外平台坐 16 个球舱的摩天轮，或在桅杆段体验 455–485 m 的极速云霄。'}];
 var peopleMeshes=[];
 peopleData.forEach(function(p,i){
@@ -1227,7 +1243,7 @@ peopleData.forEach(function(p,i){
  var ring=new THREE.Mesh(new THREE.TorusGeometry(1.5,0.09,6,28),
    new THREE.MeshBasicMaterial({color:0xffb38f,transparent:true,opacity:0}));
  ring.rotation.x=Math.PI/2;ring.position.y=0.15;g.add(ring);
- g.position.set(p.x,0.8,p.z);g.userData.person=i;g.userData.ring=ring;
+ g.position.set(p.x,1.1,p.z);g.userData.person=i;g.userData.ring=ring;
  body.userData.person=i;head.userData.person=i;
  scene.add(g);peopleMeshes.push(g);});
 /* scale reference person + bus near plaza */
@@ -1236,7 +1252,7 @@ peopleData.forEach(function(p,i){
  cyl(0.21,0.26,1.05,mat(0xe8734a,0.7),0,0.85,0,g,10);
  var head=new THREE.Mesh(new THREE.SphereGeometry(0.17,12,10),mat(0xe8c39a,0.7));
  head.position.y=1.56;g.add(head);
- g.position.set(-52,0.8,60);scene.add(g);
+ g.position.set(-52,1.1,60);scene.add(g);
  var bus=box(11,3.1,2.6,mat(0x3f8f6f,0.5,0.2),-70,2.1,44,scene);
  bus.rotation.y=0.3;})();
 
@@ -1362,7 +1378,7 @@ var CITY={
 var labelDefs=[
  ['广州塔 600 m',6,614,-4,1],['东塔 530 m',245,544,-660,1],['西塔 441 m',-235,454,-660,1],
  ['摩天轮 450 m',58,464,-4,1],['腰部 270–300 m',40,288,4,1],
- ['海心桥',-128,72,-215,1],['珠江',-330,8,-225,1],
+ ['海心桥',-152,30,-62,1],['珠江',-330,8,-225,1],
  ['花城广场',0,26,-640,0],['广东省博物馆',150,58,-478,0],['广州大剧院',-150,54,-478,0],
  ['海心沙',-40,34,-300,0],['猎德大桥',560,150,-225,0],['广州大桥',-540,44,-225,0],
  ['阅江西路',-260,10,-38,0],['APM 广州塔站',-88,16,96,0],
@@ -1663,11 +1679,13 @@ function applySun(){
  else if(altDeg>-2)_sky.copy(duskSky).lerp(daySky,THREE.MathUtils.clamp((altDeg+2)/16,0,1));
  else _sky.copy(nightSky).lerp(duskSky,THREE.MathUtils.clamp((altDeg+12)/10,0,1));
  scene.background.copy(_sky);scene.fog.color.copy(_sky);
- /* LED gradient on lattice/mast: warm amber -> soft magenta, restrained */
+ /* LED gradient on lattice/mast, after real Canton Tower night photos:
+    warm amber at the foot through rose and magenta to blue-violet at the
+    mast, bright and saturated in layers but not blown out */
  liveLed.forEach(function(m){
   var band=(m.userData&&m.userData.band!=null)?m.userData.band:0.5;
-  m.emissive.setHSL(0.08-band*0.22,0.72,0.15*nightF);});
- liveGlass.forEach(function(m){m.emissive.setRGB(0.13*nightF+0.03,0.09*nightF+0.06,0.07*nightF+0.09);});
+  m.emissive.setHSL(0.07-band*0.3,0.85,(0.3+band*0.05)*nightF);});
+ liveGlass.forEach(function(m){m.emissive.setRGB(0.2*nightF+0.03,0.13*nightF+0.06,0.09*nightF+0.09);});
  riverMat.emissive.setRGB(0.03*nightF+0.01,0.04*nightF+0.05,0.06*nightF+0.08);
  nightMats.forEach(function(m){m.emissiveIntensity=0.12+m.userData.nightF*nightF;});
  lampMats.forEach(function(m){
