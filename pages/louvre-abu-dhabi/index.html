@@ -326,14 +326,6 @@ var paveTex=canvasTex(512,512,function(g,w,h){
   g.beginPath();g.moveTo(0,k*h/4);g.lineTo(w,k*h/4);g.stroke()}
 });
 paveTex.wrapS=paveTex.wrapT=THREE.RepeatWrapping;paveTex.repeat.set(24,24);
-var seaTex=canvasTex(512,512,function(g,w,h){
- g.fillStyle="#1a6d7c";g.fillRect(0,0,w,h);
- for(var i=0;i<900;i++){g.strokeStyle="rgba(190,235,240,"+(0.05+rnd()*0.16)+")";g.lineWidth=1.4;
-  var x=rnd()*w,y=rnd()*h,l=8+rnd()*30;g.beginPath();g.moveTo(x,y);g.lineTo(x+l,y+(rnd()-0.5)*4);g.stroke()}
- for(var j=0;j<36;j++){var cx=rnd()*w,cy=rnd()*h,gr=g.createRadialGradient(cx,cy,2,cx,cy,60+rnd()*90);
-  gr.addColorStop(0,"rgba(16,84,98,0.25)");gr.addColorStop(1,"rgba(16,84,98,0)");g.fillStyle=gr;g.fillRect(0,0,w,h)}
-});
-seaTex.wrapS=seaTex.wrapT=THREE.RepeatWrapping;seaTex.repeat.set(30,30);
 
 var M={
  white:regClip(new THREE.MeshStandardMaterial({map:uhpcTex,roughness:0.85,metalness:0.02,
@@ -348,8 +340,168 @@ var M={
  palmTrunk:new THREE.MeshStandardMaterial({color:0x8a6f4d,roughness:1}),
  palmLeaf:new THREE.MeshStandardMaterial({color:0x3f7d4a,roughness:0.9,side:THREE.DoubleSide})
 };
-var seaMat=new THREE.MeshStandardMaterial({map:seaTex,roughness:0.32,metalness:0.1,color:0x6fb3c2});
-var chanMat=new THREE.MeshStandardMaterial({map:seaTex,roughness:0.15,metalness:0.05,color:0x35a3ba,emissive:0x0d4a5a,emissiveIntensity:0.35});
+/* ===== 水面真实倒影：平面反射（海面 y=0 / 水巷 y=3.05 双反射面，斜截锥裁剪水下几何）
+   穹顶/白盒/棕榈/灯光/船只/车辆都由镜像相机实时渲染进反射纹理，再经波纹梯度扭曲采样；
+   菲涅尔决定倒影强弱（掠射角近镜面、俯视变淡），太阳耀光与昼夜颜色由 updateSun 同步。
+   性能自适应：按实测帧耗时在三档反射分辨率与水巷/海面更新频率间自动升降。 ===== */
+var waterShared={
+ uTime:{value:0},uNight:{value:0},uReflectBoost:{value:0.95},
+ uDeep:{value:new THREE.Color(0x0a4658).convertSRGBToLinear()},
+ uShallow:{value:new THREE.Color(0x25879b).convertSRGBToLinear()},
+ uSunDir:{value:new THREE.Vector3(0,1,0)},uSunColor:{value:new THREE.Color(0xfff2dd)},
+ uFogColor:{value:new THREE.Color(0xcfe4e8)},uFog:{value:new THREE.Vector2(750,2600)}
+};
+var _wDeepNight=new THREE.Color(0x04141f).convertSRGBToLinear(),
+    _wShallowNight=new THREE.Color(0x0a2a3a).convertSRGBToLinear();
+var WATER_VERT=[
+ "uniform mat4 uTextureMatrix;",
+ "varying vec4 vUv4;varying vec3 vWorld;varying vec3 vCam;varying vec2 vUv;",
+ "void main(){vUv=uv;vec4 wp=modelMatrix*vec4(position,1.0);vWorld=wp.xyz;vCam=cameraPosition;",
+ "vUv4=uTextureMatrix*wp;gl_Position=projectionMatrix*viewMatrix*wp;}"
+].join("\n");
+var WATER_FRAG=[
+ "uniform sampler2D tReflect;",
+ "uniform float uTime,uDistort,uChannel,uNight,uReflectBoost;",
+ "uniform vec3 uDeep,uShallow,uSunDir,uSunColor,uFogColor;uniform vec2 uFog;",
+ "varying vec4 vUv4;varying vec3 vWorld;varying vec3 vCam;varying vec2 vUv;",
+ "float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}",
+ "float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);",
+ " return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}",
+ /* 多方向波的解析梯度：长浪 + 中波 + 细碎波（细碎波随距离衰减，防远处闪烁） */
+ "vec2 waveGrad(vec2 p,float t,float hi){vec2 g=vec2(0.0);",
+ " g+=vec2(0.80,0.60)*cos(dot(p,vec2(0.80,0.60))*0.32+t*0.90)*0.13;",
+ " g+=vec2(-0.45,0.89)*cos(dot(p,vec2(-0.45,0.89))*0.57+t*1.25)*0.11;",
+ " g+=vec2(0.97,-0.24)*cos(dot(p,vec2(0.97,-0.24))*1.05+t*1.70)*0.13*hi;",
+ " g+=vec2(-0.71,-0.71)*cos(dot(p,vec2(-0.71,-0.71))*2.20+t*2.60)*0.09*hi;",
+ " g+=vec2(0.20,0.98)*cos(dot(p,vec2(0.20,0.98))*4.60+t*3.90)*0.045*hi;",
+ " float e=0.45;vec2 q=p*0.42+vec2(t*0.055,t*0.038);float n0=noise(q);",
+ " g+=vec2(noise(q+vec2(e,0.0))-n0,noise(q+vec2(0.0,e))-n0)/e*0.62*hi;",
+ " vec2 q2=p*1.35-vec2(t*0.11,t*0.07);float m0=noise(q2);",
+ " g+=vec2(noise(q2+vec2(e,0.0))-m0,noise(q2+vec2(0.0,e))-m0)/e*0.20*hi;",
+ " return g;}",
+ "void main(){",
+ " vec2 p=vWorld.xz;",
+ " float dist=length(vCam-vWorld);",
+ " float hi=exp(-dist*0.006);",               /* 远水面趋平：地平线近镜面，细波不闪烁 */
+ " float calm=mix(1.0,0.5,uChannel);",          /* 水巷比外海平静，倒影更清晰 */
+ " vec2 grad=waveGrad(p*mix(1.0,1.7,uChannel),uTime,hi)*calm;",
+ " vec3 N=normalize(vec3(-grad.x*0.115,1.0,-grad.y*0.115));",
+ " vec3 V=normalize(vCam-vWorld);",
+ " float cosT=max(dot(V,N),0.0);",
+ /* 菲涅尔（带教学可见度下限）：掠射近全反射，俯视保留约三成倒影 */
+ " float fres=clamp(0.16+0.84*pow(1.0-cosT,2.4),0.0,0.97)*uReflectBoost;",
+ " vec2 projUv=vUv4.xy/max(vUv4.w,0.0001);",
+ /* 波纹扭曲：横向扰动大于纵向，灯光在水面拉出竖向光痕 */
+ " vec2 distort=vec2(grad.x,grad.y*0.42)*uDistort*mix(0.35,1.0,hi);",
+ " float stretch=uDistort*(1.6+3.4*(1.0-cosT))*mix(0.4,1.0,hi);", /* 掠射角越低，倒影竖向拉得越长 */
+ " vec3 refl=vec3(0.0);",
+ " refl+=texture2D(tReflect,clamp(projUv+distort+vec2(distort.x*0.6,-stretch),0.0015,0.9985)).rgb*0.22;",
+ " refl+=texture2D(tReflect,clamp(projUv+distort,0.0015,0.9985)).rgb*0.56;",
+ " refl+=texture2D(tReflect,clamp(projUv+distort+vec2(-distort.x*0.6,stretch),0.0015,0.9985)).rgb*0.22;",
+ " refl=pow(refl,vec3(1.85))*vec3(0.94,1.02,1.06);", /* 轻微水体吸收：倒影略偏青，不再压成黑影 */
+ " float n=noise(p*0.018+uTime*0.008);",
+ " vec2 bd0=max(abs(p-vec2(0.0,-27.0))-vec2(118.0,161.0),0.0);float shore0=length(bd0);",
+ " float shallowF=(1.0-uChannel)*(1.0-smoothstep(0.0,150.0,shore0));",
+ " vec3 body=mix(uDeep,uShallow,clamp(n*0.45+(1.0-cosT)*0.12+shallowF*0.55,0.0,1.0));",
+ " body=mix(body,vec3(0.10,0.42,0.42),shallowF*0.35*(1.0-uNight));", /* 岸边浅滩绿松石色 */
+ " vec3 col=mix(body,refl,clamp(fres,0.0,0.97));",
+ /* 太阳耀光：窄高光闪烁 + 宽光晕 */
+ " vec3 H=normalize(V+uSunDir);float ndh=max(dot(N,H),0.0);",
+ " col+=uSunColor*(pow(ndh,280.0)*1.6+pow(ndh,36.0)*0.08)*(0.75+0.5*noise(p*1.7+uTime*0.6));",
+ /* 平台岸线泡沫：平台矩形外缘的呼吸式白边（仅外海） */
+ " vec2 bd=max(abs(p-vec2(0.0,-27.0))-vec2(118.0,161.0),0.0);float shore=length(bd);",
+ " float foam=(1.0-uChannel)*(1.0-smoothstep(0.3,2.6,shore))*step(0.01,shore)",
+ "  *(0.45+0.55*sin(shore*2.6-uTime*1.7+noise(p*0.3)*5.0));",
+ " col*=1.0-(1.0-uChannel)*(1.0-smoothstep(0.0,16.0,shore))*0.16;", /* 岸边接触阴影 */
+ " col=mix(col,vec3(0.85,0.93,0.94),clamp(foam,0.0,1.0)*0.30*(1.0-uNight*0.75));",
+ " col=mix(col,uFogColor,smoothstep(uFog.x,uFog.y,dist));",
+ " gl_FragColor=vec4(pow(max(col,vec3(0.0)),vec3(0.4545)),1.0);}"
+].join("\n");
+function makeWaterMat(channel,distort){
+ var u=Object.assign({},waterShared,{
+  tReflect:{value:null},uTextureMatrix:{value:new THREE.Matrix4()},
+  uChannel:{value:channel},uDistort:{value:distort}});
+ return new THREE.ShaderMaterial({uniforms:u,vertexShader:WATER_VERT,fragmentShader:WATER_FRAG});
+}
+var seaMat=makeWaterMat(0,0.016);    /* 外海波纹扭曲适中，穹顶倒影可辨 */
+var chanMat=makeWaterMat(1,0.010);   /* 水巷平静，白墙倒影更完整 */
+var waterHide=[];                    /* 反射渲染时隐藏的水面自身与夜光晕 */
+var _glr="";try{var _ext=renderer.getContext().getExtension("WEBGL_debug_renderer_info");
+ if(_ext)_glr=String(renderer.getContext().getParameter(_ext.UNMASKED_RENDERER_WEBGL)||"")}catch(e){}
+var waterTier=/swiftshader|software|llvmpipe/i.test(_glr)?0:
+ (window.innerWidth<760||(navigator.hardwareConcurrency||8)<=4)?1:2;
+var waterTierMax=waterTier,waterFrame=0,waterEMA=12,waterCool=0;
+function makeWaterRT(){var rt=new THREE.WebGLRenderTarget(4,4,
+ {minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,
+  depthBuffer:true,stencilBuffer:false});
+ rt.texture.encoding=THREE.sRGBEncoding; /* 与主画面同一编码，倒影不再被二次压暗成黑影 */
+ if(renderer.capabilities.isWebGL2)rt.samples=4; /* WebGL2 下反射纹理抗锯齿（旧版忽略） */
+ return rt}
+var seaRT=makeWaterRT(),chanRT=makeWaterRT();
+function sizeWaterRTs(){
+ var base=[640,1024,1280][waterTier];
+ var asp=window.innerWidth/Math.max(1,window.innerHeight),w,h;
+ if(asp>=1){w=base;h=Math.max(256,Math.round(base/asp))}
+ else{h=base;w=Math.max(256,Math.round(base*asp))}
+ seaRT.setSize(w,h);
+ chanRT.setSize(Math.max(192,Math.round(w*0.55)),Math.max(160,Math.round(h*0.55)));
+}
+sizeWaterRTs();
+var _vcam=new THREE.PerspectiveCamera();
+var _wn=new THREE.Vector3(),_wp=new THREE.Vector3(),_wcp=new THREE.Vector3(),
+    _wv=new THREE.Vector3(),_wlk=new THREE.Vector3(),_wtg=new THREE.Vector3(),
+    _wq=new THREE.Vector4(),_wclip=new THREE.Vector4(),
+    _wplane=new THREE.Plane(),_wrm=new THREE.Matrix4();
+function renderReflection(planeY,rt,mat){
+ _wn.set(0,1,0);_wp.set(0,planeY,0);
+ camera.updateMatrixWorld();
+ _wcp.setFromMatrixPosition(camera.matrixWorld);
+ _wv.subVectors(_wp,_wcp);
+ if(_wv.dot(_wn)>0)return;                       /* 相机在水面之下时保留上一帧倒影 */
+ _wv.reflect(_wn).negate();_wv.add(_wp);         /* 镜像相机位置 */
+ _wrm.extractRotation(camera.matrixWorld);
+ _wlk.set(0,0,-1).applyMatrix4(_wrm).add(_wcp);  /* 视线落点 */
+ _wtg.subVectors(_wp,_wlk);_wtg.reflect(_wn).negate();_wtg.add(_wp);
+ _vcam.position.copy(_wv);
+ _vcam.up.set(0,1,0).applyMatrix4(_wrm);_vcam.up.reflect(_wn);
+ _vcam.lookAt(_wtg);
+ _vcam.near=camera.near;_vcam.far=camera.far;_vcam.updateMatrixWorld();
+ _vcam.projectionMatrix.copy(camera.projectionMatrix);
+ var tm=mat.uniforms.uTextureMatrix.value;       /* 投影纹理矩阵（世界坐标→倒影UV） */
+ tm.set(0.5,0,0,0.5, 0,0.5,0,0.5, 0,0,0.5,0.5, 0,0,0,1);
+ tm.multiply(_vcam.projectionMatrix);tm.multiply(_vcam.matrixWorldInverse);
+ /* 斜截锥：近裁剪面贴合水面，水下几何不进入倒影 */
+ _wplane.setFromNormalAndCoplanarPoint(_wn,_wp);
+ _wplane.applyMatrix4(_vcam.matrixWorldInverse);
+ _wclip.set(_wplane.normal.x,_wplane.normal.y,_wplane.normal.z,_wplane.constant);
+ var pm=_vcam.projectionMatrix;
+ _wq.x=(Math.sign(_wclip.x)+pm.elements[8])/pm.elements[0];
+ _wq.y=(Math.sign(_wclip.y)+pm.elements[9])/pm.elements[5];
+ _wq.z=-1;_wq.w=(1+pm.elements[10])/pm.elements[14];
+ _wclip.multiplyScalar(2/_wclip.dot(_wq));
+ pm.elements[2]=_wclip.x;pm.elements[6]=_wclip.y;
+ pm.elements[10]=_wclip.z+1;pm.elements[14]=_wclip.w;
+ var saved=waterHide.map(function(o){return o.visible});
+ waterHide.forEach(function(o){o.visible=false});
+ renderer.setRenderTarget(rt);
+ renderer.render(scene,_vcam);
+ renderer.setRenderTarget(null);
+ waterHide.forEach(function(o,i){o.visible=saved[i]});
+ mat.uniforms.tReflect.value=rt.texture;
+}
+function renderWaterReflections(){
+ waterShared.uTime.value=performance.now()*0.001;
+ var seaEvery=waterTier===0?2:1,chanEvery=[4,2,1][waterTier];
+ if(waterFrame%seaEvery===0)renderReflection(0,seaRT,seaMat);
+ if(waterFrame%chanEvery===0)renderReflection(3.05,chanRT,chanMat);
+ waterFrame++;
+}
+function waterPerf(ms){
+ waterEMA=waterEMA*0.85+ms*0.15;
+ if(--waterCool>0)return;
+ if(waterEMA>26&&waterTier>0){waterTier--;sizeWaterRTs();waterCool=45}
+ else if(waterEMA<9&&waterTier<waterTierMax){waterTier++;sizeWaterRTs();waterCool=240}
+}
 
 var PARTS={
  dome:{name:"星形穹顶",nums:["直径 180 米","重约 7,500 吨","7,850 颗星","最高距海面 40 米"],
@@ -379,7 +531,7 @@ var pickMeshes=[];
 function tagPart(obj,id){obj.traverse(function(o){if(o.isMesh){o.userData.part=id;pickMeshes.push(o)}})}
 
 var sea=new THREE.Mesh(new THREE.PlaneGeometry(2600,2600),seaMat);
-sea.rotation.x=-Math.PI/2;sea.receiveShadow=true;scene.add(sea);
+sea.rotation.x=-Math.PI/2;scene.add(sea);waterHide.push(sea);
 var landGroup=new THREE.Group();scene.add(landGroup);
 (function(){
  var land=new THREE.Mesh(new THREE.PlaneGeometry(1150,780),M.sand);
@@ -416,7 +568,7 @@ slab(-64,-40,134,152,M.stone); slab(-8,14,134,156,M.stone); slab(48,72,134,150,M
 var channelGroup=new THREE.Group();scene.add(channelGroup);
 function channel(x1,x2,z1,z2,ns){
  var w=new THREE.Mesh(new THREE.PlaneGeometry(x2-x1,z2-z1),chanMat);
- w.rotation.x=-Math.PI/2;w.position.set((x1+x2)/2,3.05,(z1+z2)/2);channelGroup.add(w);
+ w.rotation.x=-Math.PI/2;w.position.set((x1+x2)/2,3.05,(z1+z2)/2);channelGroup.add(w);waterHide.push(w);
  var edges=ns?[[x1+0.6,(z1+z2)/2,1.2,z2-z1],[x2-0.6,(z1+z2)/2,1.2,z2-z1]]
              :[[(x1+x2)/2,z1+0.6,x2-x1,1.2],[(x1+x2)/2,z2-0.6,x2-x1,1.2]];
  edges.forEach(function(e){var s=new THREE.Mesh(new THREE.BoxGeometry(e[2],1.7,e[3]),M.stone);
@@ -1248,7 +1400,7 @@ var reflect=new THREE.Mesh(new THREE.CircleGeometry(96,40),
  new THREE.MeshBasicMaterial({color:0xffb45e,transparent:true,opacity:0,
   blending:THREE.AdditiveBlending,depthWrite:false}));
 reflect.rotation.x=-Math.PI/2;reflect.position.set(DOME.cx,0.25,DOME.cz+118);
-reflect.scale.set(1,0.55,1);scene.add(reflect);
+reflect.scale.set(1,0.55,1);scene.add(reflect);waterHide.push(reflect);
 
 /* ===== 人物 ===== */
 var PEOPLE=[
@@ -1333,14 +1485,14 @@ function flyTo(tx,ty,tz,az,pol,dist,dur){
   to:{tx:tx,ty:ty,tz:tz,az:az,pol:pol,dist:dist}};
 }
 var VIEWS={
- sea:{t:[35,14,-20],az:0.62,pol:1.12,dist:455},
+ sea:{t:[-6,16,14],az:0.38,pol:1.49,dist:470},
  under:{t:[0,10,26],az:2.5,pol:1.38,dist:44},
  top:{t:[95,4,-70],az:0.02,pol:0.1,dist:640},
  gate:{t:[105,8,-95],az:2.25,pol:1.12,dist:285}
 };
 function goView(name){
  var v=VIEWS[name];var d=v.dist;
- if(window.innerWidth<760&&name==="sea"){d=560;flyTo(24,8,42,v.az,1.02,d,1600);
+ if(window.innerWidth<760&&name==="sea"){d=560;flyTo(8,12,16,v.az,1.40,d,1600);
   document.querySelectorAll("#views [data-view]").forEach(function(b){
    b.classList.toggle("on",b.getAttribute("data-view")===name)});return}
  if(window.innerWidth<760&&name==="top"){flyTo(70,4,-40,v.az,v.pol,840,1600);document.querySelectorAll("#views [data-view]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-view")===name)});return}
@@ -1481,7 +1633,16 @@ function updateSun(){renderer.shadowMap.needsUpdate=true;
  if(night>0)tmpColor.lerp(skyNight,night*0.92);
  scene.background.copy(tmpColor);
  scene.fog.color.copy(tmpColor);
- seaMat.color.setHex(0x6fb3c2).lerp(new THREE.Color(0x14384a),Math.max(night,1-day));
+ /* 水面昼夜同步：水体色/太阳方向与耀光/雾色/倒影强度随时刻与夜景过渡 */
+ var darkF=Math.max(night,1-day);
+ waterShared.uNight.value=night;
+ waterShared.uSunDir.value.copy(s.dir);
+ waterShared.uFogColor.value.copy(tmpColor).convertSRGBToLinear();
+ waterShared.uDeep.value.setHex(0x0a4658).convertSRGBToLinear().lerp(_wDeepNight,darkF);
+ waterShared.uShallow.value.setHex(0x25879b).convertSRGBToLinear().lerp(_wShallowNight,darkF);
+ waterShared.uSunColor.value.copy(sun.color)
+  .multiplyScalar(0.9*day*(1-night)+0.35*dusk*(1-night)+0.03);
+ waterShared.uReflectBoost.value=lerp(0.95,1.18,night)*(0.8+0.2*day)+dusk*0.12;
  M.sand.color.setHex(0xae9264).lerp(new THREE.Color(0x2e2a22),night);
  M.white.emissiveIntensity=night*0.85+(1-day)*0.35;
  domeLayers.forEach(function(l,i){l.material.emissiveIntensity=0.17*(1-night)+night*(i<4?0.55:0.34)});
@@ -1489,7 +1650,7 @@ function updateSun(){renderer.shadowMap.needsUpdate=true;
  lampPts.material.opacity=night*0.9;
  roadLampMat.emissiveIntensity=night*2.4;
  headlightMat.emissiveIntensity=0.25+night*2.6;
- reflect.material.opacity=night*0.16;
+ reflect.material.opacity=night*0.05; /* 真实倒影已承担夜光反射，光晕只留淡淡一层 */
  // 光斑：沿太阳反方向偏移，层数越少越亮越大
  var spotI=clamp(day,0,1)*(1-night)*smooth(2,10,altDeg);
  var layerF=state.layers/8;
@@ -1805,9 +1966,10 @@ $("vidBtn").addEventListener("click",function(){
   var t=clamp((performance.now()-t0)/(dur*1000),0,1);
   btn.textContent="录制中… "+Math.round(t*100)+"%";
   applyBuild(t);$("build").value=t*1000;
-  cam.az=0.62-t*0.55;cam.pol=1.12-t*0.14;
+  cam.az=0.62-t*0.55;cam.pol=1.34-t*0.18;
   cam.dist=(asp==="9:16"?640:asp==="1:1"?520:440)-t*70;camGoal=null;
   cam.tx=0;cam.ty=14;cam.tz=-6;applyCam();
+  renderWaterReflections();
   renderer.render(scene,camera);
   var src=renderer.domElement;
   var sr=src.width/src.height,tr=sizes[0]/sizes[1],sw,sh,sx,sy;
@@ -2024,7 +2186,7 @@ $("annoPdf").addEventListener("click",function(){
 var clock=new THREE.Clock();
 function resize(){
  var w=window.innerWidth,h=window.innerHeight;
- renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
+ renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();sizeWaterRTs();
 }
 window.addEventListener("resize",resize);resize();
 var projV=new THREE.Vector3();
@@ -2054,7 +2216,6 @@ function tick(now){
  var targetTilt=state.dropPier?0.045:0;
  domeGroup.rotation.z+=(targetTilt-domeGroup.rotation.z)*Math.min(1,dt*2.2);
  domeGroup.rotation.x+=(targetTilt*0.6-domeGroup.rotation.x)*Math.min(1,dt*2.2);
- seaTex.offset.x=t*0.004;seaTex.offset.y=t*0.0016;
  var rp=rainPts.geometry.attributes.position;
  for(var i=0;i<rp.count;i++){
   var y=rp.getY(i)-dt*2.6;
@@ -2068,7 +2229,10 @@ function tick(now){
  boats.children.forEach(function(b,i){b.position.y+=Math.sin(t*0.9+i*2)*0.0016});
  updateVehicles(dt,t);
  applyCam();
+ var _pt=performance.now();
+ renderWaterReflections();
  renderer.render(scene,camera);
+ waterPerf(performance.now()-_pt);
  labelEls.forEach(function(l){
   var show=state.labels;
   if(show){projV.copy(l.pos).project(camera);
@@ -2089,9 +2253,9 @@ $("layers").addEventListener("input",function(e){
  updateSun();
 });
 setPeel("all");applySection();applyExplode();applyBuild(1);updateSun();
-goView("sea");cam.az=0.62;cam.pol=window.innerWidth<760?1.02:1.12;
-if(window.innerWidth<760){cam.tx=24;cam.ty=8;cam.tz=42;cam.dist=560}
-else{cam.tx=35;cam.ty=14;cam.tz=-20;cam.dist=455}
+goView("sea");cam.az=0.38;cam.pol=window.innerWidth<760?1.40:1.49;
+if(window.innerWidth<760){cam.tx=8;cam.ty=12;cam.tz=16;cam.dist=560}
+else{cam.tx=-6;cam.ty=16;cam.tz=14;cam.dist=470}
 camGoal=null;
 $("loading").style.display="none";
 tick();
