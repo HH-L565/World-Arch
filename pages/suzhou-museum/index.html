@@ -86,12 +86,12 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;color:var(--mut);font-
 <div id="labels"></div>
 <button id="fsExit">退出全屏</button>
 </div>
-<div id="caption"><b>入口正面</b>　玻璃大厅居中，馆名墙在东，南侧白墙向两翼展开；入口庭院砂石与松坛之后，中央八角大厅的折面屋顶与白色塔楼升起。拖动旋转、双指或滚轮缩放。</div>
+<div id="caption"><b>南向航拍布局</b>　中轴自南向北：东北街玻璃重檐大门—砂石前庭—八角中央大厅—主庭院水面；西翼主展区最高、折面屋顶与天窗最密，东翼低平衔接忠王府，北墙外是拙政园，西侧为齐门路。拖动旋转、右键平移、双指或滚轮缩放。</div>
 <div class="toolbar" id="views">
-<button data-view="south" class="on">入口南立面</button>
+<button data-view="south">入口南立面</button>
 <button data-view="court">中央庭院</button>
 <button data-view="rock">片石假山</button>
-<button data-view="top">俯视屋顶群</button>
+<button data-view="top" class="on">俯视航拍布局</button>
 <button data-view="hall">进入大厅</button>
 <button data-view="gallery">展厅框景</button>
 <button data-view="street">东北街入口</button>
@@ -227,25 +227,25 @@ function setCaption(t){caption.innerHTML=t}
 var PARTS=[
 {id:"hallRoof",name:"中央大厅几何屋顶",layer:"roof",order:6,dir:[0,16,0],pos:[0,15,15],desc:"八角形平面逐层收分：下层八面「中国黑」花岗岩折板，正向面嵌大三角玻璃天窗、对角面嵌菱形天窗；上部收成方形白色塔楼，菱形小窗点在白墙上，顶面内嵌玻璃金字塔天窗、深灰石材压边。整座大厅最高 16 米，不超出周边古建筑的最高点——没有飞檐翘角，只有斜面、黑钢框与石材压边。",nums:["最高 16 米","中国黑花岗岩 + 玻璃"]},
 {id:"louvre",name:"天窗遮阳格栅",layer:"roof",order:7,dir:[0,25,6],pos:[0,10,15],desc:"三角天窗下方顺坡排布木纹金属遮阳片与钢龙骨，过滤直射阳光，让光线漫射进大厅与展厅——既照亮空间，又不让展品暴晒。贝聿铭一生都在「让光线来做设计」。",nums:["木纹金属遮阳片","钢龙骨"]},
-{id:"westRoof",name:"西翼展厅屋顶群",layer:"roof",order:5,dir:[-14,14,0],pos:[-38,13,4],desc:"西部主展区高低错落：白墙体块层层退台，「中国黑」花岗岩菱形石片铺成的折面屋顶直接落在墙体上，三角与菱形玻璃天窗与石坡面齐平嵌入；局部二层升起白色塔楼，菱形小窗开在白墙上，二层是书画展厅。西翼与中央大厅是全馆仅有的两处局部二层，最高 16 米。",nums:["局部二层","中国黑菱形石片"]},
-{id:"eastRoof",name:"东翼屋顶",layer:"roof",order:5,dir:[14,12,0],pos:[36,9,6],desc:"东部现代艺术厅、教育与行政办公区同样是白墙体块加花岗岩折面屋顶，三角、菱形天窗嵌在坡面里；东翼没有局部二层，整体比西翼低一档，檐口压在 6 米以内，向东衔接忠王府古建筑群，姿态放得最低。",nums:["檐高 6 米内","无局部二层"]},
+{id:"westRoof",name:"西翼展厅屋顶群",layer:"roof",order:5,dir:[-14,14,0],pos:[-43,14,13],desc:"西部主展区高低错落：白墙体块层层退台，「中国黑」花岗岩菱形石片铺成的折面屋顶直接落在墙体上，三角与菱形玻璃天窗与石坡面齐平嵌入；局部二层升起白色塔楼，菱形小窗开在白墙上，二层是书画展厅。西翼与中央大厅是全馆仅有的两处局部二层，最高 16 米。",nums:["局部二层","中国黑菱形石片"]},
+{id:"eastRoof",name:"东翼屋顶",layer:"roof",order:5,dir:[14,12,0],pos:[40,8,10],desc:"东部现代艺术厅、教育与行政办公区同样是白墙体块加花岗岩折面屋顶，三角、菱形天窗嵌在坡面里；东翼没有局部二层，整体比西翼低一档，檐口压在 6 米以内，向东衔接忠王府古建筑群，姿态放得最低。",nums:["檐高 6 米内","无局部二层"]},
 {id:"walls",name:"粉墙 · 白墙面",layer:"wall",order:4,dir:[0,4,15],pos:[-35,4,31],desc:"大面积暖白墙面是苏州民居「粉墙」的现代转译，每面墙都以深灰花岗岩勾边如墨线、黑石作基座；屋面与墙体边饰用名为「中国黑」的花岗岩，晴天深灰、淋雨转黑——黛瓦的灰被提炼成石材的灰。",nums:["白墙","中国黑花岗岩边饰"]},
 {id:"hall",name:"中央大厅",layer:"wall",order:4,dir:[0,0,17],pos:[0,5,15],desc:"八角形大厅位于入口前庭与主庭院之间，是所有展区的枢纽：南门是带圆洞的月洞门，室内荷花池上方悬臂楼梯通往地下层，水帘沿石墙跌落；透过北侧玻璃，主庭院的水面与片石假山成为大厅的背景画。",nums:["八角形平面","局部二层"]},
-{id:"westWing",name:"西翼主展区",layer:"wall",order:3,dir:[-19,0,0],pos:[-35,4,-8],desc:"西部为博物馆主展区，吴地遗珍、吴塔国宝、吴中风雅、吴门书画四个常设展系列在此展开；天窗廊道把自然光带进走廊，六边形窗把庭院框进室内。",nums:["四大常设展","主展区"]},
-{id:"eastWing",name:"东翼现代展厅",layer:"wall",order:3,dir:[19,0,0],pos:[36,3,10],desc:"东部为现代艺术厅、教育、茶室与行政办公区，并作为通往忠王府的连接通道——参观者由新馆大门进、从忠王府大门出；东廊尽头是茶室与紫藤园。",nums:["现代艺术厅","通往忠王府"]},
+{id:"westWing",name:"西翼主展区",layer:"wall",order:3,dir:[-19,0,0],pos:[-40,5,-8],desc:"西部为博物馆主展区，吴地遗珍、吴塔国宝、吴中风雅、吴门书画四个常设展系列在此展开；天窗廊道把自然光带进走廊，六边形窗把庭院框进室内。",nums:["四大常设展","主展区"]},
+{id:"eastWing",name:"东翼现代展厅",layer:"wall",order:3,dir:[19,0,0],pos:[40,4,8],desc:"东部为现代艺术厅、教育、茶室与行政办公区，并作为通往忠王府的连接通道——参观者由新馆大门进、从忠王府大门出；东廊尽头是茶室与紫藤园。",nums:["现代艺术厅","通往忠王府"]},
 {id:"windows",name:"几何窗洞",layer:"wall",order:6,dir:[10,7,13],pos:[35,4,31],desc:"六边形、菱形、海棠形与矩形窗洞取代了规整的方窗——六边形正是苏州园林里常见的窗式，被贝聿铭放大成建筑的几何语言；大厅南门的圆洞则是月洞门的现代转译。",nums:["六边形窗","菱形 · 海棠形窗"]},
 {id:"pond",name:"主庭院水面",layer:"court",order:8,dir:[0,9,-6],pos:[-2,1,-20],desc:"主庭院约占新馆面积的五分之一，鹅卵石池塘居中，水面倒映白墙、屋顶与天空；水景自北墙西北角起，仿佛从拙政园引水而来。",nums:["约占新馆 1/5","鹅卵石池塘"]},
 {id:"rockery",name:"片石假山",layer:"court",order:9,dir:[0,11,-15],pos:[4,4,-40],desc:"北墙之下「以壁为纸，以石为绘」：大石切片成角状峰体、两排高低错落排砌在鹅卵石岸上，石色由深到浅，在白墙上形成水墨山水的剪影，与一墙之隔的拙政园笔断意连。灵感来自石涛的「片石山房」。",nums:["切片石材","以壁为纸"]},
-{id:"bridge",name:"折桥与八角亭",layer:"court",order:9,dir:[9,8,-4],pos:[13,2,-24],desc:"直曲相间的小桥低低贴着水面，自东岸折向西侧水中的八角凉亭：现代钢结构双层亭顶，玻璃覆木饰格栅，立在石台之上，西侧是竹林背景。叠山、理水、亭桥这些园林元素被重新排布，而非复制。",nums:["八角凉亭","曲直小桥"]},
-{id:"wisteria",name:"紫藤园",layer:"court",order:9,dir:[17,7,-8],pos:[38,3,-32],desc:"东廊尽头的紫藤园里，西南与东北两株紫藤枝蔓在空中对接；西南一株由贝聿铭亲自在光福苗圃选定，嫁接了忠王府内文徵明手植紫藤的枝蔓。坐在黑色钢棚架下喝茶，头顶是文藤的子孙藤。",nums:["文徵明紫藤嫁接","两藤对接"]},
+{id:"bridge",name:"折桥与八角亭",layer:"court",order:9,dir:[9,8,-4],pos:[4,2,-22],desc:"直曲相间的小桥低低贴着水面，自东岸折向西侧水中的八角凉亭：现代钢结构双层亭顶，玻璃覆木饰格栅，立在石台之上，西侧是竹林背景。叠山、理水、亭桥这些园林元素被重新排布，而非复制。",nums:["八角凉亭","曲直小桥"]},
+{id:"wisteria",name:"紫藤园",layer:"court",order:9,dir:[17,7,-8],pos:[46,3,-36],desc:"东廊尽头的紫藤园里，西南与东北两株紫藤枝蔓在空中对接；西南一株由贝聿铭亲自在光福苗圃选定，嫁接了忠王府内文徵明手植紫藤的枝蔓。坐在黑色钢棚架下喝茶，头顶是文藤的子孙藤。",nums:["文徵明紫藤嫁接","两藤对接"]},
 {id:"underground",name:"地下层",layer:"base",order:2,dir:[0,-12,0],pos:[0,-4,4],desc:"地块狭小、高度受限，相当一部分功能空间设在地下：新石器与吴文化展厅、影视厅、多功能厅、藏品库房、停车与装卸都在地面一层之下，地面只留下低矮的白墙黛瓦。",nums:["地下一层","面积向下借"]},
 {id:"foundation",name:"地基与入口广场",layer:"base",order:1,dir:[0,-18,9],pos:[0,6,44],desc:"钢结构双层错台玻璃大厅南临东北街，钢格栅门与朱红推拉门之后是前庭，东侧白墙上黑色馆名题字；街对面是河畔小广场与沿街古建筑。新馆坐北朝南，东、中、西三路布局与东侧忠王府格局相互映衬。",nums:["占地约 1.07 万㎡","东北街 204 号"]}
 ];
 var PEOPLE=[
 {id:"pei",name:"贝聿铭",role:"设计者 · 85 岁接下设计",pos:[5,50],color:0x33404d,desc:"祖籍苏州的华人建筑大师。2002 年 4 月 30 日 85 岁签下设计协议，称这座博物馆为自己的「小女儿」，选址地块是他心目中的「圣地」；2006 年 10 月 6 日开馆时 89 岁。他说：「我是中国人，也是苏州人。」"},
 {id:"city",name:"苏州市委托方",role:"委托者 · 1999 年发出邀请",pos:[-6,50],color:0x6b4a2f,desc:"1999 年 6 月起选址，历时近三年、先后划定六处地址，最终定在忠王府以西、拙政园以南、齐门路以东、东北街以北这块地；2002 年与贝聿铭及贝氏建筑事务所签约。"},
-{id:"builders",name:"施工团队",role:"建造者 · 约三年工期",pos:[-30,38],color:0xb7791f,desc:"2003 年 11 月奠基，历时约三年。在历史街区里施工，既要保护地下文物，又要让中国黑花岗岩、玻璃与钢结构精确拼合；工程总投资约 3.39 亿元。"},
-{id:"wen",name:"文徵明",role:"紫藤典故 · 明代书画家",pos:[38,-30],color:0x5a4a7a,desc:"忠王府内有他手植的紫藤，雅称「文藤」，已有 460 余年历史；新馆紫藤园西南一株紫藤嫁接了它的枝蔓。"},
+{id:"builders",name:"施工团队",role:"建造者 · 约三年工期",pos:[-38,38],color:0xb7791f,desc:"2003 年 11 月奠基，历时约三年。在历史街区里施工，既要保护地下文物，又要让中国黑花岗岩、玻璃与钢结构精确拼合；工程总投资约 3.39 亿元。"},
+{id:"wen",name:"文徵明",role:"紫藤典故 · 明代书画家",pos:[46,-36],color:0x5a4a7a,desc:"忠王府内有他手植的紫藤，雅称「文藤」，已有 460 余年历史；新馆紫藤园西南一株紫藤嫁接了它的枝蔓。"},
 {id:"visitor",name:"今日游客",role:"使用者 · 在水边看片石假山",pos:[0,-21.5,1.0],color:0x9a4a3a,desc:"参观者在中央大厅与主庭院之间穿行：看展、喝茶、坐在紫藤架下——建筑最终是为使用它的人而建的。"}
 ];
 var EDGES=[[0,1,"委托设计"],[0,2,"设计—施工"],[3,0,"紫藤嫁接"],[1,4,"建成开放"],[0,4,"为参观者而建"]];
@@ -275,7 +275,7 @@ var skyDome=new THREE.Mesh(new THREE.SphereGeometry(720,24,14),new THREE.ShaderM
  fragmentShader:"uniform vec3 top;uniform vec3 hor;varying vec3 vP;void main(){float t=clamp(normalize(vP).y*1.6+0.12,0.0,1.0);gl_FragColor=vec4(mix(hor,top,pow(t,0.75)),1.0);}"}));
 scene.add(skyDome);
 var camera=new THREE.PerspectiveCamera(46,1,0.1,900);
-var hemi=new THREE.HemisphereLight(0xdfe8e2,0x4c5a48,0.46);scene.add(hemi);
+var hemi=new THREE.HemisphereLight(0xe8efe4,0x55624f,0.62);scene.add(hemi);
 var sun=new THREE.DirectionalLight(0xfff1dc,1.12);sun.castShadow=true;
 sun.shadow.mapSize.set(softwareGL?384:768,softwareGL?384:768);
 sun.shadow.camera.left=-105;sun.shadow.camera.right=105;sun.shadow.camera.top=105;sun.shadow.camera.bottom=-105;
@@ -289,7 +289,7 @@ function M(c,r){var k=c+"_"+(r==null?0.85:r);
  return matCache[k];}
 function canvasTex(w,h,draw,rx,ry){var c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);
  var t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);t.anisotropy=4;return t;}
-var graniteTex=canvasTex(256,256,function(x){x.fillStyle="#646c72";x.fillRect(0,0,256,256);
+var graniteTex=canvasTex(256,256,function(x){x.fillStyle="#4d555c";x.fillRect(0,0,256,256);
  var dw=64,dh=36;
  for(var r=-1;r<9;r++)for(var c=-1;c<6;c++){
   var cx=c*dw+(r%2?dw/2:0),cy=r*dh,v=(r*3+c)%3;
@@ -317,13 +317,13 @@ var tileTex=canvasTex(256,256,function(x){x.fillStyle="#565b60";x.fillRect(0,0,2
  for(var k=0;k<16;k++){x.beginPath();x.moveTo(k*16+4,0);x.lineTo(k*16+4,256);x.stroke();}},8,3);
 var MAT={white:new THREE.MeshStandardMaterial({map:whiteTex,color:0xffffff,roughness:0.96}),
  white2:new THREE.MeshStandardMaterial({map:whiteTex,color:0xf0ebdd,roughness:0.96}),
- granite:new THREE.MeshStandardMaterial({map:graniteTex,color:0xe8ecee,roughness:0.58,metalness:0.06}),
- skyGlass:new THREE.MeshStandardMaterial({color:0x3d6b62,roughness:0.08,metalness:0.35,transparent:true,opacity:0.9,emissive:0x0d1a18,emissiveIntensity:0.35}),
+ granite:new THREE.MeshStandardMaterial({map:graniteTex,color:0xf4f6f7,roughness:0.58,metalness:0.06}),
+ skyGlass:new THREE.MeshStandardMaterial({color:0x35655e,roughness:0.08,metalness:0.35,transparent:true,opacity:0.95,emissive:0x0a2420,emissiveIntensity:0.5}),
  trim:M(0x1d2126,0.55),base:M(0x262b30,0.6),stone2:M(0x33393f,0.75),
  glass:new THREE.MeshStandardMaterial({color:0x5f7f74,roughness:0.08,metalness:0.3,transparent:true,opacity:0.46}),
  glassDark:new THREE.MeshStandardMaterial({color:0x0d191d,roughness:0.08,metalness:0.4,transparent:true,opacity:0.92}),
  wood:M(0x2e1f12,0.8),woodDark:M(0x1c130b,0.85),dark:M(0x0b0f12,0.6),steel:M(0x11161a,0.42),
- water:new THREE.MeshStandardMaterial({color:0x123c2e,roughness:0.14,metalness:0.45,transparent:true,opacity:0.97}),
+ water:new THREE.MeshStandardMaterial({color:0x0d4032,roughness:0.14,metalness:0.45,transparent:true,opacity:0.97}),
  green:M(0x2e4d2b,0.95),green2:M(0x3d6036,0.95),bamboo:M(0x33602f,0.9),pine:M(0x27452c,0.95),
  pave:new THREE.MeshStandardMaterial({map:paveTex,color:0xcfcfc2,roughness:0.95}),
  pebble:new THREE.MeshStandardMaterial({map:pebbleTex,color:0xb4b4a6,roughness:1}),
@@ -446,7 +446,7 @@ function pentVol(g,w,d,hWall,hPeak,x,z,o){o=o||{};var y0=o.y0||0;
  var geo=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false});geo.translate(0,0,-d/2);
  var m=new THREE.Mesh(geo,MAT.white);m.position.set(x,y0,z);
  if(o.ry)m.rotation.y=o.ry;m.castShadow=true;m.receiveShadow=true;g.add(m);
- var r=prism(w+0.8,hPeak+0.15,d+0.8,MAT.granite,false);
+ var r=prism(Math.max(4,w*0.74),hPeak+0.15,Math.max(2,d-2.2),MAT.granite,false);
  r.position.set(x,y0+hWall,z);if(o.ry)r.rotation.y=o.ry;g.add(r);demoRoofs.push(r);
  /* 山墙勾边 */
  var fz=z+(o.ry?0:d/2+0.05),bz=z-(o.ry?0:d/2+0.05);
@@ -571,7 +571,7 @@ function pine(g,x,z,s){s=s||1;var grp=new THREE.Group();grp.position.set(x,0,z);
   batchSphere(grp,p[3],p[0],p[1],p[2],MAT.pine,1.18,0.55,1.02,0.12,0.7,0.1,10);});
  return grp;}
 var swayGroups=[];
-var bambooLeaf=[M(0x2a4d2c,0.95),M(0x38603a,0.95),M(0x4a7344,0.95)];
+var bambooLeaf=[M(0x3f6b2f,0.95),M(0x5b8a3c,0.95),M(0x86a83e,0.95)];
 function bambooGrove(g,x,z,w,d,n){var grp=new THREE.Group();grp.position.set(x,0,z);g.add(grp);
  swayGroups.push(grp);
  var mound=new THREE.Mesh(new THREE.SphereGeometry(1,10,7),bambooLeaf[0]);
@@ -601,18 +601,18 @@ var G=function(id){return partGroups[id]};
 
 /* ===== 地面 / 东北街 / 入口门廊 ===== */
 (function(){var g=G("foundation");
- var ground=new THREE.Mesh(new THREE.PlaneGeometry(420,360),M(0x182613,1));
+ var ground=new THREE.Mesh(new THREE.PlaneGeometry(460,390),M(0x46543f,1));
  ground.rotation.x=-Math.PI/2;ground.position.y=-0.08;ground.receiveShadow=true;g.add(ground);
- box(g,108,0.22,96,0,0.05,0,MAT.pave);
+ box(g,124,0.22,96,0,0.05,0,MAT.pave);
  box(g,40,0.3,16,0,0.12,52,MAT.pave);                       /* 门前广场 */
- box(g,190,0.14,10,0,0.02,64,M(0x3a4043,1));                /* 东北街 */
- for(var j=-7;j<=7;j++)box(g,4,0.05,0.4,j*11,0.12,64,M(0x9a9c92,1));
- box(g,170,0.3,3.4,0,0.1,57.6,MAT.pave);
+ box(g,220,0.14,10,0,0.02,60,M(0x3a4043,1));                /* 东北街 */
+ for(var j=-8;j<=8;j++)box(g,4,0.05,0.4,j*11,0.12,60,M(0x9a9c92,1));
+ box(g,200,0.3,3.4,0,0.1,54.2,MAT.pave);
  var riverMat=new THREE.MeshStandardMaterial({color:0x4d6f61,roughness:0.16,metalness:0.35});
  riverMat.clippingPlanes=[clipPlane];
- var river=box(g,180,0.12,5.2,0,0.02,72.6,riverMat);river.castShadow=false;
- box(g,180,0.7,1.1,0,0.35,69.7,MAT.pebble);box(g,180,0.7,1.1,0,0.35,75.6,MAT.pebble);
- for(var t2=-4;t2<=4;t2++){if(Math.abs(t2)<3)continue;camphor(g,t2*18,56.5,0.42);}
+ var river=box(g,210,0.12,5.2,0,0.02,70.6,riverMat);river.castShadow=false;
+ box(g,210,0.7,1.1,0,0.35,67.7,MAT.pebble);box(g,210,0.7,1.1,0,0.35,73.6,MAT.pebble);
+ for(var t2=-4;t2<=4;t2++){if(Math.abs(t2)<3)continue;camphor(g,t2*18,53.2,0.42);}
  /* 入口大门：航拍中的矩形玻璃大厅——双层错台玻璃顶落在石墩、钢柱与门厅墙体上 */
  var gate=new THREE.Group();gate.position.set(0,0,44);g.add(gate);
  /* 两侧深灰石墩升至檐口，承托玻璃顶 */
@@ -630,29 +630,50 @@ var G=function(id){return partGroups[id]};
  [-5.0,5.0].forEach(function(px){box(gate,2.5,3.9,0.24,px,2.1,3.02,M(0x7e2a22,0.68));});
  for(var gb=-8.8;gb<=8.8;gb+=1.1)box(gate,0.12,5.5,0.12,gb,2.95,3.62,MAT.steel);
  box(gate,18.8,0.26,0.26,0,5.72,3.62,MAT.steel);
- /* 双层错台玻璃顶：下层南檐 6.15、上层北檐 7.15，均为带边梁的实体框格玻璃板 */
- function canopy(w,d,y,zc,tilt){
-  var slab=box(gate,w,0.22,d,0,y,zc,MAT.skyGlass);slab.rotation.x=tilt;slab.castShadow=true;
-  var dy=Math.sin(tilt)*d/2;
-  box(gate,w+0.55,0.5,0.55,0,y-dy,zc+d/2,MAT.steel);
-  box(gate,w+0.55,0.5,0.55,0,y+dy,zc-d/2,MAT.steel);
-  [-1,1].forEach(function(sd){
-   var side=box(gate,0.5,0.46,d,sd*w/2,y,zc,MAT.steel);side.rotation.x=tilt;});
-  for(var i=-6;i<=6;i++){
-   var rib=box(gate,0.2,0.3,d,i*w/13,y+0.16,zc,MAT.steel);rib.rotation.x=tilt;}
-  for(var j=-2;j<=2;j++){
-   var cross=box(gate,w,0.24,0.22,0,y+0.15-Math.sin(tilt)*j*d/5,zc+j*d/5,MAT.steel);}}
- canopy(23.6,5.6,6.15,1.55,0.055);          /* 下层：南低北高，边梁压在石墩与幕墙梁上 */
- canopy(21.8,5.2,7.18,-2.15,0.055);         /* 上层：北缘落在后墙、两侧落在石墩顶 */
- /* 檐下钢柱列与桁架：每根檐梁都有柱/墙承托 */
+ /* 玻璃重檐两面坡式金属梁架（馆方/设计资料定式）：
+    双层重檐、两面坡、玻璃屋面、金属梁架外露——下檐宽大迎街、上檐收分退后，
+    脊线东西向，钢椽、檩条、拉杆与端部三角桁架全部外露，不是单层雨棚 */
+ function gateTier(halfW,zEaveS,yEaveS,zRidge,yRidge,zEaveN,yEaveN){
+  /* 两面玻璃坡面 */
+  panel(gate,[[-halfW,yEaveS,zEaveS],[halfW,yEaveS,zEaveS],[halfW,yRidge,zRidge],[-halfW,yRidge,zRidge]],MAT.skyGlassDS);
+  panel(gate,[[-halfW,yRidge,zRidge],[halfW,yRidge,zRidge],[halfW,yEaveN,zEaveN],[-halfW,yEaveN,zEaveN]],MAT.skyGlassDS);
+  /* 外露钢椽（顺坡）+ 檩条（顺脊） */
+  for(var rx=-halfW;rx<=halfW+0.01;rx+=2.2){
+   beam(gate,rx,yEaveS+0.12,zEaveS,rx,yRidge+0.12,zRidge,0.2,MAT.steel);
+   beam(gate,rx,yRidge+0.12,zRidge,rx,yEaveN+0.12,zEaveN,0.2,MAT.steel);}
+  [0.33,0.66].forEach(function(f){
+   beam(gate,-halfW,yEaveS+(yRidge-yEaveS)*f+0.12,zEaveS+(zRidge-zEaveS)*f,
+    halfW,yEaveS+(yRidge-yEaveS)*f+0.12,zEaveS+(zRidge-zEaveS)*f,0.16,MAT.steel);
+   beam(gate,-halfW,yRidge+(yEaveN-yRidge)*f+0.12,zRidge+(zEaveN-zRidge)*f,
+    halfW,yRidge+(yEaveN-yRidge)*f+0.12,zRidge+(zEaveN-zRidge)*f,0.16,MAT.steel);});
+  /* 厚重檐口梁 + 脊梁（深灰金属收边，檐口形态的标志） */
+  box(gate,halfW*2+0.9,0.55,0.65,0,yEaveS-0.1,zEaveS,MAT.trim);
+  box(gate,halfW*2+0.9,0.55,0.65,0,yEaveN-0.1,zEaveN,MAT.trim);
+  box(gate,halfW*2+0.9,0.5,0.6,0,yRidge+0.08,zRidge,MAT.trim);
+  /* 两端三角桁架：斜梁 + 拉杆 + 中柱 */
+  [-halfW,halfW].forEach(function(ex){
+   beam(gate,ex,yEaveS,zEaveS,ex,yRidge,zRidge,0.34,MAT.steel);
+   beam(gate,ex,yRidge,zRidge,ex,yEaveN,zEaveN,0.34,MAT.steel);
+   beam(gate,ex,yEaveS,zEaveS,ex,yEaveN,zEaveN,0.26,MAT.steel);
+   beam(gate,ex,yRidge,zRidge,ex,(yEaveS+yEaveN)/2,(zEaveS+zEaveN)/2,0.24,MAT.steel);});
+  /* 檐下拉杆横梁（跨度方向外露） */
+  for(var tx=-halfW+2.2;tx<halfW;tx+=4.4)
+   beam(gate,tx,yEaveS-0.35,zEaveS-0.3,tx,yEaveN-0.35,zEaveN+0.3,0.2,MAT.steel);}
+ gateTier(11.2,5.9,5.5,0.6,7.9,-4.9,5.7);      /* 下檐：宽 22.4 米迎街挑出 */
+ gateTier(8.4,3.1,8.15,-0.5,10.15,-3.8,8.35);  /* 上檐：收分退后，重檐叠置 */
+ /* 上檐支承：钢柱自下檐脊部与石墩升起，斜撑外露 */
+ [-7.6,-3.8,0,3.8,7.6].forEach(function(px){
+  cyl(gate,0.16,0.16,2.6,px,7.0,2.2,MAT.dark,8);
+  cyl(gate,0.16,0.16,2.6,px,7.0,-3.0,MAT.dark,8);
+  beam(gate,px,5.9,4.6,px,8.1,2.9,0.16,MAT.steel);
+  beam(gate,px,5.9,-4.2,px,8.3,-3.6,0.16,MAT.steel);});
+ /* 下檐檐柱列 + 斜撑，落在石墩与门厅墙上 */
+ [-10.4,-5.2,0,5.2,10.4].forEach(function(px){
+  cyl(gate,0.18,0.18,5.5,px,2.75,5.35,MAT.dark,10);
+  beam(gate,px,4.1,5.35,px,5.45,3.4,0.18,MAT.steel);});
  [-8.8,-4.4,0,4.4,8.8].forEach(function(px){
-  cyl(gate,0.17,0.17,6.0,px,3.0,3.55,MAT.dark,10);
-  cyl(gate,0.15,0.15,7.0,px,3.5,-4.0,MAT.dark,10);
-  beam(gate,px,5.75,3.55,px,6.95,-0.6,0.2,MAT.steel);
-  beam(gate,px,6.95,-0.6,px,5.75,3.55,0.14,MAT.steel);});
+  cyl(gate,0.17,0.17,6.0,px,3.0,3.55,MAT.dark,10);});
  box(gate,19.4,0.42,0.42,0,5.95,3.55,MAT.steel);
- box(gate,19.4,0.42,0.42,0,7.0,-0.65,MAT.steel);
- box(gate,19.4,0.42,0.42,0,7.35,-4.0,MAT.steel);
  /* 馆名墙（东侧）与西侧白墙 */
  function signWall(x,sign){box(g,17,6.2,1.1,x,3.1,44,MAT.white2);
   box(g,17.6,0.55,1.7,x,6.45,44,MAT.granite);box(g,17.3,1.15,1.4,x,0.57,44,MAT.base);
@@ -664,32 +685,32 @@ var G=function(id){return partGroups[id]};
    var pl=new THREE.Mesh(new THREE.PlaneGeometry(11,3.4),
     new THREE.MeshStandardMaterial({map:st,roughness:0.9}));
    pl.material.clippingPlanes=[clipPlane];pl.position.set(x,3.1,44.62);g.add(pl);}}
- signWall(21.5,true);signWall(-21.5,false);
+ signWall(20.5,true);signWall(-20.5,false);
  /* 南侧连续白墙立面：馆名墙向东西延伸至两翼外墙（航拍南边界） */
  [-1,1].forEach(function(sd){
-  box(g,20.5,5.9,1.1,sd*40.2,2.95,44,MAT.white2);
-  box(g,21.1,0.55,1.7,sd*40.2,6.15,44,MAT.granite);
-  box(g,20.8,1.15,1.4,sd*40.2,0.57,44,MAT.base);
-  for(var wi=0;wi<4;wi++)box(g,0.34,5.9,0.34,sd*(31.5+wi*5.6),2.95,44.58,MAT.trim);
-  hexWin(g,sd*40.2,3.45,44.62,0,1.0);});
+  box(g,27,5.6,1.1,sd*43.5,2.8,44,MAT.white2);
+  box(g,27.6,0.55,1.7,sd*43.5,5.85,44,MAT.granite);
+  box(g,27.3,1.15,1.4,sd*43.5,0.57,44,MAT.base);
+  for(var wi=0;wi<5;wi++)box(g,0.34,5.6,0.34,sd*(32+wi*6),2.8,44.58,MAT.trim);
+  hexWin(g,sd*43.5,3.3,44.62,0,1.0);});
  /* 前庭：浅水/石板与两侧矮墙，望向大厅三角玻璃门 */
- box(g,30,0.26,14,0,0.16,36,MAT.pave);
+ box(g,34,0.26,15,0,0.16,35.8,MAT.pave);
  /* 入口庭院：中央石板轴线 + 两侧砂石地（航拍） */
- box(g,5.2,0.34,15.5,0,0.24,36,MAT.pebble);
+ box(g,5.6,0.36,15.8,0,0.26,35.8,M(0x777d7c,1));
  [-1,1].forEach(function(sd){
-  var gravel=box(g,11.5,0.3,14.5,sd*8.6,0.22,36,M(0xd9c9a3,1));gravel.castShadow=false;
-  box(g,11.9,0.42,0.5,sd*8.6,0.3,28.9,MAT.granite);
-  box(g,11.9,0.42,0.5,sd*8.6,0.3,43.1,MAT.granite);});
- cyl(g,2.7,3.0,0.8,-8.6,0.62,37.5,MAT.pebble,8);   /* 八角石坛 */
- pine(g,-8.6,37.5,0.95);                            /* 坛中松树盆景 */
- camphor(g,10.5,34.5,1.12);                         /* 庭院东侧大树 */
- box(g,1.1,3.4,15,-16,1.7,36.5,MAT.white);box(g,1.1,3.4,15,16,1.7,36.5,MAT.white);
- box(g,1.7,0.45,15.4,-16,3.6,36.5,MAT.granite);box(g,1.7,0.45,15.4,16,3.6,36.5,MAT.granite);
+  var gravel=box(g,12.4,0.3,14.8,sd*9.2,0.22,35.8,M(0xe0d0aa,1));gravel.castShadow=false;
+  box(g,12.8,0.42,0.5,sd*9.2,0.3,28.6,MAT.granite);
+  box(g,12.8,0.42,0.5,sd*9.2,0.3,43.0,MAT.granite);});
+ cyl(g,2.9,3.2,0.8,-9.2,0.62,36.8,MAT.pebble,8);   /* 八角石坛 */
+ pine(g,-9.2,36.8,1.0);                            /* 坛中松树盆景 */
+ camphor(g,11.2,33.8,1.28);                         /* 庭院东侧大树 */
+ box(g,1.0,2.6,15,-16.2,1.3,36,MAT.white);box(g,1.0,2.6,15,16.2,1.3,36,MAT.white);
+ box(g,1.6,0.4,15.4,-16.2,2.8,36,MAT.granite);box(g,1.6,0.4,15.4,16.2,2.8,36,MAT.granite);
  camphor(g,-40,54,0.5);camphor(g,40,54,0.5);
 })();
 /* 地下层 */
 (function(){var g=G("underground");
- var b=box(g,88,5.4,78,0,-3.0,2,new THREE.MeshStandardMaterial({color:0x8d968c,roughness:0.9,transparent:true,opacity:0.94}));
+ var b=box(g,104,5.4,82,0,-3.0,1,new THREE.MeshStandardMaterial({color:0x8d968c,roughness:0.9,transparent:true,opacity:0.94}));
  b.material.clippingPlanes=[clipPlane];
  for(var i=-3;i<=3;i++)box(g,0.8,5.4,72,i*12.5,-3.0,2,MAT.stone2);
  box(g,28,1.4,15,-18,-1.4,16,MAT.wood);
@@ -831,104 +852,192 @@ var louvreSlats=[],lightPatch;
  /* 白色塔楼直接落在上层折面台体上：菱形小窗 + 深灰石材平顶，最高 16 米 */
  /* 方形白色塔楼落在上层折面上（航拍：方塔+顶面内嵌玻璃金字塔天窗，最高 16 米） */
  box(roof,10.4,0.55,10.4,0,12.3,cz,MAT.trim);
- box(roof,9.4,3.1,9.4,0,14.05,cz,MAT.white);
- trimEdges(roof,9.4,3.1,9.4,0,12.5,cz,0.38);
- box(roof,10.1,0.4,10.1,0,15.78,cz,MAT.granite);
- var towerSky=new THREE.Mesh(new THREE.ConeGeometry(4.4,0.45,4),MAT.skyGlass);
- towerSky.position.set(0,15.82,cz);towerSky.rotation.y=Math.PI/4;towerSky.castShadow=true;roof.add(towerSky);
+ box(roof,10.6,3.1,10.6,0,14.05,cz,MAT.white);
+ trimEdges(roof,10.6,3.1,10.6,0,12.5,cz,0.4);
+  box(roof,11.0,0.38,11.0,0,15.72,cz,MAT.white2);
+  [[0,-5.3,11.0,0.5],[0,5.3,11.0,0.5],[-5.3,0,0.5,11.0],[5.3,0,0.5,11.0]].forEach(function(q){
+   box(roof,q[2]+0.25,0.3,q[3]+0.25,q[0],15.98,cz+q[1],MAT.granite);});
+ var towerSky=new THREE.Mesh(new THREE.ConeGeometry(4.9,0.85,4),MAT.skyGlass);
+ towerSky.position.set(0,15.95,cz);towerSky.rotation.y=Math.PI/4;towerSky.castShadow=true;roof.add(towerSky);
  diamondWin(roof,0,14.3,cz+4.82,0,0.85);diamondWin(roof,0,14.3,cz-4.82,Math.PI,0.85);
  diamondWin(roof,4.82,14.3,cz,Math.PI/2,0.85);diamondWin(roof,-4.82,14.3,cz,-Math.PI/2,0.85);
 })();
 
-/* ===== 西翼主展区：层层退台 ===== */
+/* ===== 西翼主展区：沿齐门路连续升起的白色退台体量 =====
+   航拍辨识度（对照用户航拍图）：西翼不是一整片灰屋面，而是白墙体块层层退台——
+   一层檐口 6 米内白色基座、二层白色山墙体量升至约 13 米、南北两座白色方塔升至约 16 米；
+   深灰折面屋顶内缩在白墙之后、彼此错开，玻璃天窗坡面密集嵌入。东翼则全程低平。 */
 (function(){
  var w=G("westWing"),wr=G("westRoof");
- /* 墙体（roof:none 时只出檐口，屋面另组以便拆解） */
- vol(w,27,30,6,-35.5,16,{roof:"none"});          /* 南段 */
- vol(w,27,26,6,-35.5,-11,{roof:"none"});         /* 中段临水 */
- vol(w,24,18,6,-37,-32,{roof:"none"});           /* 北段 */
- vol(w,20,20,4.6,-37.5,-13,{y0:6,roof:"none"});  /* 二层退台 */
- vol(w,17,15,4.2,-38.5,14,{y0:6,roof:"none"});
- /* 屋面组：白墙女儿墙 + 折板花岗岩坡面 + 嵌三角/菱形玻璃天窗，逐栋错落 */
- parapet(wr,27,30,-35.5,16,6,1.55);
- foldedRoof(wr,-35.5,16,27.6,30.6,6.02,8.75,{ridge:"z",off:-3.2,tri:0.28,triSide:1,triHalf:0.3,dia:-0.38,diaSide:0,dia2:0.55,dia2Side:1});
- parapet(wr,27,26,-35.5,-11,6,1.55);
- foldedRoof(wr,-35.5,-11,27.6,26.6,6.02,8.6,{ridge:"z",off:3.0,tri:-0.22,triSide:1,triHalf:0.32,dia:0.42,diaSide:0,dia2:-0.6,dia2Side:1});
- parapet(wr,24,18,-37,-32,6,1.4);
- foldedRoof(wr,-37,-32,24.6,18.6,6.02,8.35,{ridge:"x",off:-2.0,tri:0.12,triSide:1,triHalf:0.36,dia:-0.52,diaSide:0});
- /* 二层退台：女儿墙围合 + 折板屋面 */
- parapet(wr,20,20,-37.5,-13,10.6,1.45);
- foldedRoof(wr,-37.5,-13,20.6,20.6,10.62,12.85,{ridge:"z",off:-2.4,tri:0.16,triSide:1,triHalf:0.34,dia:-0.42,diaSide:0,dia2:0.6,dia2Side:1});
- /* 西翼最高体量：白色塔楼 + 菱形窗 + 深灰石材平顶 */
- parapet(wr,17,15,-38.5,14,10.2,1.7);
- (function(){var cx=-38.5,cz2=14;
- box(wr,13.6,0.55,11.6,cx,10.42,cz2,MAT.granite);
- box(wr,12.8,3.15,10.8,cx,12.22,cz2,MAT.white);
- trimEdges(wr,12.8,3.15,10.8,cx,10.65,cz2,0.36);
- box(wr,13.5,0.42,11.5,cx,14.0,cz2,MAT.granite);
- diamondWin(wr,cx-3,12.35,cz2+5.55,0,0.85);diamondWin(wr,cx+3,12.35,cz2+5.55,0,0.85);
- diamondWin(wr,cx+6.55,12.35,cz2,Math.PI/2,0.85);diamondWin(wr,cx-6.55,12.35,cz2,-Math.PI/2,0.85);})();
- /* 西翼西北方形白塔楼（航拍西翼两座白塔之一），基座体量承托 */
- vol(w,15,15,4.4,-39.5,-31,{y0:6,roof:"none"});
- box(wr,12.6,0.55,12.6,-39.5,10.62,-31,MAT.granite);
- box(wr,11.8,3.3,11.8,-39.5,12.5,-31,MAT.white);
- trimEdges(wr,11.8,3.3,11.8,-39.5,10.85,-31,0.38);
- box(wr,12.5,0.42,12.5,-39.5,14.32,-31,MAT.granite);
- diamondWin(wr,-39.5,12.7,-24.95,0,0.9);diamondWin(wr,-33.45,12.7,-31,Math.PI/2,0.9);
- diamondWin(wr,-45.55,12.7,-31,-Math.PI/2,0.9);
- diamondWin(wr,-41.5,8.6,21.6,0,0.95);diamondWin(wr,-35.5,8.6,21.6,0,0.95);
- diamondWin(wr,-29.9,8.6,14,Math.PI/2,0.95);diamondWin(wr,-47.1,8.6,14,-Math.PI/2,0.95);
- diamondWin(wr,-27.4,8.8,-13,Math.PI/2,0.9);diamondWin(wr,-27.4,8.8,-18,Math.PI/2,0.9);
- diamondWin(wr,-37.5,8.8,-2.9,0,0.9);
- /* 临水玻璃厅（照片中伸向水面的玻璃体） */
- glassWall(w,13,4.4,-21.6,3.1,-6,Math.PI/2);
- glassSlope(wr,-23.4,6.6,-19.6,5.35,-12.8,0.8);
- box(w,4.6,1.0,14,-20.4,0.5,-6,MAT.base);
- glassSlope(wr,-22.2,6.15,-19.9,5.3,-26,-13.4);
- /* 天窗廊道连大厅 */
+ /* 一层基座自南向北三段（ footprint 与布局不变），白墙升至 6 米檐口 */
+ vol(w,34,27,6.0,-39,18,{roof:"none"});
+ vol(w,34,25,6.0,-39,-9,{roof:"none"});
+ vol(w,30,19,5.8,-41,-31,{roof:"none"});
+ /* 基座顶白色退台面 + 白女儿墙框：俯视时屋顶内缩、白框与退台面读得出来 */
+ [[34,27,-39,18,6.0],[34,25,-39,-9,6.0],[30,19,-41,-31,5.8]].forEach(function(q){
+  box(wr,q[0]+0.5,0.38,q[1]+0.5,q[2],q[4]+0.16,q[3],MAT.white2);
+  parapet(wr,q[0],q[1],q[2],q[3],q[4]+0.3,0.85);});
+ /* 大玻璃天窗坡面：深青玻璃 + 钢格栅，坡向朝南/朝西，俯视成片可读 */
+ function glassRoofZ(x1,x2,zLow,yLow,zHigh,yHigh){ /* 南低北高，南向坡面 */
+  panel(wr,[[x1,yLow,zLow],[x2,yLow,zLow],[x2,yHigh,zHigh],[x1,yHigh,zHigh]],MAT.skyGlassDS);
+  var n=Math.max(3,Math.round((x2-x1)/2.6));
+  for(var i=0;i<=n;i++){var gx=x1+(x2-x1)*i/n;
+   beamPts(wr,[gx,yLow+0.1,zLow],[gx,yHigh+0.1,zHigh],0.17,MAT.steel);}
+  for(var j=0;j<=3;j++){var f=j/3;
+   beamPts(wr,[x1,yLow+(yHigh-yLow)*f+0.1,zLow+(zHigh-zLow)*f],
+    [x2,yLow+(yHigh-yLow)*f+0.1,zLow+(zHigh-zLow)*f],0.17,MAT.steel);}
+  beamPts(wr,[x1,yLow,zLow],[x2,yLow,zLow],0.36);beamPts(wr,[x1,yHigh,zHigh],[x2,yHigh,zHigh],0.36);}
+ function glassRoofX(z1,z2,xLow,yLow,xHigh,yHigh){ /* 西低东高，西向坡面 */
+  panel(wr,[[xLow,yLow,z1],[xLow,yLow,z2],[xHigh,yHigh,z2],[xHigh,yHigh,z1]],MAT.skyGlassDS);
+  var n=Math.max(3,Math.round((z2-z1)/2.6));
+  for(var i=0;i<=n;i++){var gz=z1+(z2-z1)*i/n;
+   beamPts(wr,[xLow,yLow+0.1,gz],[xHigh,yHigh+0.1,gz],0.17,MAT.steel);}
+  for(var j=0;j<=3;j++){var f=j/3;
+   beamPts(wr,[xLow+(xHigh-xLow)*f,yLow+(yHigh-yLow)*f+0.1,z1],
+    [xLow+(xHigh-xLow)*f,yLow+(yHigh-yLow)*f+0.1,z2],0.17,MAT.steel);}
+  beamPts(wr,[xLow,yLow,z1],[xLow,yLow,z2],0.36);beamPts(wr,[xHigh,yHigh,z1],[xHigh,yHigh,z2],0.36);}
+ /* 二层白色山墙体量：白山墙面朝南高高升起，深灰折面屋顶退在山墙之后，
+    东坡面嵌大片玻璃天窗——航拍中西翼的标志性白体块 */
+ function gable(cx,cz2,ww,dd,y0,hWall,hPeak){
+  pentVol(w,ww,dd,hWall,hPeak,cx,cz2,{y0:y0});
+  var wallTop=y0+hWall,peak=wallTop+hPeak;
+  /* 东坡玻璃天窗面（贴合坡面，带钢格栅） */
+  var rx=cx+0.6,ex=cx+ww/2-0.4;
+  panel(wr,[[rx,peak-0.25,cz2-dd/2+1.6],[rx,peak-0.25,cz2+dd/2-1.6],
+   [ex,wallTop+0.35,cz2+dd/2-1.6],[ex,wallTop+0.35,cz2-dd/2+1.6]],MAT.skyGlassDS);
+  for(var i=0;i<=5;i++){var gz=cz2-dd/2+1.6+(dd-3.2)*i/5;
+   beamPts(wr,[rx,peak-0.12,gz],[ex,wallTop+0.48,gz],0.16,MAT.steel);}
+  beamPts(wr,[rx,peak-0.12,cz2-dd/2+1.6],[rx,peak-0.12,cz2+dd/2-1.6],0.3);
+  beamPts(wr,[ex,wallTop+0.48,cz2-dd/2+1.6],[ex,wallTop+0.48,cz2+dd/2-1.6],0.3);
+  /* 白色退台肩 + 深灰分层勾边：屋顶退在白墙之后，层次分明 */
+  [-1,1].forEach(function(sd){
+   box(w,2.8,0.42,dd-0.8,cx+sd*(ww/2-1.35),wallTop+0.18,cz2,MAT.white2);
+   box(w,3.1,0.3,dd-0.5,cx+sd*(ww/2-1.35),wallTop+0.52,cz2,MAT.granite);});
+  box(w,ww+0.35,0.42,0.4,cx,wallTop-0.25,cz2+dd/2+0.08,MAT.trim);
+  box(w,ww+0.35,0.42,0.4,cx,y0+0.55,cz2+dd/2+0.08,MAT.trim);
+  box(w,0.4,0.42,dd+0.35,cx+ww/2+0.08,wallTop-0.25,cz2,MAT.trim);
+  /* 南山墙菱形窗 + 东墙六边形窗 */
+  diamondWin(w,cx,wallTop-1.7,cz2+dd/2+0.18,0,1.05);
+  diamondWin(w,cx-ww/4,y0+2.6,cz2+dd/2+0.18,0,0.9);
+  diamondWin(w,cx+ww/4,y0+2.6,cz2+dd/2+0.18,0,0.9);
+  hexWin(w,cx+ww/2+0.18,y0+2.8,cz2,Math.PI/2,1.05);}
+ gable(-35.5,17,15,15,5.4,5.0,2.6);    /* 南组：墙顶 10.4 / 脊 13.0 */
+ gable(-43,-8,17,16,5.4,5.2,2.7);      /* 中组：墙顶 10.6 / 脊 13.3 */
+ gable(-35,-30,14,15,5.2,4.8,2.5);     /* 北组：墙顶 10.0 / 脊 12.5 */
+ /* 两座白色方塔：白墙体自退台面通高升至约 16 米（南塔/北塔），
+    顶面白框内嵌玻璃金字塔天窗、深灰压边——不是灰板盖顶 */
+ function westTower(cx,cz2,top){
+  var yBase=5.4,hh=top-yBase;
+  box(w,12,hh,12,cx,yBase+hh/2,cz2,MAT.white);
+  trimEdges(w,12,hh,12,cx,yBase,cz2,0.46);
+  box(w,12.7,0.6,12.7,cx,yBase+0.3,cz2,MAT.granite);
+  /* 南、东两面菱形窗两层 + 竖向墨线分格，白墙高度读得出来 */
+  [9.3,13.6].forEach(function(wy){
+   diamondWin(w,cx-3,wy,cz2+6.18,0,1.0);diamondWin(w,cx+3,wy,cz2+6.18,0,1.0);
+   diamondWin(w,cx+6.18,wy,cz2,Math.PI/2,1.0);diamondWin(w,cx-6.18,wy,cz2,-Math.PI/2,1.0);});
+  [7.6,11.2].forEach(function(by){
+   box(w,12.35,0.42,0.4,cx,by,cz2+6.08,MAT.trim);
+   box(w,0.4,0.42,12.35,cx+6.08,by,cz2,MAT.trim);});
+  box(w,0.36,hh-1,0.36,cx,top-hh/2,cz2+6.05,MAT.trim);
+  box(w,0.36,hh-1,0.36,cx+6.05,top-hh/2,cz2,MAT.trim);
+  /* 塔顶：白女儿墙框 + 内嵌玻璃金字塔 */
+  box(wr,12.4,0.42,12.4,cx,top+0.2,cz2,MAT.white2);
+  [[0,-6.0,12.4,0.55],[0,6.0,12.4,0.55],[-6.0,0,0.55,12.4],[6.0,0,0.55,12.4]].forEach(function(q){
+   box(wr,q[2],0.95,q[3],cx+q[0],top+0.85,cz2+q[1],MAT.white);
+   box(wr,q[2]+0.3,0.32,q[3]+0.3,cx+q[0],top+1.42,cz2+q[1],MAT.granite);});
+  var sky=new THREE.Mesh(new THREE.ConeGeometry(5.4,1.15,4),MAT.skyGlass);
+  sky.position.set(cx,top+0.95,cz2);sky.rotation.y=Math.PI/4;sky.castShadow=true;wr.add(sky);
+  beamPts(wr,[cx-3.9,top+0.5,cz2-3.9],[cx+3.9,top+0.5,cz2+3.9],0.2,MAT.steel);
+  beamPts(wr,[cx-3.9,top+0.5,cz2+3.9],[cx+3.9,top+0.5,cz2-3.9],0.2,MAT.steel);}
+ westTower(-49,15.5,15.35);   /* 南塔：含塔顶框约 16 米 */
+ westTower(-49,-30.5,15.2);     /* 北塔：含塔顶框约 15.8 米 */
+ /* 白色片墙自退台面升起，立在体块之间（航拍中的白墙层次） */
+ [[15,4.6,-44,4.2],[13,4.2,-45,-19.8],[11,3.8,-31,-19.8]].forEach(function(q){
+  box(w,q[0],q[1],0.85,q[2],6.3+q[1]/2,q[3],MAT.white);
+  box(w,q[0]+0.5,0.4,1.35,q[2],6.3+q[1]+0.18,q[3],MAT.granite);
+  box(w,0.36,q[1],0.36,q[2]-q[0]/2,6.3+q[1]/2,q[3]+0.5,MAT.trim);
+  box(w,0.36,q[1],0.36,q[2]+q[0]/2,6.3+q[1]/2,q[3]+0.5,MAT.trim);});
+ /* 基座层分片折面屋顶：内缩、错开、陡脊，三角/菱形天窗密嵌，
+    体块之间留白色退台与小庭院，不再是一整片平灰面 */
+ foldedRoof(wr,-34,27.6,20,7.6,6.35,8.9,{ridge:"x",off:-0.8,tri:-0.45,triSide:1,tri2:0.42,tri2Side:1,triHalf:0.3,dia:0,diaSide:0});
+ foldedRoof(wr,-26.5,14,8.5,19,6.35,8.7,{ridge:"z",off:0.7,tri:0.15,triSide:1,triHalf:0.34,dia:-0.55,diaSide:1,dia2:0.72,dia2Side:0});
+ foldedRoof(wr,-27,-9,9,22,6.35,8.8,{ridge:"z",off:-0.6,tri:-0.25,triSide:1,triHalf:0.34,dia:0.4,diaSide:1,dia2:-0.78,dia2Side:0});
+ foldedRoof(wr,-30,-24.5,11,7,6.15,8.4,{ridge:"x",off:0.6,tri:0,triSide:1,triHalf:0.38,dia:-0.6,diaSide:0});
+ foldedRoof(wr,-38,-38.6,22,4.6,6.15,8.1,{ridge:"x",off:0,tri:-0.4,triSide:1,tri2:0.45,tri2Side:1,triHalf:0.26});
+ /* 西南、西北与临齐门路的大玻璃坡顶（航拍西翼最醒目的天窗面） */
+ glassRoofZ(-55.6,-45,31.4,6.5,26.2,8.6);
+ glassRoofX(-20.5,-2.5,-55.6,6.5,-51.2,9.2);
+ glassRoofZ(-55.6,-45,-20.8,6.4,-24.4,8.4);
+ /* 小内庭院竹丛嵌在退台之间 */
+ var courtBamboo=bambooGrove(wr,-50,27.5,5.5,5,16);courtBamboo.position.y=6.35;
+ var courtBamboo2=bambooGrove(wr,-30.5,3.6,6,5.5,18);courtBamboo2.position.y=6.35;
+ /* 临水玻璃厅与天窗廊道：东缘面向主庭院，南端连中央大厅 */
+ glassWall(w,15,4.4,-21.7,3.1,-7,Math.PI/2);
+ glassSlope(wr,-23.6,6.55,-20.2,5.3,-14.2,0.2);
+ box(w,4.4,1.0,15,-20.6,0.5,-7,MAT.base);
+ glassSlope(wr,-23.2,6.1,-20.6,5.25,-27,-15);
  vol(w,10,8,4.8,-19,15,{roof:"none"});
  parapet(wr,10,8,-19,15,4.8,0.8);
  foldedRoof(wr,-19,15,10.6,8.6,4.82,6.75,{ridge:"x",off:0.9,tri:0,triSide:1,triHalf:0.5});
- /* 西立面与南立面窗：六边形 + 竖条 */
- hexWin(G("windows"),-35.5,3.5,31.2,0,1.1);hexWin(G("windows"),-44,3.5,31.2,0,1.1);
- [-24,-8,8,22].forEach(function(z){slitWin(G("windows"),-49.2,3.4,z,-Math.PI/2,1.0,3.0);});
- hexWin(G("windows"),-22,3.5,-20,Math.PI/2,1.1);
- /* 走廊框景内景 */
- for(var i=0;i<4;i++)box(w,1,4.2,11,-27,2.1,-28+i*15,M(0xe9e4d6,0.95));
- box(w,13,0.2,52,-35,0.14,-4,M(0xd8d2c2,0.9));
+ hexWin(G("windows"),-38,3.4,31.65,0,1.1);hexWin(G("windows"),-49,3.4,31.65,0,1.1);
+ [-28,-12,4,20].forEach(function(z){slitWin(G("windows"),-56.15,3.4,z,-Math.PI/2,1.0,3.0);});
+ hexWin(G("windows"),-21.8,3.5,-20,Math.PI/2,1.1);
+ for(var i=0;i<4;i++)box(w,1,4.2,11,-29,2.1,-28+i*15,M(0xe9e4d6,0.95));
+ box(w,15,0.2,56,-39,0.14,-4,M(0xd8d2c2,0.9));
 })();
-/* ===== 东翼：低檐 + 衔接忠王府 ===== */
+/* ===== 东翼辅展/行政：低平白墙体量，北侧横向展厅衔接忠王府 =====
+   与西翼同一语言（白墙深灰勾边、折面屋顶内缩、玻璃天窗嵌坡面），
+   但全程一层：檐口 6 米内、无局部二层、无塔楼，脊高约 8 米，西高东低一目了然 */
 (function(){
  var e=G("eastWing"),er=G("eastRoof");
- vol(e,26,28,5.8,35.5,17,{roof:"none"});
- vol(e,26,24,5.8,35.5,-9,{roof:"none"});
- vol(e,18,16,2.6,38,12,{y0:5.8,roof:"none"});
- parapet(er,26,28,35.5,17,5.8,1.5);
- foldedRoof(er,35.5,17,26.6,28.6,5.82,8.15,{ridge:"z",off:3.0,tri:0.22,triSide:0,triHalf:0.3,dia:-0.42,diaSide:1,dia2:0.6,dia2Side:0});
- parapet(er,26,24,35.5,-9,5.8,1.5);
- foldedRoof(er,35.5,-9,26.6,24.6,5.82,8.0,{ridge:"z",off:-2.8,tri:-0.26,triSide:0,triHalf:0.32,dia:0.4,diaSide:1});
- parapet(er,18,16,38,12,8.4,1.3);
- foldedRoof(er,38,12,18.6,16.6,8.42,10.15,{ridge:"x",off:1.6,tri:-0.12,triSide:0,triHalf:0.38,dia:0.52,diaSide:1});
- diamondWin(er,28.9,7.1,12,-Math.PI/2,0.9);diamondWin(er,38,7.1,20.1,0,0.9);
+ vol(e,34,27,5.6,39,18,{roof:"none"});       /* 南段临东北街 */
+ vol(e,34,22,5.8,39,-8,{roof:"none"});       /* 中段临主庭院东岸 */
+ vol(e,36,13,5.8,40,-27,{roof:"none"});      /* 北侧横向展厅，忠王府以南 */
+ [[34,27,39,18,5.6],[34,22,39,-8,5.8],[36,13,40,-27,5.8]].forEach(function(q){
+  box(er,q[0]+0.5,0.38,q[1]+0.5,q[2],q[4]+0.16,q[3],MAT.white2);
+  parapet(er,q[0],q[1],q[2],q[3],q[4]+0.3,0.8);});
+ /* 分片内缩折面屋顶：留白色退台与小庭院，不再是整片灰顶 */
+ foldedRoof(er,32,24,17,12,5.95,7.9,{ridge:"x",off:-1.2,tri:-0.35,triSide:1,tri2:0.45,tri2Side:1,triHalf:0.3,dia:0.05,diaSide:0});
+ foldedRoof(er,47,11,15,15,5.95,7.8,{ridge:"z",off:1.4,tri:0.1,triSide:0,triHalf:0.34,dia:-0.5,diaSide:1});
+ foldedRoof(er,31,-4,15,16,6.15,8.0,{ridge:"z",off:-1,tri:-0.2,triSide:0,triHalf:0.34,dia:0.45,diaSide:1});
+ foldedRoof(er,48,-13,14,11,6.15,7.9,{ridge:"x",off:0.8,tri:0.25,triSide:1,triHalf:0.36,dia:-0.45,diaSide:0});
+ foldedRoof(er,40,-27,27,10.5,6.15,7.95,{ridge:"x",off:0.6,tri:-0.45,triSide:1,tri2:0.1,tri2Side:1,triHalf:0.26,dia:0.62,diaSide:0});
+ /* 东南玻璃天窗坡面 + 小庭院（航拍右下，密度低于西翼） */
+ panel(er,[[44,6.1,29.5],[55,6.1,29.5],[55,8.0,23.5],[44,8.0,23.5]],MAT.skyGlassDS);
+ for(var gi=0;gi<=4;gi++){var gx=44+11*gi/4;
+  beamPts(er,[gx,6.22,29.5],[gx,8.12,23.5],0.16,MAT.steel);}
+ beamPts(er,[44,6.1,29.5],[55,6.1,29.5],0.34);beamPts(er,[44,8.0,23.5],[55,8.0,23.5],0.34);
+ panel(er,[[24.5,6.2,8],[33,6.2,8],[33,7.9,2.5],[24.5,7.9,2.5]],MAT.skyGlassDS);
+ for(var gj=0;gj<=3;gj++){var hx=24.5+8.5*gj/3;
+  beamPts(er,[hx,6.32,8],[hx,8.02,2.5],0.16,MAT.steel);}
+ beamPts(er,[24.5,6.2,8],[33,6.2,8],0.32);beamPts(er,[24.5,7.9,2.5],[33,7.9,2.5],0.32);
+ /* 低白色片墙与退台小庭院竹丛 */
+ [[13,1.9,47,1.5],[11,1.7,32,-18.5]].forEach(function(q){
+  box(e,q[0],q[1],0.8,q[2],6.0+q[1]/2,q[3],MAT.white);
+  box(e,q[0]+0.5,0.36,1.3,q[2],6.0+q[1]+0.16,q[3],MAT.granite);});
+ var eastCourt=bambooGrove(er,51,27,6,5,14);eastCourt.position.y=5.95;
+ var eastCourt2=bambooGrove(er,27,-15,6,5.5,14);eastCourt2.position.y=6.15;
+ /* 南、东立面菱形/六边形窗与分层勾边 */
+ diamondWin(er,30,4.6,31.65,0,0.9);diamondWin(er,48,4.6,31.65,0,0.9);
+ hexWin(G("windows"),38,3.3,31.65,0,1.1);hexWin(G("windows"),49,3.3,31.65,0,1.1);
+ [2,16].forEach(function(z){slitWin(G("windows"),56.15,3.2,z,Math.PI/2,1.0,2.8);});
+ slitWin(G("windows"),27,3.3,31.65,0,1.0,3.0);slitWin(G("windows"),-27,3.3,31.65,0,1.0,3.0);
  vol(e,10,8,4.8,19,15,{roof:"none"});
  parapet(er,10,8,19,15,4.8,0.8);
  foldedRoof(er,19,15,10.6,8.6,4.82,6.75,{ridge:"x",off:-0.9,tri:0,triSide:1,triHalf:0.5});
  /* 东翼临水玻璃廊 */
- glassWall(e,16,4.2,22.6,3.0,-10,-Math.PI/2);
- glassSlope(er,23.9,6.35,21.9,5.25,-17.8,-2.2);
- hexWin(G("windows"),35.5,3.4,31.2,0,1.1);hexWin(G("windows"),44,3.4,31.2,0,1.1);
- [2,16].forEach(function(z){slitWin(G("windows"),48.7,3.3,z,Math.PI/2,1.0,2.8);});
- slitWin(G("windows"),27,3.4,31.2,0,1.0,3.0);slitWin(G("windows"),-27,3.4,31.2,0,1.0,3.0);
- /* 通往忠王府的连接廊（东侧） */
- vol(e,12,6,4.4,52,8,{roof:"none"});
- foldedRoof(er,52,8,12.6,6.6,4.42,5.9,{ridge:"x",off:0,tri:0,triSide:1,triHalf:0.5});
+ glassWall(e,16,4.2,21.8,3.0,-9,-Math.PI/2);
+ glassSlope(er,23.5,6.25,20.8,5.2,-16.8,-1.2);
+ /* 向东通往忠王府的低连接廊 */
+ vol(e,13,6,4.2,61,6,{roof:"none"});
+ foldedRoof(er,61,6,13.6,6.6,4.22,5.65,{ridge:"x",off:0,tri:0,triSide:1,triHalf:0.5});
 })();
 /* 粉墙片墙：东西外墙与南墙的墨线分格 */
 (function(){var g=G("walls");
- box(g,1.2,6.2,74,-50.6,3.1,-4,MAT.white);box(g,1.9,0.55,74,-50.6,6.45,-4,MAT.granite);
- box(g,1.2,5.8,58,50.6,2.9,4,MAT.white);box(g,1.9,0.55,58,50.6,6.05,4,MAT.granite);
- for(var i=0;i<8;i++){box(g,0.34,6.2,0.34,-51.25,3.1,-38+i*9.7,MAT.trim);
-  if(i<7)box(g,0.34,5.8,0.34,51.25,2.9,-22+i*9.2,MAT.trim);}
+ box(g,1.2,6.0,78,-56.6,3.0,-4,MAT.white);box(g,1.9,0.55,78,-56.6,6.25,-4,MAT.granite);
+ box(g,1.2,5.5,62,56.6,2.75,2,MAT.white);box(g,1.9,0.55,62,56.6,5.75,2,MAT.granite);
+ for(var i=0;i<8;i++){box(g,0.34,6.0,0.34,-57.25,3.0,-40+i*10.2,MAT.trim);
+  if(i<7)box(g,0.34,5.5,0.34,57.25,2.75,-26+i*9.5,MAT.trim);}
 })();
 
 /* ===== 主庭院：不规则水面 / 鹅卵石岸 / 片石假山 / 桥亭 ===== */
@@ -936,8 +1045,8 @@ var rockGroup,waterMesh,ripples=[];
 (function(){
  var pond=G("pond");
  function shoreShape(scale){var s=new THREE.Shape();var pts=[
-  [-20,-4],[-20.5,-18],[-19,-30],[-14,-36.5],[2,-37.5],[14,-36],[20,-30],
-  [20.5,-16],[17,-5],[8,-1.5],[-6,-1.5],[-15,-2.5]];
+  [-22,-3],[-23,-17],[-21,-29],[-15,-36.5],[1,-37.8],[15,-36.5],[22,-30],
+  [23,-16],[19,-4],[9,-0.8],[-7,-0.8],[-16,-1.8]];
   pts.forEach(function(p,i){var x=p[0]*scale,y=p[1]*scale;
    if(i===0)s.moveTo(x,y);else s.lineTo(x,y);});
   s.closePath();return s;}
@@ -959,7 +1068,7 @@ var rockGroup,waterMesh,ripples=[];
     c[0]+(Math.random()-0.5)*5,0.47,c[1]+(Math.random()-0.5)*4,MAT.green,9);leaf.castShadow=false;}
   var fl=cyl(pond,0.3,0.16,0.55,c[0]+1,0.75,c[1],M(0xe8b7c4,0.8),8);fl.castShadow=false;});
  var refl=new THREE.Mesh(new THREE.PlaneGeometry(34,13),
-  new THREE.MeshBasicMaterial({color:0xe4eae0,transparent:true,opacity:0.13,depthWrite:false}));
+  new THREE.MeshBasicMaterial({color:0xe4eae0,transparent:true,opacity:0.05,depthWrite:false}));
  refl.rotation.x=-Math.PI/2;refl.position.set(-2,0.46,-9);pond.add(refl);refl.userData.o=0.16;ripples.push(refl);
  /* 白墙与片石的倒影：贴水面的竖向光影条 */
  for(var rs=0;rs<26;rs++){var rx=-23+rs*1.85+(rs%3)*0.4;
@@ -973,15 +1082,15 @@ var rockGroup,waterMesh,ripples=[];
 
  /* 北墙：白墙 + 小青瓦压顶，墙外拙政园大树 */
  var rock=G("rockery");rockGroup=new THREE.Group();rock.add(rockGroup);
- box(rock,56,7.6,1.4,0,3.8,-42.5,MAT.white2);
- box(rock,56.6,0.5,2.1,0,7.85,-42.5,MAT.roofOld);
- for(var ti=-26;ti<=26;ti+=1.3){var cap=cyl(rock,0.3,0.3,1.9,ti,8.05,-42.5,MAT.roofOld,7);
-  cap.rotation.x=Math.PI/2;}
- box(rock,56,1.0,1.7,0,0.5,-42.5,MAT.base);
+ box(rock,60,8.2,1.4,0,4.1,-42.5,MAT.white2);
+ box(rock,60.6,0.5,2.1,0,8.45,-42.5,MAT.roofOld);
+ for(var ti=-28;ti<=28;ti+=1.3){var cap=cyl(rock,0.3,0.3,1.9,ti,8.05,-42.5,MAT.roofOld,7);
+  cap.rotation.x=Math.PI/2;cap.position.y=8.65;}
+ box(rock,60,1.0,1.7,0,0.5,-42.5,MAT.base);
  /* 片石假山：角状切片峰体，两排错落，石色由深至浅 */
  var peaks=[[-24,1.1,2.6],[-20.5,2.0,3.4],[-16.5,1.4,2.8],[-12.5,2.7,4.0],[-8,1.8,3.2],
   [-4,3.4,4.6],[0.5,2.4,3.8],[5,3.9,5.0],[9.5,2.8,4.2],[14,4.3,5.4],[18.5,3.0,4.4],[22.5,2.0,3.4]];
- var shades=[0x22272d,0x31383f,0x434c54,0x59636c,0x727c85];
+ var shades=[0x161b20,0x242c33,0x35414a,0x4a5761,0x64727d];
  function slabGeo(w,h,thick,seed){
   var s=new THREE.Shape(),v=(seed%4)*0.07;
   s.moveTo(-w/2,0);s.lineTo(-w*0.40,h*(0.40+v));s.lineTo(-w*0.18,h*(0.74+v));
@@ -991,28 +1100,28 @@ var rockGroup,waterMesh,ripples=[];
   geo.translate(0,0,-thick/2);return geo;}
  peaks.forEach(function(p,i){
   var shade=shades[Math.min(4,Math.floor(i/peaks.length*5))];
-  var geo=slabGeo(p[2]*0.94,p[1]*1.88,0.55,i);
+  var geo=slabGeo(p[2]*1.12,p[1]*2.25,0.7,i);
   var m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:shade,roughness:0.92,flatShading:true}));
   m.material.clippingPlanes=[clipPlane];
-  m.position.set(p[0],0.28,-40.1);
+  m.position.set(p[0],0.28,-39.2);
   m.rotation.y=(i%3-1)*0.14;m.rotation.z=(i%3-1)*0.045;
   m.castShadow=true;m.receiveShadow=true;rockGroup.add(m);
   var back=new THREE.Mesh(slabGeo(p[2]*0.8,p[1]*1.58,0.5,i+2),
    new THREE.MeshStandardMaterial({color:shades[Math.min(4,Math.floor(i/peaks.length*5)+1)],roughness:0.92,flatShading:true}));
   back.material.clippingPlanes=[clipPlane];
-  back.position.set(p[0]+2.0,0.28,-41.25);
+  back.position.set(p[0]+2.0,0.28,-40.7);
   back.rotation.y=(i%4-1.5)*0.12;back.castShadow=true;rockGroup.add(back);
   var shard=new THREE.Mesh(slabGeo(p[2]*0.42,p[1]*1.05,0.42,i+5),
    new THREE.MeshStandardMaterial({color:shades[Math.min(4,Math.floor(i/peaks.length*5)+1)],roughness:0.92,flatShading:true}));
   shard.material.clippingPlanes=[clipPlane];
-  shard.position.set(p[0]+p[2]*0.52,0.28,-39.55);shard.rotation.y=(i%3-1)*0.2;
+  shard.position.set(p[0]+p[2]*0.52,0.28,-38.9);shard.rotation.y=(i%3-1)*0.2;
   shard.castShadow=true;rockGroup.add(shard);
   /* 石片倒影：剪影平铺水面，向南拉长 */
   var rf=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x232d29,transparent:true,opacity:0.3,depthWrite:false}));
   rf.material.clippingPlanes=[clipPlane];
   rf.rotation.x=Math.PI/2;rf.scale.set(1,0.62,1);
   rf.position.set(p[0],0.445,-38.9);pond.add(rf);rf.userData.o=0.32;ripples.push(rf);});
- box(rock,54,0.35,4.6,0,0.3,-39.6,MAT.pebble);
+ box(rock,58,0.35,4.6,0,0.3,-39.6,MAT.pebble);
  peaks.forEach(function(p){var rf=new THREE.Mesh(new THREE.PlaneGeometry(p[2]*1.7,7.5),
   new THREE.MeshBasicMaterial({color:0x060a08,transparent:true,opacity:0.2,depthWrite:false}));
   rf.rotation.x=-Math.PI/2;rf.position.set(p[0],0.448,-35.8);pond.add(rf);rf.userData.o=0.24;ripples.push(rf);});
@@ -1024,10 +1133,10 @@ var rockGroup,waterMesh,ripples=[];
   var e1=box(br,len,0.5,0.28,(x1+x2)/2-Math.sin(ang)*1.25,0.78,(z1+z2)/2+Math.cos(ang)*1.25,MAT.trim,-ang);
   var e2=box(br,len,0.5,0.28,(x1+x2)/2+Math.sin(ang)*1.25,0.78,(z1+z2)/2-Math.cos(ang)*1.25,MAT.trim,-ang);
   return seg;}
- bridgeSeg(17.5,-16.5,9,-20);bridgeSeg(9,-20,2.8,-22.3);  /* 东岸折桥斜向西北 */
+ bridgeSeg(22,-15.5,13,-18.5);bridgeSeg(13,-18.5,3,-21.8);  /* 东岸折桥斜向西北 */
  cyl(br,3.1,3.45,0.8,0,0.62,-23,MAT.pebble,8);             /* 水中八角小岛平台 */
  cyl(br,1.15,1.35,0.55,0,1.15,-23,MAT.stone2,8);
- bridgeSeg(-2.6,-23.6,-7.5,-24.8);bridgeSeg(-7.5,-24.8,-10.4,-25.3);
+ bridgeSeg(-2.8,-23.4,-8,-24.6);bridgeSeg(-8,-24.6,-10.6,-25.2);bridgeSeg(-18.5,-26,-22.5,-27);
  /* 八角凉亭：西侧水中，钢结构双层亭顶，玻璃覆木饰格栅 */
  var pav=new THREE.Group();pav.position.set(-14.5,0,-25.5);br.add(pav);
  cyl(pav,4.7,5.0,0.85,0,0.62,0,MAT.pebble,8);
@@ -1051,22 +1160,24 @@ var rockGroup,waterMesh,ripples=[];
  var finial=new THREE.Mesh(new THREE.SphereGeometry(0.26,10,8),MAT.trim);
  finial.position.y=8.85;pav.add(finial);
  box(pav,3.2,0.45,1.05,0,1.6,0,MAT.wood);
- pine(br,-14.5,-4,1.05);                       /* 临水迎客松 */
- box(br,6.5,0.5,4.5,-14.5,0.35,-4,MAT.pebble);
+ pine(br,-15,-3.5,1.05);                       /* 临水迎客松 */
+ box(br,6.5,0.5,4.5,-15,0.35,-3.5,MAT.pebble);
  pine(br,18,-31,0.72);pine(br,-21,-35,0.9);
  camphor(br,20.5,-35,0.52);                    /* 东岸桂树 */
- bambooGrove(br,-22.5,-26,5,16,34);            /* 西岸竹林 */
- camphor(br,-23,-40,1.05);camphor(br,-24.5,-14,0.8);
+ bambooGrove(br,-24,-35,6,13,48);bambooGrove(br,-24.5,-21,4.5,11,30);
+ [[-25,-38,3.2],[-22.5,-34,2.7],[-25.5,-30,2.5],[-23,-26,2.2]].forEach(function(q){
+  batchSphere(br,q[2],q[0],6.4,q[1],bambooLeaf[2],1.15,1.25,1.0,0.1,0.6,0.08,10);});            /* 西岸竹林 */
+ camphor(br,-27,-40,1.05);camphor(br,24,-34,0.85);
 })();
 /* 紫藤园（东翼北端） */
 (function(){var g=G("wisteria");
- box(g,22,0.28,17,38,0.14,-32,M(0x2c3134,0.92));
- box(g,22,4.6,1.1,38,2.3,-40.8,MAT.white);box(g,22.6,0.5,1.8,38,4.85,-40.8,MAT.granite);
- [[29,-38],[47,-38],[29,-26],[47,-26],[38,-38],[38,-26]].forEach(function(p){
+ box(g,19,0.28,14,46,0.14,-36,M(0x2c3134,0.92));
+ box(g,19,4.6,1.1,46,2.3,-42.8,MAT.white);box(g,19.6,0.5,1.8,46,4.85,-42.8,MAT.granite);
+ [[38,-41],[54,-41],[38,-31],[54,-31],[46,-41],[46,-31]].forEach(function(p){
   cyl(g,0.2,0.2,3.8,p[0],1.9,p[1],MAT.dark,8);});
- for(var i=0;i<7;i++)box(g,19,0.22,0.45,38,3.9,-37.5+i*1.9,MAT.dark);
- for(var j=0;j<5;j++)box(g,0.45,0.22,13,30.5+j*3.8,4.05,-32,MAT.dark);
- [[31.5,-36.5],[44.5,-27.5]].forEach(function(p){
+ for(var i=0;i<6;i++)box(g,17,0.22,0.45,46,3.9,-40.5+i*1.9,MAT.dark);
+ for(var j=0;j<5;j++)box(g,0.45,0.22,11,38.5+j*3.8,4.05,-36,MAT.dark);
+ [[40,-40],[52,-32]].forEach(function(p){
   beam(g,p[0],0,p[1],p[0]+0.8,2.2,p[1]+0.4,0.5,M(0x4d3d2c,1));
   beam(g,p[0]+0.8,2.2,p[1]+0.4,p[0]+2.6,3.9,p[1]+1.2,0.3,M(0x4d3d2c,1));
   beam(g,p[0]+0.8,2.2,p[1]+0.4,p[0]-1.8,3.9,p[1]-1.0,0.28,M(0x4d3d2c,1));
@@ -1076,12 +1187,12 @@ var rockGroup,waterMesh,ripples=[];
   var canopy=new THREE.Mesh(new THREE.SphereGeometry(5.2,11,8),MAT.green2);
   canopy.scale.set(1.2,0.52,1.02);canopy.position.set(p[0]+0.4,4.45,p[1]);
   canopy.castShadow=true;g.add(canopy);});
- glassWall(g,15,3.7,38,2.15,-24.1,0);
+ glassWall(g,15,3.7,46,2.15,-29.2,0);
  for(var gl2=0;gl2<12;gl2++){var globe=new THREE.Mesh(new THREE.SphereGeometry(0.3,10,8),MAT.warm);
-  globe.position.set(31.5+(gl2%4)*4.3,3.35,-36.5+Math.floor(gl2/4)*4.2);g.add(globe);
+  globe.position.set(40+(gl2%4)*4.1,3.35,-40+Math.floor(gl2/4)*4.0);g.add(globe);
   cyl(g,0.03,0.03,0.55,globe.position.x,3.8,globe.position.z,MAT.dark,5);}
- box(g,5.5,0.75,1.7,38,0.65,-32,MAT.white2);
- box(g,1.6,0.5,1.6,34.5,0.5,-30,MAT.pebble);box(g,1.6,0.5,1.6,41.5,0.5,-34,MAT.pebble);
+ box(g,5.5,0.75,1.7,46,0.65,-36,MAT.white2);
+ box(g,1.6,0.5,1.6,42.5,0.5,-34,MAT.pebble);box(g,1.6,0.5,1.6,49.5,0.5,-38,MAT.pebble);
 })();
 
 /* ===== 配景：忠王府（东）/ 拙政园（北）/ 沿街古建（南） ===== */
@@ -1101,20 +1212,21 @@ var contextGroup=new THREE.Group();scene.add(contextGroup);
    box(grp,1.7,h*0.46,0.3,wx,h*0.36,d/2+0.1,M(0x4a3823,0.9));}
   return grp;}
  /* 忠王府：三路院落硬山顶建筑群 */
- oldHall(90,-34,34,12,6.2);oldHall(90,-14,30,11,5.7);oldHall(90,6,34,12,6.2);
- oldHall(90,26,28,10,5.3);oldHall(70,-24,18,9,5.0,Math.PI/2);oldHall(108,-4,18,9,5.0,Math.PI/2);
- camphor(contextGroup,65,-34,0.95);camphor(contextGroup,65,-2,1.0);camphor(contextGroup,65,30,0.9);
- box(contextGroup,1.5,6.4,88,62,3.2,-2,M(0xa9a695,0.95));
- box(contextGroup,2.1,0.55,88,62,6.65,-2,MAT.roofOld);
- camphor(contextGroup,72,-40,1.0);camphor(contextGroup,96,36,0.95);
+ oldHall(92,-42,36,12,6.0);oldHall(92,-24,32,11,5.6);oldHall(92,-7,34,12,6.0);
+ oldHall(92,11,28,10,5.2);oldHall(73,-33,18,9,5.0,Math.PI/2);oldHall(111,-15,18,9,5.0,Math.PI/2);
+ oldHall(76,-52,24,10,5.4);oldHall(108,-52,26,10,5.4);
+ camphor(contextGroup,68,-36,0.95);camphor(contextGroup,68,-8,1.0);camphor(contextGroup,68,18,0.9);
+ box(contextGroup,1.5,6.0,78,66,3.0,-14,M(0xa9a695,0.95));
+ box(contextGroup,2.1,0.55,78,66,6.25,-14,MAT.roofOld);
+ camphor(contextGroup,76,-46,1.0);camphor(contextGroup,100,24,0.95);
  /* 拙政园：北墙外大树与亭台一角 */
- for(var i=0;i<30;i++){var x=-108+i*7.6+(i%3)*2.2,z=-54-(i%4)*7;
-  camphor(contextGroup,x,z,0.78+(i%3)*0.15);}
- for(var ci=0;ci<13;ci++){var cx2=-92+ci*14.5,cz3=-52-(ci%3)*6;
+ for(var i=0;i<30;i++){var x=-96+i*6.8+(i%3)*2.2,z=-63-(i%4)*7;
+  camphor(contextGroup,x,z,0.62+(i%3)*0.12);}
+ for(var ci=0;ci<13;ci++){var cx2=-92+ci*14.5,cz3=-61-(ci%3)*6;
   var mass=new THREE.Mesh(new THREE.SphereGeometry(4.0+(ci%4)*0.8,11,8),ci%2?MAT.green:bambooLeaf[0]);
   mass.scale.set(1.25,0.7,1);mass.rotation.z=(ci%3-1)*0.14;mass.position.set(cx2,5.4+(ci%3)*0.6,cz3);
   mass.castShadow=true;contextGroup.add(mass);}
- oldHall(-42,-62,17,9,5.2);oldHall(46,-66,15,8.5,4.9);
+ oldHall(-34,-64,17,9,5.2);oldHall(38,-68,15,8.5,4.9);oldHall(64,-60,18,9,5.0);
  /* 南侧沿街古建与柳树河岸 */
  oldHall(-66,102,34,12,5.6);oldHall(66,102,36,12,5.6);oldHall(-34,106,26,11,5.0);oldHall(34,106,26,11,5.0);
  for(var j2=-5;j2<=5;j2++){if(Math.abs(j2)<2)continue;var lx=j2*15;
@@ -1146,8 +1258,8 @@ var movingCars=[],koiFish=[],ctxOn=true;
   spots.push([-13+q*2.6+(r%2)*0.7,0.25,49.6+r*2.7,Math.PI+(r%2?0.5:-0.5)]);
  [[-17,55,2.6],[16.5,54,-2.4],[-8,57,3.1],[9,56.5,-3],[19,49,-1.2],[-19.5,50,1.4],
   [-11,5.6,3.14],[-5,5.2,3.0],[6,5.5,3.2],[12,5.1,3.14],[0,3.4,3.14],
-  [12,-16,0.6],[5,-19.5,0.2],[0,-21.5,-0.4],[-6,-23.5,-0.5],
-  [-14.5,-25.5,2.4],[36,-30,1.2],[40.5,-33.5,-1.8],[28,-23.2,2.8],[31,-24.6,-2.6],
+  [16,-17.3,0.6],[7,-20,0.2],[0,-21.5,-0.4],[-6,-23.5,-0.5],
+  [-14.5,-25.5,2.4],[44,-34,1.2],[48.5,-37.5,-1.8],[38,-27.2,2.8],[41,-28.6,-2.6],
   [2.5,29.5,3.14],[-3,31,3.0],[4,36.5,3.14]].forEach(function(s){
   spots.push([s[0],(s[1]<-2&&s[1]>-28&&Math.abs(s[0])<17)?1.05:0.25,s[1],s[2]]);});
  var palette=[0x7a4a3a,0x33404d,0x5a6b57,0x8c7a5a,0x4a4a55,0x9a6a7a,0xd8d2c4,0x2e4a5a,0xb0a58e,0x6b3f3f];
@@ -1214,16 +1326,16 @@ var movingCars=[],koiFish=[],ctxOn=true;
  /* 前庭砂石与松坛已在入口庭院统一布置 */
  /* --- 白墙深灰分格墨线（照片中的标志层次） --- */
  function trimLine(w,h,d,x,y,z){box(WL,w,h,d,x,y,z,MAT.trim);}
- trimLine(26.5,0.3,0.18,-35.5,3.15,31.12);trimLine(25.5,0.3,0.18,35.5,3.1,31.12);
- [-44,-38,-29.5].forEach(function(x){trimLine(0.3,6,0.18,x,3,31.12);});
- [29.5,38,44].forEach(function(x){trimLine(0.3,5.8,0.18,x,2.9,31.12);});
- trimLine(0.18,0.3,25,22.42,3.1,-9);trimLine(0.18,0.3,25,-22.42,3.15,-11);
- [-18,-9,0].forEach(function(z){trimLine(0.18,5.8,0.3,22.42,2.9,z);});
- [-20,-11,-2].forEach(function(z){trimLine(0.18,6,0.3,-22.42,3,z);});
+ trimLine(33,0.3,0.18,-39,3.1,31.62);trimLine(33,0.3,0.18,39,2.9,31.62);
+ [-52,-44,-36,-28].forEach(function(x){trimLine(0.3,5.6,0.18,x,2.8,31.62);});
+ [28,36,44,52].forEach(function(x){trimLine(0.3,5.2,0.18,x,2.6,31.62);});
+ trimLine(0.18,0.3,22,21.92,3.0,-8);trimLine(0.18,0.3,25,-21.92,3.1,-9);
+ [-17,-8,1].forEach(function(z){trimLine(0.18,5.4,0.3,21.92,2.7,z);});
+ [-20,-11,-2].forEach(function(z){trimLine(0.18,5.8,0.3,-21.92,2.9,z);});
  /* --- 临水连廊：柱列 + 深灰薄檐，框住水面与片石 --- */
  [-1,1].forEach(function(s){
   var cx=s*17.6;
-  box(BR,8.6,0.34,3.3,cx,3.72,6.6,MAT.granite);
+  box(BR,8.6,0.34,3.3,cx,3.72,5.2,MAT.granite);
   box(BR,8.6,0.2,0.34,cx,3.5,5.05,MAT.trim);
   for(var ci=0;ci<5;ci++){
    cyl(BR,0.11,0.11,3.55,cx-3.9+ci*1.95,1.85,5.25,MAT.dark,8);
@@ -1253,44 +1365,43 @@ var movingCars=[],koiFish=[],ctxOn=true;
  var clusters=new THREE.InstancedMesh(clusterGeo,
   new THREE.MeshStandardMaterial({roughness:0.95}),72);
  for(var vi=0;vi<72;vi++){
-  dummy.position.set(30.5+((vi*53)%150)/10,3.95,-37.5+((vi*37)%115)/10);
+  dummy.position.set(38.5+((vi*53)%150)/10,3.95,-41+((vi*37)%100)/10);
   dummy.rotation.set(0,vi*1.3,0);var vs=0.8+((vi*29)%10)*0.07;
   dummy.scale.set(vs,vs,vs);dummy.updateMatrix();
   clusters.setMatrixAt(vi,dummy.matrix);
   clusters.setColorAt(vi,col.setHex(vi%3?0x6a5a9e:0x4a6b45));}
  clusters.frustumCulled=false;WI.add(clusters);
- box(WI,13,0.3,5.5,30,0.32,-23.4,MAT.pebble);
- [[26.5,-23.4],[30,-24.2],[33.5,-23.4]].forEach(function(p){
+ box(WI,13,0.3,5.5,42,0.32,-27.6,MAT.pebble);
+ [[38.5,-27.6],[42,-28.4],[45.5,-27.6]].forEach(function(p){
   cyl(WI,0.85,0.85,0.12,p[0],1.05,p[1],MAT.white2,14);
   cyl(WI,0.09,0.09,0.95,p[0],0.55,p[1],MAT.dark,7);
   box(WI,0.55,0.5,0.55,p[0]-1.25,0.55,p[1]+0.5,MAT.white2);
   box(WI,0.55,0.5,0.55,p[0]+1.25,0.55,p[1]-0.5,MAT.white2);});
- bambooGrove(WI,48.5,-32,3.6,13,30);
+ bambooGrove(WI,56,-36,3.6,12,26);
  /* --- 忠王府门墙 / 老紫藤 / 拙政园水面亭台 / 北寺塔远景 --- */
- box(contextGroup,24,4.6,1.1,76,2.3,44,M(0xa9a695,0.95));
- box(contextGroup,24,4.6,1.1,104,2.3,44,M(0xa9a695,0.95));
- box(contextGroup,52,0.55,1.9,90,4.85,44,MAT.roofOld);
- box(contextGroup,9,5.6,3.4,90,2.8,44,M(0x8f8874,0.95));
- var gr=prism(5.6,2.2,11.5,MAT.roofOld,true);gr.position.set(90,5.6,44);contextGroup.add(gr);
- box(contextGroup,3.6,3.8,0.3,90,1.9,45.8,MAT.woodDark);
+ box(contextGroup,22,4.6,1.1,79,2.3,34,M(0xa9a695,0.95));
+ box(contextGroup,22,4.6,1.1,105,2.3,34,M(0xa9a695,0.95));
+ box(contextGroup,48,0.55,1.9,92,4.85,34,MAT.roofOld);
+ box(contextGroup,9,5.6,3.4,92,2.8,34,M(0x8f8874,0.95));
+ var gr=prism(5.6,2.2,11.5,MAT.roofOld,true);gr.position.set(92,5.6,34);contextGroup.add(gr);
+ box(contextGroup,3.6,3.8,0.3,92,1.9,35.8,MAT.woodDark);
  [[72,-32],[100,-38]].forEach(function(p){
   for(var gi=0;gi<5;gi++){var gc=new THREE.Mesh(new THREE.SphereGeometry(2.4,10,7),
    gi%2?MAT.purple:MAT.green2);
    gc.scale.set(1.22,0.6,1.02);gc.position.set(p[0]-3+gi*1.6,4.1,p[1]+(gi%2)*1.4);
    gc.castShadow=true;contextGroup.add(gc);}});
- var zpond=new THREE.Mesh(new THREE.CircleGeometry(1,28),MAT.water);
- zpond.rotation.x=-Math.PI/2;zpond.scale.set(36,15,1);
- zpond.position.set(18,0.18,-84);contextGroup.add(zpond);
- var zpav=new THREE.Group();zpav.position.set(-16,0,-74);contextGroup.add(zpav);
+ /* 北墙外以拙政园树木与传统建筑为主，不设贴墙大水面 */
+ for(var zi=0;zi<16;zi++)camphor(contextGroup,-58+zi*8.2,-56-(zi%3)*4,0.55+(zi%3)*0.1);
+ var zpav=new THREE.Group();zpav.position.set(-18,0,-82);contextGroup.add(zpav);
  for(var zk=0;zk<6;zk++){var za=zk*Math.PI/3;
   cyl(zpav,0.16,0.18,3.1,Math.cos(za)*2.7,1.55,Math.sin(za)*2.7,MAT.woodDark,7);}
  var zroof=new THREE.Mesh(new THREE.ConeGeometry(4.6,2.4,6),MAT.roofOld);
  zroof.position.y=4.3;zroof.castShadow=true;zpav.add(zroof);
- box(contextGroup,11,0.14,250,-65,0.02,-6,M(0x3a4043,1));   /* 齐门路（西） */
- for(var qd=-9;qd<=9;qd++)box(contextGroup,0.4,0.05,4,-65,0.12,qd*12,M(0x9a9c92,1));
- box(contextGroup,3.2,0.28,250,-58.2,0.08,-6,MAT.pave);
- for(var qt=-4;qt<=4;qt++)camphor(contextGroup,-58.2,qt*22-4,0.5);
- var pagoda=new THREE.Group();pagoda.position.set(-158,0,-102);contextGroup.add(pagoda);
+ box(contextGroup,11,0.14,260,-69,0.02,-6,M(0x3a4043,1));   /* 齐门路（西） */
+ for(var qd=-9;qd<=9;qd++)box(contextGroup,0.4,0.05,4,-69,0.12,qd*12,M(0x9a9c92,1));
+ box(contextGroup,3.2,0.28,260,-62.2,0.08,-6,MAT.pave);
+ for(var qt=-4;qt<=4;qt++)camphor(contextGroup,-62.2,qt*22-4,0.5);
+ var pagoda=new THREE.Group();pagoda.position.set(-175,0,-118);pagoda.scale.set(0.72,0.72,0.72);contextGroup.add(pagoda);
  for(var ti2=0;ti2<9;ti2++){var tw=7.5-ti2*0.62;
   cyl(pagoda,tw*0.52,tw*0.58,4.6,0,2.3+ti2*5.4,0,M(0x7d7466,0.95),8);
   var eave=new THREE.Mesh(new THREE.ConeGeometry(tw*0.86,1.7,8),M(0x3c4045,0.95));
@@ -1320,8 +1431,8 @@ var rainPts=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0xbfd4dd,si
 scene.add(rainPts);
 
 /* ---------- 相机与交互 ---------- */
-var cam={theta:0.16,phi:1.30,dist:(window.innerWidth<560?118:104),tx:0,ty:5.5,tz:10};
-var camGoal=null,currentView="south";
+var cam={theta:0,phi:0.72,dist:(window.innerWidth<560?218:160),tx:1,ty:0,tz:-3};
+var camGoal=null,currentView="top";
 function applyCam(){
  cam.phi=Math.max(0.12,Math.min(1.78,cam.phi));cam.dist=Math.max(9,Math.min(320,cam.dist));
  var x=cam.tx+cam.dist*Math.sin(cam.phi)*Math.sin(cam.theta);
@@ -1332,28 +1443,34 @@ function applyCam(){
 }
 function flyTo(v){camGoal={theta:v[0],phi:v[1],dist:v[2],tx:v[3],ty:v[4],tz:v[5]}}
 var VIEWS={
- south:{v:[0.16,1.30,104,0,5.5,10],cap:"<b>入口正面</b>　玻璃大厅居中，馆名墙在东，南侧连续白墙向两翼展开，深灰折面屋顶落在白墙之上；庭院之后中央八角大厅的几何天窗与白色塔楼升起，主体檐口压在 6 米内。"},
- court:{v:[0.65,1.25,50,-2,2,-20],cap:"<b>中央庭院</b>　不规则水面倒映白墙与折面屋顶，曲直小桥自东岸折向西侧水中的八角凉亭，竹林在亭后；北墙下是片石假山，墙外便是拙政园。"},
+ south:{v:[0.10,1.24,128,0,5,12],cap:"<b>入口正面</b>　玻璃大厅居中，馆名墙在东，南侧连续白墙向两翼展开，深灰折面屋顶落在白墙之上；庭院之后中央八角大厅的几何天窗与白色塔楼升起，主体檐口压在 6 米内。"},
+ court:{v:[0.55,1.18,58,-2,2,-20],cap:"<b>中央庭院</b>　不规则水面倒映白墙与折面屋顶，曲直小桥自东岸折向西侧水中的八角凉亭，竹林在亭后；北墙下是片石假山，墙外便是拙政园。"},
  rock:{v:[0.16,1.34,33,0,3.6,-39],cap:"<b>片石假山</b>　以壁为纸、以石为绘：大石切片成角状峰体、两排高低错落排在鹅卵石岸上，石色由深到浅，像一幅立起来的米芾水墨。"},
- top:{v:[0.0,0.16,186,2,0,0],cap:"<b>俯视屋顶群</b>　东、中、西三路：中路大门—前庭—八角大厅白塔楼—主庭院，西路主展区白墙退台与局部二层，东路低檐衔接忠王府，东侧是紫藤园；西侧齐门路、北侧拙政园大树，西北远处是北寺塔。"},
+ top:{v:[0,0.72,160,1,0,-3],cap:"<b>俯视航拍布局</b>　下为南、上为北、左为西、右为东：中轴依次是东北街玻璃重檐大门、砂石前庭、八角中央大厅与主庭院；凉亭在水面中西部，折桥横贯东西两岸，片石假山贴北墙、竹林在西北。西翼最高，东翼低平；东邻忠王府，北接拙政园，西临齐门路。"},
  hall:{v:[0,1.65,14,0,6,8],cap:"<b>中央大厅内</b>　八角空间上方白色折面吊顶与黑钢梁围出三角天窗，钢木格栅滤光；北望三角玻璃山花外的庭院水面与片石假山，六边形窗框景，吊灯悬在中央。拖动可环视。"},
- gallery:{v:[1.35,1.42,34,-16,3,-10],cap:"<b>展厅框景</b>　西翼临水玻璃厅与六边形窗把庭院框进室内，天窗廊道引入自然光，展墙克制留白。"},
- street:{v:[0.34,1.42,66,2,4,42],cap:"<b>东北街入口</b>　入口广场上预约排队的游客蛇形而行，落客车辆停在广场东侧，东北街车流缓行，对面河岸柳树与沿街古建；东邻忠王府门墙，北望拙政园大树。"},
- wisteria:{v:[-2.25,1.02,30,37,2.5,-31],cap:"<b>紫藤园 · 茶室</b>　东廊尽头，紫藤垂花覆满黑色钢棚架，球形吊灯垂在藤蔓间——西南一株嫁接自忠王府文徵明手植紫藤；玻璃茶室在侧，坐下喝一杯茶再去忠王府。"}
+ gallery:{v:[1.30,1.38,40,-18,3,-9],cap:"<b>展厅框景</b>　西翼临水玻璃厅与六边形窗把庭院框进室内，天窗廊道引入自然光，展墙克制留白。"},
+ street:{v:[0.14,1.30,64,0,4.5,43],cap:"<b>东北街入口</b>　入口广场上预约排队的游客蛇形而行，落客车辆停在广场东侧，东北街车流缓行，对面河岸柳树与沿街古建；东邻忠王府门墙，北望拙政园大树。"},
+ wisteria:{v:[-2.25,1.02,32,45,2.5,-35],cap:"<b>紫藤园 · 茶室</b>　东廊尽头，紫藤垂花覆满黑色钢棚架，球形吊灯垂在藤蔓间——西南一株嫁接自忠王府文徵明手植紫藤；玻璃茶室在侧，坐下喝一杯茶再去忠王府。"}
 };
 function goView(name){
  $$("#views [data-view]").forEach(function(x){x.classList.toggle("on",x.dataset.view===name);});
  var v=VIEWS[name];var vv=v.v.slice();currentView=name;
- if(canvas.clientWidth<560)vv[2]=Math.min(260,vv[2]*(vv[2]>=80?1.38:1.06));
+ if(canvas.clientWidth<560)vv[2]=Math.min(240,vv[2]*(vv[2]>=80?1.16:1.06));
  flyTo(vv);setCaption(v.cap);}
 $$("#views [data-view]").forEach(function(b){b.onclick=function(){goView(b.dataset.view);};});
 var pointers={},lastPinch=0,moved=0;
-canvas.addEventListener("pointerdown",function(e){pointers[e.pointerId]={x:e.clientX,y:e.clientY};moved=0;canvas.setPointerCapture(e.pointerId);camGoal=null;});
+canvas.addEventListener("contextmenu",function(e){e.preventDefault();});
+canvas.addEventListener("pointerdown",function(e){pointers[e.pointerId]={x:e.clientX,y:e.clientY,btn:e.button};moved=0;canvas.setPointerCapture(e.pointerId);camGoal=null;});
 canvas.addEventListener("pointermove",function(e){
  if(!pointers[e.pointerId])return;
  var p=pointers[e.pointerId],dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
  var ids=Object.keys(pointers);
- if(ids.length===1){cam.theta-=dx*0.005;cam.phi-=dy*0.005;moved+=Math.abs(dx)+Math.abs(dy);}
+ if(ids.length===1&&p.btn===2){var panK=cam.dist*0.00135;
+  cam.tx-=Math.cos(cam.theta)*dx*panK;cam.tz+=Math.sin(cam.theta)*dx*panK;
+  cam.tx+=Math.sin(cam.theta)*dy*panK;cam.tz+=Math.cos(cam.theta)*dy*panK;
+  cam.tx=Math.max(-95,Math.min(105,cam.tx));cam.tz=Math.max(-80,Math.min(75,cam.tz));
+  moved+=Math.abs(dx)+Math.abs(dy);}
+ else if(ids.length===1){cam.theta-=dx*0.005;cam.phi-=dy*0.005;moved+=Math.abs(dx)+Math.abs(dy);}
  else if(ids.length===2){
   var a=pointers[ids[0]],b=pointers[ids[1]];
   var d=Math.hypot(a.x-b.x,a.y-b.y);
@@ -1382,13 +1499,14 @@ function pick(e){
  }
 }
 /* 标签 */
-var LABELS=[["中央大厅",0,16.9,15],["片石假山",2,9.5,-41],["主庭院",-14,2,-12],
- ["西翼展厅",-38.5,15,14],["东翼展厅",38,11.6,12],["忠王府",90,11,-6],["拙政园",-40,15,-60],
- ["紫藤园",38,6.5,-32],["入口广场",0,4,52]];
+var LABELS=[["中央大厅",0,16.9,20],["片石假山",2,9.3,-41],["主庭院 · 折桥",7,3.2,-20],
+ ["西翼主展区",-29,12.5,-2],["东翼辅展区",30,10.5,20],["忠王府",92,11.5,-18],["拙政园",-18,14,-62],
+ ["紫藤园",46,6.8,-36],["入口大门",0,8.6,44],["前庭",-9,4.2,36],["八角凉亭",-14.5,10,-25.5],
+ ["齐门路",-69,3,-8],["东北街",34,3,60]];
 var labelEls=LABELS.map(function(l){var d=document.createElement("div");d.className="lab";d.textContent=l[0];$("#labels").appendChild(d);return d;});
 var showLabels=true;
-var VIEW_LABELS={south:[0,3,4,8],court:[1,2],rock:[1],top:[0,1,2,3,4,5,6,7,8],
- hall:[],gallery:[2,3],street:[5,8],wisteria:[7]};
+var VIEW_LABELS={south:[0,3,4,8,9],court:[1,2,10],rock:[1],top:[0,1,2,3,4,5,6,8,9,10,11,12],
+ hall:[],gallery:[2,3],street:[5,8,12],wisteria:[7]};
 var occluders=null,labelRay=new THREE.Raycaster();
 function collectOccluders(){
  occluders=[];
@@ -1482,7 +1600,7 @@ $$("#layers [data-layer]").forEach(function(b){b.onclick=function(){
 $("#section").oninput=function(){
  var v=+this.value;
  renderer.localClippingEnabled=v>0;
- clipPlane.constant=v===0?1000:60-v*1.15;
+ clipPlane.constant=v===0?1000:68-v*1.36;
  if(v>0)setCaption("<b>剖切中</b>　自东向西切开：玻璃天窗、格栅、大厅与地下层的关系一目了然。");};
 $("#sectionOff").onclick=function(){$("#section").value=0;clipPlane.constant=1000;renderer.localClippingEnabled=false;};
 /* 部件清单与知识卡 */
@@ -1691,14 +1809,15 @@ $("#annoBtn").onclick=function(){
    var px=cx+Math.cos(a)*30,py=base-62+Math.sin(a)*30;i?x.lineTo(px,py):x.moveTo(px,py);}x.closePath();x.stroke();});
  /* 平面简图 */
  var py=700;
- x.strokeRect(240,py,300,240);x.strokeRect(1060,py+30,300,210);
+ x.strokeRect(180,py-40,330,285);x.strokeRect(1090,py-5,330,250);
+ x.strokeRect(1425,py-95,130,210);x.strokeRect(650,py-118,300,42);
  x.beginPath();for(var i2=0;i2<8;i2++){var a2=i2*Math.PI/4+Math.PI/8;
   var qx=800+Math.cos(a2)*105,qy=py+150+Math.sin(a2)*85;i2?x.lineTo(qx,qy):x.moveTo(qx,qy);}x.closePath();x.stroke();
  x.strokeRect(640,py-70,320,110);
  x.font="24px 'PingFang SC',sans-serif";
- x.fillText("西翼主展区",390,py+130);x.fillText("中央大厅",800,py+158);
- x.fillText("东翼现代展厅",1210,py+140);x.fillText("主庭院水面 · 片石假山（北墙）",800,py-18);
- x.fillText("入口广场 · 东北街（南）",800,py+292);
+ x.fillText("西翼主展区（最高）",345,py+105);x.fillText("中央大厅",800,py+158);
+ x.fillText("东翼辅展区（低平）",1255,py+120);x.fillText("主庭院 · 折桥 · 八角凉亭",800,py-18);x.fillText("忠王府（东）",1490,py+20);x.fillText("拙政园（北）",800,py-88);
+ x.fillText("前庭",800,py+232);x.fillText("入口大门 · 东北街（南）",800,py+292);x.fillText("齐门路（西）",105,py+105);
  x.font="27px 'PingFang SC',sans-serif";
  if(annoOn.size){
   dimH(x,180,1420,base+56,"占地约 1.07 万㎡ · 新馆建筑面积 19,000 余㎡（含忠王府 26,500㎡）");
@@ -1755,7 +1874,7 @@ $("#vidBtn").onclick=function(){
  (function frame(now){
   var t=Math.min(1,(now-t0)/(dur*1000));
   setBuild(t);
-  cam.theta=0.85-t*1.15;cam.phi=1.12-t*0.22;cam.dist=175-t*45;cam.tx=0;cam.ty=4;cam.tz=2;
+  cam.theta=0.72-t*1.05;cam.phi=0.92-t*0.24;cam.dist=205-t*52;cam.tx=2;cam.ty=2;cam.tz=-2;
   applyCam();renderer.render(scene,camera);
   octx.fillStyle="#1c2733";octx.fillRect(0,0,W,H);
   var src=canvas,scale=Math.max(W/src.width,H/src.height);
@@ -1859,9 +1978,7 @@ if(softwareGL)applyLowQuality();
 requestAnimationFrame(loop);
 },30);});
 </script>
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "edbbe5f312594ef09ee8fceeb19267e5"}'></script><!-- End Cloudflare Web Analytics -->
-<!-- world-arch-copyright:start -->
 <div id="world-arch-copyright" style="position:fixed;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));z-index:999;pointer-events:none;max-width:calc(100vw - 16px);box-sizing:border-box;padding:2px 8px;border-radius:999px;background:rgba(10,14,20,.38);color:rgba(255,255,255,.85);font:11px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.45)">© 2026 DSArt + AI DESIGN · 保留所有权利 · worldarch@mydsart.work</div>
-<!-- world-arch-copyright:end -->
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "edbbe5f312594ef09ee8fceeb19267e5"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
