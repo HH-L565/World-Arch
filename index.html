@@ -185,6 +185,14 @@ h1,h2,h3{font-family:"Noto Serif SC",serif;margin:0}
 /* ---------- footer ---------- */
 footer{margin-top:44px;border-top:1px solid var(--line);padding:26px 0 40px;color:var(--ink2);font-size:13.5px;line-height:1.8}
 footer a{color:var(--orange);font-weight:700;text-decoration:none;display:inline-block;padding:6px 2px;min-height:36px}
+footer .legal{margin-top:22px;padding-top:18px;border-top:1px dashed var(--line)}
+footer .legal h2{font-size:16px;color:var(--ink);margin:0 0 12px}
+footer .legal-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+footer .legal details{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:4px 16px}
+footer .legal summary{cursor:pointer;font-weight:700;color:var(--ink);font-size:14.5px;padding:10px 0;min-height:44px;display:flex;align-items:center}
+footer .legal details p{margin:0 0 14px;font-size:13.5px;line-height:1.8;color:var(--ink2)}
+@media(max-width:640px){footer .legal-grid{grid-template-columns:1fr}}
+
 
 /* ---------- modal ---------- */
 .modal{position:fixed;inset:0;z-index:60;visibility:hidden;pointer-events:none}
@@ -290,6 +298,27 @@ footer a{color:var(--orange);font-weight:700;text-decoration:none;display:inline
   <footer>
     <p>建筑数据取自官方与权威来源（公开信息建筑官网、设计机构与世界遗产名录等），配景坐标参考 OpenStreetMap。</p>
     <p>© 2026 建筑拆解馆 by DSArt + AI DESIGN · All rights reserved.</p>
+    <section class="legal" aria-label="版权申明、隐私条款、免责条款与数据来源">
+      <h2>版权与条款</h2>
+      <div class="legal-grid">
+        <details>
+          <summary>版权申明</summary>
+          <p>本站（World-Arch · 世界建筑拆解馆）的页面、代码、模型、文字与视觉设计，版权归 DSArt + AI DESIGN 所有，保留所有权利（All rights reserved）。未经权利人事先书面授权，禁止复制、分发、修改、商用，亦禁止拉取本站内容后再发布。本站内容仅供在线浏览与学习使用。</p>
+        </details>
+        <details>
+          <summary>隐私条款</summary>
+          <p>本站使用 Cloudflare Web Analytics 进行匿名访问统计，用于了解页面访问情况；不收集个人身份信息，不设置营销 Cookie。</p>
+        </details>
+        <details>
+          <summary>免责条款</summary>
+          <p>本站模型为教学演示，建筑尺寸与结构经公开资料核对，但不保证与实物完全一致，不构成工程、设计或施工依据。因使用本站内容产生的后果，由使用者自行承担。</p>
+        </details>
+        <details>
+          <summary>数据来源</summary>
+          <p>本站建筑数据取自公开的官方与权威资料，包括建筑官方与设计机构发布的信息、世界遗产名录等；配景坐标参考 OpenStreetMap。各建筑的参考来源见其拆解页内标注。</p>
+        </details>
+      </div>
+    </section>
   </footer>
 </div>
 
